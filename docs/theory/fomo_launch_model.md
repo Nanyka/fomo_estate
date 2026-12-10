@@ -1,6 +1,6 @@
 # A Launch-Day Model of Rational and Behavioral FOMO
 
-*The theoretical core of the FOMO Estate research project. Version 0.1 (draft for co-author review).*
+*The theoretical core of the FOMO Estate research project. Version 0.2 (revised after independent referee review; draft for co-author review).*
 
 ---
 
@@ -15,7 +15,7 @@ Every result has a status label:
 | Label | Meaning |
 |---|---|
 | **Proven** | Full mathematical proof in this document. |
-| **Proven + checked** | Proven, and also confirmed by the computer in `code/verify_propositions.py` (Section 9). |
+| **Proven + checked** | Proven, and also confirmed by the computer in `code/verify_propositions.py`, including the boundary cases of the statement (Section 9). |
 | **Conjecture** | We believe it, but it is not proven yet. The agent-based model (ABM) or the game must test it. |
 
 **Honesty note on novelty.** Some building blocks here are classic, and we say so where they appear:
@@ -151,7 +151,9 @@ $$\text{Psychological cost(wait)} = \omega\, m\, (\lambda L + \kappa) = \omega\,
   - $\kappa$ is **status concern**: you fall behind peers who now own. It is related to relative-wealth concerns in DeMarzo, Kaniel & Kremer (2008).
   - The cost is multiplied by $\omega$ because **you can only regret, or feel behind, about purchases you know of.** If the sales counter is hidden ($\omega=0$), this channel is switched off.
 
-Any regret that does *not* depend on peers would add a constant to the formulas. It only shifts $a$ below and changes nothing in the proofs, so we leave it out for clarity.
+* **Assumption A4 (no private regret).** Waiting carries no regret that is independent of peers.
+
+  Why make this explicit? A private regret $r>0$ (you would regret missing out even if nobody else bought) would add $+r$ to $\Delta$ in **both** regions below. That is *not* the same as shifting $a$, because in Region 2 the launch surplus $u$ is multiplied by $k/m$ but $r$ is not. Proposition 3(i) survives with $r>0$. Proposition 2 changes, however: an overpriced rush becomes possible **even with the counter hidden** whenever $r\ge k|u|$. So "hiding the counter removes the trap" is a statement about *social* FOMO only. Measuring $r$ is part of the experimental plan (Section 6).
 
 ### 3.5 Putting it together: the advantage of buying now
 
@@ -207,7 +209,7 @@ The rational slope is 2 and the behavioral slope is 1. Choose the price so that 
   - $m^*\approx 0.07$, a calm launch where 7% buy;
   - $m^*=0.5$, which is unstable;
   - $m^*\approx 0.87$, a rush that oversubscribes, so a lottery is needed.
-* Same $\beta=2$ but with the counter **hidden** ($\omega=0$): $S=2$ and $\beta S = 4$, exactly at the threshold of Proposition 3. The computer finds only the calm equilibrium, $m^*\approx 0.06$.
+* Same $\beta=2$ but with the counter **hidden** ($\omega=0$): $S=2$ and $\beta S = 4$, exactly at the threshold. Proposition 3(i) still covers this boundary case (see its Remark), and indeed only the calm equilibrium remains, $m^*\approx 0.06$.
 
 Hiding the counter removed the rush. Sections 5.3–5.7 show this is not a coincidence.
 
@@ -253,12 +255,12 @@ Take **perfectly rational buyers with no psychology**: $J=0$ and $\beta\to\infty
 
 > **Sharp equilibrium.** If $\Delta(m)>0$ then $m=1$ (everyone buys). If $\Delta(m)<0$ then $m=0$ (nobody buys). If $0<m<1$ then $\Delta(m)=0$ (people are indifferent, so any split is consistent).
 
-This is the standard limit of logit equilibria (McKelvey & Palfrey 1995). Then, ignoring the knife-edge cases $u=0$ and $u=D$:
+This is the "perfect rationality" version of our equilibrium. A technical remark: limits of logit equilibria as $\beta\to\infty$ are always sharp equilibria, in the spirit of McKelvey & Palfrey (1995), but the converse can fail in knife-edge cases (an example is noted under Proposition 2). Ignoring the knife-edge cases $u=0$ and $u=D$:
 
 | Case | Equilibria |
 |---|---|
 | (a) $u<0$: launch overpriced | only $m^*=0$ (nobody rushes) |
-| (b) $u>D>0$: launch very cheap | only $m^*=1$ (everyone rushes) |
+| (b) $u>D\ge 0$: launch very cheap | only $m^*=1$ (everyone rushes) |
 | (c) $0<u<D$: launch fairly priced but waiting is valuable | exactly three: $m^*=0$, $m^*=\hat m = k\left(1-\dfrac{u}{D}\right)$, and $m^*=1$ |
 
 *Proof.* With $J=0$: $\Delta(m)=u-D+\frac{D}{k}m$ on $[0,k]$, and $\Delta(m)=\frac{k}{m}u$ on $(k,1]$.
@@ -282,7 +284,7 @@ This is the standard limit of logit equilibria (McKelvey & Palfrey 1995). Then, 
 - So there are exactly three equilibria. ∎
 
 > **In plain words.**
-> * **Rational FOMO can, on its own, cause a rush.** If everyone expects everyone to rush, rushing is right, because otherwise your plot is gone. If everyone expects calm, waiting is right. This is the same "self-fulfilling" logic as a **bank run** (Diamond & Dybvig 1983). Recent "rational scarcity rush" models (Schmidt et al. 2023; Noda & Teramoto 2024) have this flavour, and our model **contains them as a special case**.
+> * **Rational FOMO can, on its own, cause a rush.** If everyone expects everyone to rush, rushing is right, because otherwise your plot is gone. If everyone expects calm, waiting is right. This is the same "self-fulfilling" logic as a **bank run** (Diamond & Dybvig 1983). Recent "rational scarcity rush" models (Schmidt et al. 2023; Noda & Teramoto 2024) **share this coordination logic**. Whether they are formally nested in our model must be checked once we have read their full texts.
 > * **But rational buyers never rush into an overpriced launch** (case a).
 > * **Visibility $\omega$ appears nowhere.** For a rational buyer who already knows how many plots are left, whether a live counter is shown is irrelevant.
 >
@@ -295,21 +297,22 @@ This is the standard limit of logit equilibria (McKelvey & Palfrey 1995). Then, 
 Keep sharp choices ($\beta\to\infty$), but now allow behavioral FOMO ($J>0$). Suppose the launch is **overpriced**: $u<0$. Then:
 
 1. $m^*=0$ (calm) is always an equilibrium.
-2. $m^*=1$ (everyone rushes) is **also** an equilibrium **if and only if** $\omega J \ge k\,|u|$.
+2. $m^*=1$ (everyone rushes) is **also** an equilibrium **if and only if** $\omega J \ge k\,|u|$. (With strict inequality, $\omega J>k|u|$, it is also the limit of noisy logit equilibria as $\beta\to\infty$. At exact equality it is a knife-edge sharp equilibrium only.)
 3. If the counter is hidden ($\omega=0$), or if there is no psychological pull ($J=0$), the overpriced rush is **impossible**.
-4. **Welfare.** Every buyer is strictly better off in the calm equilibrium than in the rush, even counting the psychological costs.
+4. **Welfare.** Every buyer is strictly better off in the calm equilibrium than in the rush. This is measured in the buyers' own decision utility, psychological costs included.
 
 *Proof.*
 1. $\Delta(0)=u-D+0<0$ because $u<0\le D$. So waiting is best when nobody buys, and $m=0$ is consistent.
 2. $m=1$ is consistent exactly when buying is (weakly) best at $m=1$, that is, when $\Delta(1)\ge 0$. With $m=1>k$ we are in Region 2:
    $$\Delta(1)=k\,u+\omega J\ge 0 \iff \omega J\ge -k\,u = k\,|u|.$$
 3. If $\omega J=0$, the condition becomes $0\ge k|u|$. That is false because $k>0$ and $u\ne 0$.
-4. **In the rush,** each buyer's expected payoff is $k\,u<0$: she wins the lottery with probability $k$ and then gets $u<0$. **In calm,** each buyer waits. Nobody bought, so there is no psychological cost, and her preferred plot is free for sure. Her payoff is $D\ge 0$. Since $D\ge 0>k\,u$, calm is better for every buyer. ∎
+4. **In the rush,** each buyer's expected payoff is $k\,u<0$: she wins the lottery with probability $k$ and then gets $u<0$, and lottery losers get $0$. Nobody waits, so nobody bears the psychological cost. **In calm,** each buyer waits. Nobody bought, so there is no psychological cost, and her preferred plot is free for sure. Her payoff is $D\ge 0$. Since $D\ge 0>k\,u$, calm is better for every buyer. ∎
 
 > **In plain words.**
-> * When people can **see** others buying, and they care enough (regret, status), a crowd can stampede into a project that is **overpriced for every single one of them**. Nobody wants to be the one left out.
+> * When people can **see** others buying, and they care enough (regret, status), a crowd can stampede into a project that is **overpriced for every one of them**. Nobody wants to be the one left out. Here all buyers have the same $u$; with different buyers, the statement applies to those for whom the launch is overpriced.
 > * Rational FOMO **cannot** do this (Proposition 1a). So *"a rush into an overpriced launch"* is a **signature of behavioral FOMO**.
-> * A developer earns more from a rush, so developers have a reason to show live counters ("only 3 plots left! 27 people bought today!"). This is a concrete **market-design and consumer-protection** result: **hiding live sales counters removes the trap but leaves rational rushes intact.**
+> * A developer *may* prefer a rush, since it sells out the launch at a high price. We have not modelled developer revenue: in the calm equilibrium plots are sold later instead. That gives developers a possible reason to show live counters ("only 3 plots left! 27 people bought today!").
+> * The concrete **market-design and consumer-protection** result: **hiding live sales counters removes the *social* FOMO trap but leaves rational rushes intact.** Private regret that does not depend on peers is excluded by Assumption A4.
 
 ---
 
@@ -317,9 +320,9 @@ Keep sharp choices ($\beta\to\infty$), but now allow behavioral FOMO ($J>0$). Su
 
 Now return to realistic, noisy buyers (finite $\beta$).
 
-**(i) Calm uniqueness.** Suppose the launch is not overpriced ($u\ge 0$). If
+**(i) Calm uniqueness.** Suppose the launch is **not grossly overpriced**: $u\ge -D$, equivalently $a\ge -2D$. If
 $$\beta S < 4, \qquad\text{that is,}\qquad \beta\left(\frac{D}{k}+\omega J\right) < 4,$$
-then there is **exactly one** equilibrium, whatever the price.
+then there is **exactly one** equilibrium, for every such price.
 
 **(ii) Tipping.** Suppose $k>\tfrac12$. If $\beta S>4$, then there is a range of net appeals $a$ (that is, of prices or early-bird discounts) for which there are **at least three** equilibria.
 
@@ -332,7 +335,10 @@ $$F'(m) = \beta\,\Delta'(m)\;\sigma(1-\sigma) .$$
 
 **Step 2: bound $\Delta'$ on each region.**
 - On $[0,k)$: $\Delta(m)=a+Sm$, so $\Delta'(m)=S$.
-- On $(k,1]$: $\Delta(m)=\frac{k}{m}u+\omega J m$, so $\Delta'(m) = -\frac{k u}{m^2} + \omega J$. Since $u\ge0$, the first term is $\le 0$, so $\Delta'(m) \le \omega J \le S$.
+- On $(k,1]$: $\Delta(m)=\frac{k}{m}u+\omega J m$, so $\Delta'(m) = -\frac{k u}{m^2} + \omega J$. There are two cases.
+  - If $u\ge 0$, the first term is $\le 0$, so $\Delta'(m)\le\omega J\le S$.
+  - If $-D\le u<0$, the first term is $\frac{k|u|}{m^2}$. Because $m>k$, we have $m^2>k^2$, so $\frac{k|u|}{m^2}<\frac{k|u|}{k^2}=\frac{|u|}{k}\le\frac{D}{k}$. Hence $\Delta'(m)<\frac Dk+\omega J=S$.
+  - Either way, $\Delta'(m)\le S$ on Region 2.
 
 **Step 3: bound $F'$.**
 - If $\Delta'(m)\le 0$ at some point, then $F'(m)\le 0<1$.
@@ -340,6 +346,15 @@ $$F'(m) = \beta\,\Delta'(m)\;\sigma(1-\sigma) .$$
 - So $F'(m)<1$ everywhere except at the kink $m=k$.
 
 **Step 4: $g$ crosses zero once.** $g'(m)=F'(m)-1<0$ on $[0,k)$ and on $(k,1]$, and $g$ is continuous. By T3, $g$ is strictly decreasing on $[0,1]$, so it has **at most one** zero. By Proposition 0 it has **at least one**. So there is exactly one. ∎
+
+**Remark 1 (the boundary $\beta S=4$).** If $D>0$, the conclusion also holds when $\beta S=4$ exactly. The bound in Step 3 becomes $F'\le 1$.
+- In Region 1, $F'=1$ needs $\sigma=\frac12$, which happens at one point only, because $\Delta$ is strictly increasing there.
+- In Region 2, $\Delta'<S$ strictly, so $F'<1$.
+- A continuous $g$ whose derivative is $<0$ except at isolated points is still strictly decreasing (T3).
+
+This covers the hidden-counter case of the worked example in Section 3.8.
+
+**Remark 2 (the condition $u\ge-D$ cannot simply be dropped).** For grossly overpriced launches, the lottery region can be steep enough to create several equilibria even with $\beta S<4$. The referee found this counterexample: $k=0.1$, $D=0.01$, $\omega J=1$, $\beta=3$ (so $\beta S=3.3$), $u=-2.5$. It has equilibria at about $0.0005$, $0.5$ and $0.83$. The extra equilibria come from the behavioral term in the lottery region, the same force as the FOMO trap of Proposition 2. The general sufficient condition is $\beta\cdot\sup_m \Delta'(m) < 4$.
 
 *Proof of (ii) and (iii).*
 
@@ -367,91 +382,114 @@ The price $p$ also moves $a$. In a fully specified model, though, $G$ can depend
 
 > **In plain words.**
 > * The number $\beta S$ is a **"FOMO temperature"**. It multiplies how sharply buyers react ($\beta$) by how strongly the crowd pulls them ($S$).
-> * **Below 4,** the market has one mood. Prices change sales smoothly.
-> * **Above 4** (when supply covers more than half the buyers), there are prices at which the market has **two moods**, calm or rush. Which one happens depends on expectations, rumours and small shocks.
+> * **Below 4,** a launch that is not grossly overpriced has one mood, and prices change sales smoothly. Grossly overpriced launches are the exception: there the FOMO trap of Proposition 2 can still create a second mood (Remark 2).
+> * **Above 4** (when supply covers more than half the buyers), there are prices at which the market has **two moods**, calm or rush. Which one happens depends on expectations, rumours and small shocks. Note that this is a sufficient condition: we prove multiplicity *exists* at some prices, not at all prices.
 > * The "4" comes straight from Tool T1(d): the logistic curve's steepest slope is 1/4.
 > * This uniqueness-versus-multiplicity argument is the classic one of Brock & Durlauf (2001). **What is new** is that the slope splits as $S=D/k+\omega J$. Scarcity (small $k$), patience and option value ($D$), visibility ($\omega$), and regret or status ($J$) all raise the temperature, and only one of these pieces depends on what buyers are *shown*.
 
 ---
 
-### 5.5 Proposition 4 (sudden sell-outs and hysteresis). Proven + checked.
+### 5.5 Proposition 4 (sudden rushes and hysteresis). Proven + checked.
 
-Assume $k>\frac12$ and $\beta S>4$. For each net appeal $a$, let
+Assume $k>\frac12$, $D>0$ and $\beta S>4$. For each net appeal $a$, let
 - $m_{\text{low}}(a)$ = the **smallest** equilibrium (the calm launch), and
 - $m_{\text{high}}(a)$ = the **largest** equilibrium (the rush).
 
-These exist, because the set of zeros of a continuous function on $[0,1]$ is closed and nonempty, so it has a smallest and a largest element. Let $a_0=-S/2$. Then:
+These exist, because the set of zeros of a continuous function on $[0,1]$ is closed and nonempty, so it has a smallest and a largest element. Let $a_0=-S/2$. Then there are two numbers $a_2<a_0<a_1\le 0$ such that:
 
-1. **Sudden sell-out.** There is a point $a_1>a_0$ where the calm branch jumps:
-   - for every $a\in[a_0,a_1)$ a calm equilibrium exists ($m_{\text{low}}(a)<\frac12$);
-   - arbitrarily close above $a_1$ there are $a$ at which **every** equilibrium is above $\frac12$.
+1. **Calm branch.** For $a<a_1$ a calm equilibrium exists ($m_{\text{low}}(a)<\frac12$). For $a>a_1$ **every** equilibrium is above $\frac12$. At $a_1$ the calm branch **jumps** across $\frac12$.
+2. **Rush branch.** For $a>a_2$ a rush equilibrium exists ($m_{\text{high}}(a)>\frac12$). For $a<a_2$ every equilibrium is below $\frac12$. At $a_2$ the rush branch **jumps** across $\frac12$.
+3. **Bistable window.** For every $a$ in $(a_2,a_1)$, calm and rush equilibria **coexist**: $m_{\text{low}}(a)<\frac12<m_{\text{high}}(a)$.
 
-   So as the launch gets slightly cheaper (or the early-bird discount slightly bigger), the calm launch **suddenly disappears**.
-2. **Hysteresis.** Symmetrically, there is a point $a_2<a_0$ where the rush branch jumps:
-   - for every $a\in(a_2,a_0]$ a rush equilibrium exists ($m_{\text{high}}(a)>\frac12$);
-   - arbitrarily close below $a_2$ there are $a$ at which every equilibrium is below $\frac12$.
-
-Because $a_2<a_0<a_1$, the rush starts at a lower price than the one at which it stops. Once the market is rushing, raising the price back up does **not** immediately calm it.
+Recall that $a$ rises when the launch gets cheaper (or the early-bird discount bigger).
+- Coming from a calm market, the calm option survives until $a_1$.
+- Coming from a rushing market, the rush survives down to $a_2<a_1$.
+- Inside the window, which one we see depends on **history**.
 
 *Proof.*
 
-**Step 1: when is $\frac12$ an equilibrium?** Since $\frac12<k$, Region 1 applies at $m=\frac12$. There, $F(\frac12)=\frac12$ holds if and only if $\Delta(\frac12)=0$ (by T1(b)), that is, $a+\frac S2=0$, that is, $a=a_0$. So **$\frac12$ is an equilibrium only when $a=a_0$.**
+**Step 1 (monotonicity lemma): both branches can only move up as $a$ rises.**
 
-**Step 2: near $a_0$ there are equilibria on both sides of $\frac12$.** At $a=a_0$, $F'(\frac12)=\beta S\cdot\frac14>1$. Lemma 2's proof gives points $m_1<\frac12<m_2$ with $g(m_1)<0$ and $g(m_2)>0$.
+*Why $\Delta$ rises with $a$.* Since $u=a+D$:
+- in Region 1, $\Delta=a+Sm$, so $\partial\Delta/\partial a=1>0$;
+- in Region 2, $\Delta=\frac km(a+D)+\omega Jm$, so $\partial\Delta/\partial a=\frac km>0$.
 
-These are **strict** inequalities, and $g$ depends continuously on $a$. So they still hold for all $a$ in some small interval $(a_0-\varepsilon,\,a_0+\varepsilon)$.
-- Together with $g(0)>0$, the IVT gives an equilibrium in $(0,m_1)$.
-- Together with $g(1)<0$, it gives an equilibrium in $(m_2,1)$.
+So for every fixed $m$, $\Delta$ and hence $F$ and $g$ are strictly increasing in $a$.
 
-Hence, for all $a$ within $\varepsilon$ of $a_0$:
-$$m_{\text{low}}(a)<m_1<\tfrac12 \qquad\text{and}\qquad m_{\text{high}}(a)>m_2>\tfrac12 .$$
+*The calm branch.* Take $a<a'$.
+- On $[0,m_{\text{low}}(a))$, $g(\cdot;a)$ has no zero and $g(0;a)>0$, so $g(\cdot;a)>0$ there (IVT).
+- Then $g(\cdot;a')>g(\cdot;a)>0$ on that interval too, so the first zero for $a'$ is not below $m_{\text{low}}(a)$.
+- Hence $m_{\text{low}}(a')\ge m_{\text{low}}(a)$.
 
-**Step 3: when the launch is cheap enough, every equilibrium is above $\frac12$.** Suppose $a>0$. Then $u=a+D>0$.
-- On $[0,k]$: $\Delta(m)=a+Sm\ge a>0$.
-- On $(k,1]$: $\Delta(m)=\frac{k}{m}u+\omega Jm>0$.
-- So $F(m)=\sigma(\beta\Delta)>\frac12$ for every $m$, and any equilibrium $m=F(m)$ is above $\frac12$.
-- In particular, $m_{\text{low}}(1)>\frac12$.
+*The rush branch.* On $(m_{\text{high}}(a'),1]$, $g(\cdot;a')<0$, so $g(\cdot;a)<g(\cdot;a')<0$ there. Hence $m_{\text{high}}(a)\le m_{\text{high}}(a')$.
 
-**Step 4: the calm branch must jump.** Define
-$$a_1=\sup\{\,a\ge a_0:\ m_{\text{low}}(a')<\tfrac12 \text{ for all } a'\in[a_0,a]\,\}.$$
-In words, $a_1$ is how far we can lower the price, starting from $a_0$, while a calm equilibrium keeps existing.
-- By Step 2, $a_1\ge a_0+\varepsilon>a_0$.
-- By Step 3, $a_1\le 1$.
-- By the definition of a supremum, $m_{\text{low}}(a)<\frac12$ for all $a\in[a_0,a_1)$. Also, arbitrarily close above $a_1$ there are $a$ with $m_{\text{low}}(a)\ge\frac12$.
-- By Step 1, $\frac12$ is never an equilibrium for $a\ne a_0$, so "$\ge\frac12$" is in fact "$>\frac12$". At those $a$ the **smallest** equilibrium is above $\frac12$, so **every** equilibrium is above $\frac12$.
+**Step 2: when is $\frac12$ an equilibrium?** Since $\frac12<k$, Region 1 applies at $m=\frac12$. There, $F(\frac12)=\frac12$ holds if and only if $\Delta(\frac12)=0$ (by T1(b)), that is, $a+\frac S2=0$, that is, $a=a_0$. So **$\frac12$ is an equilibrium only when $a=a_0$.**
 
-So $m_{\text{low}}$ never touches $\frac12$, yet it moves from below $\frac12$ to above $\frac12$ around $a_1$. It must **jump** there, because a continuous path would have to pass through $\frac12$ (IVT). This proves claim 1.
+**Step 3: near $a_0$ there are equilibria on both sides of $\frac12$.** At $a=a_0$, $F'(\frac12)=\beta S\cdot\frac14>1$. Lemma 2's proof gives points $m_1<\frac12<m_2$ with $g(m_1)<0$ and $g(m_2)>0$.
 
-**Step 5: when the launch is expensive enough, every equilibrium is below $\frac12$.** Suppose $a<A:=-D-\frac{\omega J}{k}$. Then $u=a+D<-\frac{\omega J}{k}\le0$.
+These are **strict** inequalities, and $g$ depends continuously on $a$. So they still hold for all $a$ in some interval $(a_0-\varepsilon,a_0+\varepsilon)$. Together with $g(0)>0$ and $g(1)<0$, the IVT gives equilibria in $(0,m_1)$ and in $(m_2,1)$. Hence, for those $a$:
+$$m_{\text{low}}(a)<\tfrac12<m_{\text{high}}(a).$$
+
+**Step 4: at $a=0$, every equilibrium is above $\frac12$.** At $a=0$, $u=D>0$.
+- In Region 1, $\Delta(m)=Sm>0$ for every $m>0$. Every equilibrium has $m>0$ by Lemma 1, and $S\ge D/k>0$.
+- In Region 2, $\Delta=\frac kmu+\omega Jm>0$.
+
+So at any equilibrium $\Delta>0$, hence $m=F(m)>\frac12$. By Step 1 this stays true for all $a\ge0$.
+
+**Step 5: if the launch is expensive enough, every equilibrium is below $\frac12$.** Suppose $a<A:=-D-\frac{\omega J}{k}$. Then $u=a+D<-\frac{\omega J}{k}\le0$.
 - On $[0,k]$: $\Delta(m)\le a+Sk=a+D+\omega Jk<-\frac{\omega J}{k}+\omega J k\le 0$, using $k<1$.
 - On $(k,1]$: $\frac{k}{m}\ge k$ and $u<0$ give $\frac{k}{m}u\le k u$. So $\Delta(m)\le ku+\omega J<0$.
 - So $F<\frac12$ everywhere, and every equilibrium is below $\frac12$.
 
-**Step 6: the rush branch must jump.** Mirror Step 4 by defining
-$$a_2=\inf\{\,a\le a_0:\ m_{\text{high}}(a')>\tfrac12 \text{ for all } a'\in[a,a_0]\,\}.$$
-- By Step 2, $a_2\le a_0-\varepsilon<a_0$.
-- By Step 5, $a_2\ge A$.
-- The same reasoning as Step 4 shows the rush equilibrium exists on $(a_2,a_0]$, and arbitrarily close below $a_2$ every equilibrium is below $\frac12$. This proves claim 2. ∎
+**Step 6: put it together.**
+
+*The calm branch.* Let $a_1=\sup\{a:\ m_{\text{low}}(a)<\frac12\}$.
+- By Step 3, $a_1\ge a_0+\varepsilon>a_0$.
+- By Step 4, $a_1\le0$.
+- Because $m_{\text{low}}$ is nondecreasing (Step 1), $m_{\text{low}}(a)<\frac12$ for all $a<a_1$, and $m_{\text{low}}(a)\ge\frac12$ for all $a>a_1$.
+- For $a>a_1>a_0$, Step 2 rules out $m_{\text{low}}=\frac12$, so in fact $m_{\text{low}}(a)>\frac12$. The smallest equilibrium being above $\frac12$ means every equilibrium is.
+
+$m_{\text{low}}$ never equals $\frac12$ near $a_1$ (since $a_1\neq a_0$), yet it is below $\frac12$ on the left of $a_1$ and above on the right. So it **jumps** at $a_1$, because a continuous function would have to pass through $\frac12$ (IVT). This proves claim 1.
+
+*The rush branch.* Define $a_2=\inf\{a:\ m_{\text{high}}(a)>\frac12\}$. The mirror-image argument proves claim 2, using
+- Step 3, which gives $a_2\le a_0-\varepsilon<a_0$, and
+- Step 5, which gives $a_2\ge A$.
+
+*The window.* For $a\in(a_2,a_1)$, claims 1 and 2 give $m_{\text{low}}(a)<\frac12<m_{\text{high}}(a)$. This proves claim 3. ∎
 
 ![Hysteresis](figures/hysteresis.png)
 
-*Figure 2. Computer simulation of the tick-by-tick adjustment $m_{t+1}=F(m_t)$ as the launch price is slowly lowered (solid line) and then raised again (dashed line), with $\beta S=6$. The market jumps from calm (≈10%) to rush (≈90%) at $a\approx-0.86$. It only calms down again when $a$ falls to about $-1.12$. Between these two points the market's state depends on its **history**.*
+*Figure 2. Computer simulation of the tick-by-tick adjustment $m_{t+1}=F(m_t)$ as the launch price is slowly lowered (solid line) and then raised again (dashed line), with $\beta S=6$. The market jumps from calm (≈10%) to rush (≈90%) at $a\approx-0.86$. It only calms down again when $a$ falls to about $-1.12$. The checker separately computes the branches and finds $a_2\approx-1.11<a_0=-1<a_1\approx-0.86\le0$, matching the proposition.*
+
+*The proposition is about which equilibria exist. That the tick-by-tick dynamics actually follow the calm branch up to $a_1$, as the figure shows, is a numerical observation, not part of the proof.*
 
 > **In plain words.**
-> * **Sudden sell-outs:** a tiny price cut, or a tiny bit of extra hype, can flip a sleepy launch into a stampede. Nothing "big" has to happen.
+> * **Sudden rushes:** near $a_1$, a tiny price cut (or slightly bigger early-bird discount) can flip a sleepy launch into a rush where most buyers buy at once. Nothing "big" has to happen. Two cautions. "Rush" here means "more than half of buyers", which is not necessarily a sell-out. And the proposition varies the price, not hype: changing $\omega$ or $J$ also moves $S$ and $a_0$, which needs its own analysis.
 > * **Hysteresis:** after the stampede starts, the developer can raise prices and the rush continues, because everyone is still rushing. Real launch-day behaviour often looks like this. In the game it creates exciting, learnable dynamics.
 > * We proved the jumps **exist**. Their exact location (the "fold points", where $F$ just touches the diagonal) is easy to compute numerically for any parameters.
 
 ---
 
-### 5.6 Proposition 5 (the social multiplier: scarcity amplifies visibility). Proven + checked.
+### 5.6 Proposition 5 (the social multiplier). Proven + checked.
 
 Let $m^*$ be an equilibrium in Region 1 ($0<m^*<k$) that is **stable**, meaning
 $$\beta S\, m^*(1-m^*) < 1 .$$
 Then near this point the equilibrium changes smoothly with visibility $\omega$, and
 $$\boxed{\;\frac{dm^*}{d\omega} \;=\; \frac{\beta J\, m^{*2}(1-m^*)}{1-\beta S\, m^*(1-m^*)} \;>\; 0\;}$$
 
-**Corollary (complementarity).** Compare two launches with the **same** equilibrium share $m^*$ (prices adjusted to sell the same share) and the same $\beta, J, \omega, D$, but different supply $k$. The **scarcer** launch (smaller $k$, so bigger $S$) has a **larger** response to visibility.
+**Corollary (complementarity at equal uptake).** Compare two launches with:
+- the same $\beta, J, \omega, D$;
+- different supply $k$;
+- prices adjusted so that both have the **same** equilibrium share $m^*$;
+- both equilibria stable and in Region 1 (so $m^*<k$ for the smaller $k$ too).
+
+Then the **scarcer** launch (smaller $k$, so bigger $S$) has a **larger** response to visibility.
+
+**Caveat (fixed price).** If instead the *price* is held fixed, the comparison can reverse. Changing $k$ then also moves $m^*$, and the numerator $m^{*2}(1-m^*)$ shrinks once $m^*>2/3$. The referee's example: with $D=0.589$, $J=1.628$, $\beta=1.409$, $a=-0.05$, $\omega=0.5$:
+- $k=0.946$ gives $dm^*/d\omega\approx0.367$;
+- $k=0.886$ gives $\approx0.351$.
+
+The scarcer market responds *less* here.
 
 *Proof.*
 
@@ -467,30 +505,34 @@ The numerator is $\ge0$ and the denominator is $>0$, so the effect is positive (
 
 **Corollary.** With $m^*$ fixed, the numerator does not depend on $k$. The denominator $1-\beta S m^*(1-m^*)$ decreases as $S=D/k+\omega J$ increases, that is, as $k$ decreases. A smaller positive denominator means a larger ratio. ∎
 
+**Technical remarks.** Since $\omega\in[0,1]$, at $\omega=0$ or $\omega=1$ the derivative is one-sided.
+
 **Stability remark.** Under the tick-by-tick adjustment $m_{t+1}=F(m_t)$, an equilibrium with $0\le F'(m^*)<1$ attracts nearby states. This is standard for one-dimensional maps, because $|F'|<1$ means deviations shrink each tick. In Region 1, $F'(m^*)=\beta Sm^*(1-m^*)$, which is exactly the stability condition used above.
 
 > **In plain words.**
 > * The fraction $\dfrac{1}{1-\beta S m^*(1-m^*)}$ is a **social multiplier**. One buyer's reaction to the counter changes the crowd, which changes the next buyer, and so on.
-> * Scarcity makes this multiplier bigger. So **rational FOMO amplifies behavioral FOMO**: the live counter matters more when plots are scarce. This is hypothesis **H4**.
+> * Scarcity makes this multiplier bigger. So, **comparing launches with the same uptake**, the live counter moves total sales more when plots are scarce. This is hypothesis **H4**.
+> * Note what this does and does *not* say. For an **individual** buyer, the counter's effect on her log-odds is $\beta J m$, which does **not** depend on $k$ (Proposition 6). The amplification is a **crowd-level** effect: it comes from the multiplier, not from individuals reacting more strongly. So H4 must be tested on aggregate launch outcomes, not by adding a $k\times\omega$ interaction to an individual-level regression.
 > * As the market approaches the tipping point, the denominator approaches 0 and the market becomes **hypersensitive**. Small changes in what buyers see cause large changes in sales. This is an early-warning sign of a coming rush.
 
 ---
 
-### 5.7 Proposition 6 (the game can separate the two FOMOs). Proven + checked.
+### 5.7 Proposition 6 (the game can separate the two FOMOs). Proven + checked, under stated assumptions.
 
-This is the result that turns the game into a **scientific instrument**.
+This is the result that turns the game into a **scientific instrument**. The design borrows its logic from Bursztyn et al. (2014): randomize whether people *see* peers' choices, separately from the information those choices carry.
 
-**Experimental design (inside the game).** At a decision moment, a player sees a launch where a share $m$ of plots has been bought by **NPC buyers**. The designer randomizes two things:
+**Experimental design (inside the game).** At a decision moment, a player sees a launch where **NPC buyers** have already bought. The screen shows the remaining stock, and the crowd share is $m$. Recall that $m$ is a **share of buyers**; the share of *plots* sold is $m/k$. The designer randomizes two things:
 * $m$ itself, through the NPCs' purchase schedule. **The NPCs are ours, so we control the crowd.**
 * $\omega\in\{0,1\}$: whether the live "X people just bought" feed is shown.
 
 **Assumptions for identification.**
 * **I1 (same stock information).** Remaining stock is displayed in **both** arms. A rational player's belief about availability is therefore the same whether or not the peer feed is shown.
-* **I2 (no information in peer purchases).** Plot quality is public, and the NPCs' purchase timing is random and independent of quality. Peer purchases therefore carry no information about value. This deliberately switches off a third channel, *social learning* or *information cascades* (Bikhchandani, Hirshleifer & Welch 1992), which can be studied separately.
-* **I3 (exogenous crowd).** $m$ (taking values in $[0,k)$, so plots remain) and $\omega$ are randomized independently of each other and of player characteristics.
-* **I4 (model).** The player's choice follows the logit rule of Section 3.6.
+* **I2 (no information in peer purchases).** Plot attributes (layout, location) are public, and the NPCs' purchase timing is random and independent of anything the player could learn. The option value $G$ comes from uncertainty that is resolved only by waiting, such as the player's own fit with the finished project or a later in-game event, and that NPC purchases say nothing about. This deliberately switches off a third channel, *social learning* or *information cascades* (Bikhchandani, Hirshleifer & Welch 1992), which can be studied separately.
+* **I3 (exogenous crowd).** $m$ (taking values in $[0,k)$, so plots remain and Region 1 applies) and $\omega$ are randomized independently of each other and of player characteristics. Region 1 is genuinely needed: in Region 2 the index is not linear in $m$.
+* **I4 (homogeneous model).** Every player's choice follows the logit rule of Section 3.6 with the **same** $\beta, J, D$.
+* **I5 (exclusion: FOMO works through what is shown).** With the feed hidden, players feel no peer-based FOMO, even though they could work out $m$ from the stock display. In the model's terms, $J$ is multiplied by $\omega$. This is a substantive assumption: the feed manipulates **salience**, not information.
 
-**Claim.**
+**Claim (under I1–I5).**
 1. The probability that a player buys satisfies the **logistic regression**
 $$\ln\frac{P(\text{buy})}{1-P(\text{buy})} = b_0 + b_1\, m + b_2\,(\omega\cdot m),$$
 with $b_0=\beta a$, $b_1=\beta\frac{D}{k}$ (rational FOMO) and $b_2=\beta J$ (behavioral FOMO).
@@ -498,20 +540,29 @@ with $b_0=\beta a$, $b_1=\beta\frac{D}{k}$ (rational FOMO) and $b_2=\beta J$ (be
 $$\Phi \;=\; \frac{J}{D/k+J} \;=\; \frac{b_2}{b_1+b_2},$$
 is identified, **even though $\beta$ itself is not** (its scale cancels).
 3. The null hypothesis **"all FOMO is rational"** is the testable restriction $b_2=0$.
-4. **Over-identification check.** Across sessions with different supply $k$, the model predicts $b_1\propto 1/k$ while $b_2$ stays constant.
+4. **Over-identification check.** Across sessions that differ only in supply $k$ (same $\beta$, $D$ and $a$), the model predicts $b_1\propto 1/k$ while $b_2$ stays constant. If we used the plot share $m/k$ as the regressor instead, the prediction would flip: then the rational coefficient is $\beta D$ (constant), and the behavioral one is $\beta Jk$.
 
 *Proof.*
-1. By I4, $P(\text{buy})=\sigma\bigl(\beta\Delta(m)\bigr)$ with $\Delta(m)=a+\frac{D}{k}m+\omega J m$ in Region 1. By T1(e), the log-odds of $\sigma(x)$ is $x$ itself. So the log-odds equals $\beta a+\beta\frac{D}{k}m+\beta J\,\omega m$, which is the stated form.
-2. By I1 and I2, $\omega$ affects nothing rational: the availability term $D(1-m/k)$ and the value $u$ are the same in both arms. So $\omega$ enters **only** through $J$.
+1. By I4, $P(\text{buy})=\sigma\bigl(\beta\Delta(m)\bigr)$. By I3 we are in Region 1, so $\Delta(m)=a+\frac{D}{k}m+\omega J m$. By T1(e), the log-odds of $\sigma(x)$ is $x$ itself. So the log-odds equals $\beta a+\beta\frac{D}{k}m+\beta J\,\omega m$, which is the stated form.
+2. That $\omega$ enters only through $J$ is not something we prove. It is exactly what I1, I2 and I5 *assume*: $\omega$ changes neither availability beliefs (I1), nor value beliefs (I2), and peer FOMO operates only when shown (I5).
 3. By I3, the regressors $1$, $m$ and $\omega m$ are linearly independent in the data: $m$ takes many values, and $\omega$ is 0 for some players and 1 for others at the same $m$. Standard theory of logistic regression (maximum likelihood) then gives consistent estimates of $b_0,b_1,b_2$.
 4. Finally, $\dfrac{b_2}{b_1+b_2}=\dfrac{\beta J}{\beta D/k+\beta J}=\dfrac{J}{D/k+J}=\Phi$, because $\beta$ cancels.
 5. Points (3) and (4) of the claim follow directly from the formulas for $b_1$ and $b_2$. ∎
 
+**What happens when the assumptions fail.** Each of these is checked numerically in Section 9.
+
+* **If I5 fails.** Suppose players feel FOMO $J_0>0$ even with the feed hidden. Then $b_1=\beta(D/k+J_0)$, and $\hat\Phi$ measures only the **visibility-sensitive** part of FOMO, so it is a **lower bound**. Simulation: with $J_0=0.5$ and $J_1=1.5$, $\hat\Phi\approx0.41$.
+  - Claim 4 offers a partial test: $b_1\propto1/k$ holds only if $J_0=0$.
+  - A cleaner fix is a third arm in which remaining stock is also hidden.
+* **If I4 fails.** Suppose players differ ($\beta_i$, $J_i$ heterogeneous, as the game's NPCs will). Then a pooled logit does not estimate any natural population average of $\Phi$. Simulation: with moderate heterogeneity, $\hat\Phi=0.58$ and $0.56$ against $0.60$. The fix is a mixed logit, or a within-player design where each player sees both arms. The target ("the share for the average player") must also be defined in advance.
+
 > **In plain words.**
 > * In real markets we can never switch the sales counter on and off for random buyers. **In our game we can.** And because the "crowd" is made of our NPCs, we decide how big the crowd is.
-> * A simple regression then tells us **what fraction of FOMO is psychological**.
+> * Under clearly stated assumptions, a simple regression then tells us **what fraction of FOMO is triggered by seeing others buy**.
 > * In the computer check (Section 9), we simulated 200,000 decisions with a true $\Phi=0.60$. The regression recovered $\hat\Phi=0.595$.
-> * **Limitation:** this separates *rational* from *behavioral* FOMO, but not *regret* ($\lambda L$) from *status* ($\kappa$) within the behavioral part. A second manipulation can split them, following the logic of Cooper & Rege (2011): show or hide information about **how much peers gained** afterwards. Regret needs that comparison; status does not. *This extension is designed but not yet proven.*
+> * **Limitation 1:** if people feel FOMO even when the feed is hidden, our number is a *lower bound* on psychological FOMO.
+> * **Limitation 2:** with very different players we need a richer estimator (mixed logit).
+> * **Limitation 3:** this separates *rational* from *behavioral* FOMO, but not *regret* ($\lambda L$) from *status* ($\kappa$) within the behavioral part. A second manipulation can split them, following the logic of Cooper & Rege (2011): show or hide information about **how much peers gained** afterwards. Regret needs that comparison; status does not. *This extension is designed but not yet proven.*
 
 ---
 
@@ -526,6 +577,10 @@ is identified, **even though $\beta$ itself is not** (its scale cancels).
 | **Social learning channel** | Deliberately switched off (I2). | Possible third channel for a later paper. |
 | **Equilibrium selection** (which mood happens when there are two) | Not addressed by the proofs. | Simulation with the adjustment dynamics; global-games methods are an option. |
 | **Functional forms** (logit errors; linear stock-out risk A2) | Assumptions. | Robustness checks: other error distributions; availability $(k-m)/(1-m)$ instead of $1-m/k$. |
+| **Private regret** $r$ (Assumption A4) | Excluded. With $r>0$, overpriced rushes can happen even with the counter hidden. | Measure it: an arm with **no** peer or stock information at all. |
+| **Heterogeneous buyers in estimation** (I4) | The identification proof assumes homogeneity. | Mixed logit, or a within-player design. Define the target population quantity before collecting data. |
+| **FOMO without the feed** (I5) | Assumed away. If it fails, $\hat\Phi$ is a lower bound. | Third arm with the stock display also hidden. Test $b_1\propto 1/k$. |
+| **Developer behaviour** | Prices are exogenous. Developer revenue and the incentive to show counters are not modelled. | Add a developer who chooses $p$, the release schedule and $\omega$: a natural follow-up (mechanism design). |
 
 ---
 
@@ -533,18 +588,18 @@ is identified, **even though $\beta$ itself is not** (its scale cancels).
 
 | Hypothesis | Comes from | Test in the game |
 |---|---|---|
-| **H1** Tipping: multiple moods (calm or rush) only when $\beta S$ is above the threshold | Prop. 3, 4 | Fit $\beta, J, D/k$; check whether the sessions that rushed are those with high estimated $\beta S$ |
+| **H1** Tipping: for launches that are not grossly overpriced, multiple moods (calm or rush) arise only when $\beta S$ is above 4 | Prop. 3, 4 | Fit $\beta, J, D/k$; check whether the sessions that show bimodal outcomes (some calm, some rushing) are those with estimated $\beta S>4$ |
 | **H2** Behavioral FOMO exists: showing peer purchases speeds up buying at fixed stock information | Prop. 6 ($b_2>0$) | Randomize $\omega$ |
 | **H3** Rational FOMO exists: less remaining stock speeds up buying even with the feed hidden | Prop. 1, 6 ($b_1>0$) | Randomize $m$ with $\omega=0$ |
-| **H4** The two channels reinforce each other: the counter matters more when plots are scarce | Prop. 5 | Randomize $k$ across sessions |
-| **H5** FOMO trap: overpriced launches rush only when purchases are visible, and buyers lose | Prop. 2 | Overpriced-launch treatment, counter on vs off |
+| **H4** The two channels reinforce each other: **at equal launch uptake**, the counter moves total sales more when plots are scarce. A crowd-level effect, not an individual one. | Prop. 5 (corollary) | Randomize $k$ across sessions, recalibrate prices per $k$ to equalize uptake, compare aggregate effects of $\omega$ |
+| **H5** FOMO trap: overpriced launches rush (much more often) when purchases are visible, and buyers lose. Some rushing with the counter hidden would measure private regret $r$. | Prop. 2, A4 | Overpriced-launch treatment, counter on vs off |
 | **H6** Policy: hiding the counter removes rushes into overpriced launches but not rational rushes | Prop. 1 vs 2 | Same as H5, plus fairly priced launches |
 
 ---
 
 ## 8. How this becomes the game's buyers
 
-Each NPC buyer $i$ carries its own parameters $(\beta_i, J_i, \delta_i, \ldots)$, drawn from the distributions estimated in Proposition 6. Every game tick:
+Each NPC buyer $i$ carries its own parameters $(\beta_i, J_i, \delta_i, \ldots)$, drawn from distributions estimated from player data. Because players differ, the estimation uses a mixed logit (see the caveats under Proposition 6). Every game tick:
 
 1. Read the visible state: the share sold $m$, the counter visibility $\omega$, and the plots left.
 2. Compute $\Delta_i(m)$ with the formula from Section 3.5. For different plots, use one $\Delta$ per plot.
@@ -566,22 +621,55 @@ Output of the current version:
 
 ```
 [PASS] P0 existence: every random market has >= 1 equilibrium
-[PASS] P3(i) uniqueness: beta*S < 4 and u >= 0  =>  exactly 1 equilibrium (3000 random markets)
-[PASS] P3(ii) multiplicity: beta*S > 4, k > 1/2, a = -S/2  =>  at least 3 equilibria (1000 random markets)
+[PASS] P3(i) uniqueness: beta*S < 4 and u >= -D  =>  exactly 1 equilibrium (3000 random markets)
+[PASS] P3(i) boundary: grossly overpriced (u < -D) can be multiple even with beta*S < 4: [0.001, 0.5, 0.83] and [0.393, 0.681, 0.761]
+[PASS] P3(ii) multiplicity: beta*S > 4, k > 1/2  =>  >= 3 equilibria for a near -S/2 (500 markets x 3 prices)
 [PASS] P1 rational coordination game: equilibria ~ (0, 0.36, 1); found [0.0, 0.359, 1.0]
 [PASS] P1 rational buyers never rush an overpriced launch (u<0): equilibria [0.0]
 [PASS] P2 overpriced rush exists with visible counter: equilibria [0.0, 0.45, 1.0]
 [PASS] P2 hiding the counter (w=0) removes it: equilibria [0.0]
-[PASS] P4 hysteresis: jump up at a=-0.86 > a0=-1.00 > jump down at a=-1.12
+[PASS] P2 welfare: calm payoff D=1.0 > rush payoff k*u=-0.12
+[PASS] P4 m_low(a) and m_high(a) are nondecreasing in a
+[PASS] P4 bistable window: a2 ~ -1.11 < a0 = -1.00 < a1 ~ -0.86 <= 0
 [PASS] P5 social multiplier dm*/dw: formula 0.52211 vs numeric 0.52211
-[PASS] P6 identification: behavioral share Phi true 0.600, estimated 0.595
+[PASS] P5 corollary (equal uptake m*=0.4): effect k=0.9 -> 0.248 < k=0.6 -> 0.313
+[PASS] P5 caveat (fixed price): k=0.946 -> 0.367 > k=0.886 -> 0.351
+[PASS] P6 identification (assumptions I1-I5 hold): Phi true 0.600, estimated 0.595
+[PASS] P6 caveat: if buyers feel FOMO with feed hidden (J0>0, violates I5), estimate 0.407 is only a lower bound on the visibility-free truth
+[INFO] P6 caveat: heterogeneous buyers (log-sd 0.5): pooled logit gives Phi = 0.583 vs mean-J share 0.600 -> use mixed logit / within-player design
+[INFO] P6 caveat: heterogeneous buyers (log-sd 1.0): pooled logit gives Phi = 0.555 vs mean-J share 0.600 -> use mixed logit / within-player design
 
 ALL CHECKS PASSED
 ```
 
-A numerical check is **not** a proof. It is a safety net: it would very likely catch an algebra mistake in a proof. In fact, writing the checker caught two bugs in the **checker** itself (rounding near $m=1$, and a root exactly on a grid point). It caught none in the mathematics.
+**What "checked" means.** Each check tests what the theorem actually states, including its boundaries:
+- uniqueness is tested on random markets that include mildly overpriced launches ($-D\le u<0$);
+- the referee's counterexamples for grossly overpriced launches are reproduced;
+- multiplicity is tested on a *range* of prices around $a_0$;
+- Proposition 4 is tested through the monotone branches and the bistable window, not only through the dynamics;
+- the Proposition 5 corollary is tested at equal uptake, and its fixed-price reversal is reproduced;
+- Proposition 6 is tested both when its assumptions hold and when they fail.
+
+The `[INFO]` lines demonstrate a known estimation bias rather than test a theorem.
+
+A numerical check is **not** a proof. It is a safety net that would very likely catch an algebra mistake.
 
 ---
+
+## 11. Revision log: independent referee review
+
+After the first draft, an independent reviewer audited every proof. It had no access to the authors' reasoning, only the document and the code. The verdict: **no fatal errors**. Every formal proof was correct or needed one small patch. But several statements claimed more than the proofs showed. All points were fixed in this version:
+
+| # | Referee finding | Fix in this version |
+|---|---|---|
+| 1 | Prop 3(i) needs a condition on overpricing; "below 4, one mood" was false for grossly overpriced launches (counterexamples given) | Condition relaxed to $u\ge-D$ and proven; Remark 2 shows the counterexample; H1 restated |
+| 2 | Prop 5 corollary holds only at equal uptake; at a fixed price it can reverse; it is a crowd-level effect, not an individual one | Corollary conditions stated; caveat with the example; H4 restated and test redesigned |
+| 3 | Prop 6: units of $m$; an unstated exclusion assumption; homogeneity; Step 2 was an assumption, not a proof | Units clarified; I5 added; I4 made explicit; failure modes quantified |
+| 4 | Prop 4: the supremum argument had a gap | Replaced by a monotonicity lemma (Step 1); added the bistable-window claim; sharpened $a_1\le0$ |
+| 5 | "Private regret only shifts $a$" was false | Assumption A4 made explicit, consequences stated |
+| 6–15 | Wording and overclaims: "contains as special case", developer revenue, "sell-out", "hype", the logit-limit remark, the D=0 case, one-sided derivatives, a citation missing in text, the checker testing less than claimed | All corrected |
+
+Being refereed and correcting overclaims is part of the method. A co-author or journal referee should still re-check everything here.
 
 ## 10. References
 
