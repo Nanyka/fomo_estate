@@ -34,6 +34,33 @@ def advantage(m, u, D, k, omega, J):
     return np.where(m <= k, region1, region2)
 
 
+def advantage2(m_r, m_b, u, D, k, omega, J):
+    """Delta with the two channels fed by DIFFERENT crowd measures.
+
+    m_r : crowd share driving the rational (stock-out) channel and the lottery odds
+    m_b : crowd share driving the behavioral (peer-regret) channel
+    advantage(m, ...) == advantage2(m, m, ...).
+    """
+    m_r = np.asarray(m_r, dtype=float)
+    m_b = np.asarray(m_b, dtype=float)
+    m_safe = np.maximum(m_r, 1e-12)
+    region1 = u - D * (1.0 - m_r / k) + omega * J * m_b
+    region2 = (k / m_safe) * u + omega * J * m_b
+    return np.where(m_r <= k, region1, region2)
+
+
+def option_value(x, s):
+    """E[max(x + eta, 0)], eta ~ N(0, s^2): value of buying later only if it is worth it."""
+    from math import sqrt, pi
+    x = np.asarray(x, dtype=float)
+    if s <= 0:
+        return np.maximum(x, 0.0)
+    z = x / s
+    pdf = np.exp(-0.5 * z * z) / sqrt(2 * pi)
+    from scipy.special import ndtr
+    return s * pdf + x * ndtr(z)
+
+
 def response(m, beta, u, D, k, omega, J):
     """F(m) = sigmoid(beta * Delta(m)): share that wants to buy when a share m buys."""
     return sigmoid(beta * advantage(m, u, D, k, omega, J))

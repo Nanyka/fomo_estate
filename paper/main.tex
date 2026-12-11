@@ -1,0 +1,493 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{microtype}
+\graphicspath{{figures/}}
+\setstretch{1.15}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\newtheorem{example}{Example}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\ut}{\tilde u}
+\newcommand{\mlo}{\underline m}
+\newcommand{\mhi}{\overline m}
+\DeclareMathOperator{\sign}{sign}
+
+\title{Oversubscription, Scarcity, and Social Influence in Presale Housing Launches:\\ Tipping, Disclosure Design, and Buyer Surplus}
+\author{[Author name and affiliation]}
+\date{Draft, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent New homes are often sold before completion in launches where developers publicise how many buyers have registered. We study how such displays interact with scarcity, in a model with uncertain valuations, a lottery when applications exceed supply, cancellable reservations, a rationed spot market, and a displayed demand statistic that enters buyers' decision utility without conveying information. Capacity makes the logit equilibrium condition piecewise smooth and produces two nonsmooth folds with explicit thresholds: an oversubscribed equilibrium can be born where reservations exhaust capacity, and the calm equilibrium can be lost where the spot market starts to be rationed. We give conditions under which the two folds bound the range of social influence over which both equilibria coexist. Scarcity and social influence can generate multiplicity jointly when neither does alone. Holding buyers' sensitivity fixed, capping the display at the number of homes raises the social influence needed to sustain a majority rush by a factor of up to the inverse of supply per buyer, and at a stable majority rush with cancelled homes withheld, a marginal increase in supply lowers applications under three display formats but raises them under a count of reserved units. When cancelled homes are withheld, lower deposits raise the value of a reservation, and with it applications and cancellations. At extremal equilibria buyers' material surplus is nonincreasing in visibility when a reservation has nonpositive net value. Three thresholds have to be told apart: where a rush becomes possible, where the calm equilibrium disappears, and, in a large market, where a launch that starts calm reaches capacity before it closes. An exact analysis of finite markets gives the probability of each outcome; between the first two thresholds it depends strongly on early registrations. A spatial simulation illustrates the role of local observation. The results are mechanisms and testable implications, not estimates.
+
+\medskip
+\noindent\textbf{Keywords:} presale housing; fear of missing out; social interactions; rationing; nonsmooth bifurcation; information disclosure; agent-based model.
+
+\noindent\textbf{JEL:} C63, D83, D91, L15, R31.
+\end{abstract}
+
+\section{Introduction}
+
+In many housing markets new homes are sold off the plan, in launches that last days rather than months. Buyers register interest, a ballot decides who may choose a unit, and the successful ones sign a preliminary contract secured by a deposit. A conspicuous feature of these launches is that demand is \emph{displayed}. Developers and public agencies publish how many registrations have been received, often while registration is still open, and news reports translate them into multiples of the units on offer. In Hong Kong the practice is common enough that the regulator has issued guidance on how such figures should be released; in Singapore the public housing authority itself posts application rates for each project during the application window (Section~\ref{sec:institutions}).
+
+Two different forces can turn such a launch into a rush. The first is material: units are scarce, so a buyer who waits to learn more about the home, or about her own circumstances, may find nothing left. The second is social: seeing that many others are applying makes not applying feel like a mistake. The first force is the familiar logic of stock-outs and runs. The second is what is popularly called the fear of missing out. Both make a buyer more willing to apply when others apply, so they are hard to tell apart in data, and they can reinforce each other. Yet they call for different policies. If rushes are driven by scarcity, removing the social cue while leaving buyers as well informed about their chances does nothing; if they are driven by the cue, it may remove them.
+
+This paper builds a model in which the two forces are separately parameterised and asks three questions. When do they produce a rush that neither would produce alone? Does it matter \emph{what} the display shows---applications or units reserved, a count or a ratio? And who is hurt: when do buyers in a rush obtain less material surplus than they would in a quiet launch, and what do cancellation terms and visibility do to that surplus?
+
+\paragraph{The model.} A unit mass of buyers faces a mass $k<1$ of homes at a posted price. Each buyer learns an idiosyncratic component of her valuation only after the launch. She can apply at launch or wait. If applications $m$ exceed $k$ a lottery allocates the homes. An allocated applicant pays a deposit and may later cancel by forfeiting it. Buyers without a home can try the spot market afterwards, where the remaining homes (and possibly some cancelled ones) are rationed among those who still want one. A displayed statistic $s(m)$ enters the decision utility of applying with weight $a=\omega J$, the product of visibility and sensitivity. Choices are logit. Because the valuation shocks are private and their distribution is known, other buyers' applications carry no information about a buyer's own value: observational learning is shut down by construction, which isolates non-informational social influence from the informational herding studied by a large literature.
+
+Capacity gives the model its structure through two boundaries. While few have applied, those who wait can all be served later and an extra application costs them nothing. Once applications pass a first boundary---which exists when late demand alone would not exhaust the launch---the spot market is rationed, and each further application lowers the chance of buying later. At a second boundary, $m=k$, reservations exhaust the launch: beyond it applications only dilute the lottery, and the prospects of waiting no longer change. We say that the launch \emph{sells out} when $m\ge k$, meaning that every home is reserved at launch; reservations are not completed sales. The decision advantage of applying, $\Delta(m)$, generally has a kink at each boundary, and the equilibrium condition is piecewise smooth.
+
+\paragraph{Results.} \emph{First}, we characterise how a calm and a sold-out equilibrium come to coexist when an allocation has \emph{negative net value}---being allocated a home is worth less than taking one's chances later, as it is in particular when the launch is overpriced. The share $m=k$ is an equilibrium at exactly one value of the social weight,
+\[
+ a^*=\frac{\beta^{-1}\ln\frac{k}{1-k}+c_0+b}{s_k},
+\]
+where $b$ is the shortfall of an allocation, $c_0$ the application cost, $\beta$ the logit precision and $s_k$ the displayed statistic at capacity. When the one-sided slopes of the equilibrium condition at $k$ have the right signs, a stable sold-out equilibrium and an unstable threshold are born there as $a$ crosses $a^*$ and separate \emph{linearly}, not with the square-root law of a smooth fold. At a second explicit value $a^\dagger$ the calm equilibrium and the unstable threshold can meet where spot-market rationing begins, and disappear (Theorem~\ref{thm:fold}). These are nonsmooth folds in the sense of the theory of piecewise-smooth dynamical systems \citep{dibernardo2008,simpson2025}; the mechanism is not new mathematically. What the model adds is that their locations, thresholds and slopes are market primitives, together with a condition under which the two folds are the two ends of a single bistable range (Corollary~\ref{cor:global}). When an allocation has negative net value, no equilibrium without the social term has a majority applying (Proposition~\ref{prop:rational}), and there are parameter regions in which the equilibrium is unique with scarcity alone and with social influence alone, but multiple with both (Corollary~\ref{cor:joint}).
+
+\emph{Second}, the format of the display matters (Theorems~\ref{thm:display} and~\ref{thm:capacity}). We compare four stylised formats: the number of applications, the number of units reserved, the subscription ratio, and the share of units reserved. Holding fixed buyers' sensitivity to a unit of the displayed statistic, capping the statistic at the number of units raises the minimum social weight that sustains a majority rush by a factor between $r/k$ and $1/k$, where $r$ is the size of the rush. The formats also differ in how a rush responds to supply, and this comparison does not rest on a common scale: along a stable majority rush in an overpriced launch, more supply \emph{lowers} applications under three of the four formats, because it raises the chance of winning an unattractive prize, but \emph{raises} them under a count of reserved units, because the number on display grows with supply. The sign is governed by the elasticity of the display with respect to supply.
+
+\emph{Third}, we separate decision utility from material surplus. Below capacity the private advantage of applying exceeds its contribution to buyers' material surplus by the social term and by a congestion externality on those who wait (Proposition~\ref{prop:wedge}). When an allocation has nonpositive net value, material surplus is nonincreasing in applications, and therefore in visibility at the extremal equilibria (Theorem~\ref{thm:welfare}). Relative to a hidden display the conclusion survives if the social term is experienced as regret by those who stay out, but need not survive if it is experienced as enjoyment by those who join. When cancelled homes are withheld, a lower forfeitable deposit raises the value of an allocation, and with it applications at the extremal equilibria and the volume of cancellations (Proposition~\ref{prop:deposit}): contractual protection and calm launches are different objectives.
+
+\emph{Fourth}, the existence of a sold-out equilibrium does not mean that a launch reaches it. Three thresholds have to be told apart: $a^*$, where a rush becomes possible; $a^\dagger$, where the calm equilibrium disappears; and $a_T>a^\dagger$, where a large market that starts with no registrations reaches capacity before the launch closes. The last depends on the length of the launch, because just beyond a nonsmooth fold the passage time diverges---logarithmically, not with the inverse square root of a smooth fold (Proposition~\ref{prop:passage}). For finite markets with asynchronous revisions the number registered is a birth--death chain, and tipping probabilities and expected tipping times are available exactly. Inside the bistable range the expected time to tip from a calm start grows exponentially in the size of the market, at a rate given by an integral of the equilibrium condition, and the probability of a rush depends strongly on whether early registrations exceed the unstable threshold. Finally, a spatial simulation in which heterogeneous buyers apply a heuristic version of the decision rule to what they see around their preferred plot illustrates two points: in the configurations we examine, local observation shortens the time to a rush considerably near the tipping point, and the opposite supply responses of Theorem~\ref{thm:capacity} reappear when supply is varied with the buyer population held fixed.
+
+\paragraph{What the paper does not do.} We have no data on buyers. The simulations verify the analysis and probe its robustness; they are not an empirical validation, and the parameter $J$ is not identified by anything in this paper. The seller's terms are taken as given: we do not solve for optimal prices, rationing or disclosure, which is the subject of the advance-selling literature. The welfare criterion is buyers' material surplus; deposits forfeited to the seller are transfers that we do not track, and the reasons presales exist---financing and risk sharing for developers---are outside the model. We return to these limits, and to the experiment the model is designed to support, in Section~\ref{sec:discussion}.
+
+\subsection{Related literature}\label{sec:literature}
+
+\paragraph{Advance selling, rationing and regret.} A large literature in marketing and operations studies selling before consumers know their valuations \citep{xie2001}, the use of rationing to induce early purchases \citep{degraba1995,liu2008,courty2016}, and the role of anticipated regret \citep{nasiry2012,ozer2016}. \citet{nasiry2012} already contains uncertain valuations, capacity, stock-out risk, regret and purchases at negative expected surplus, and analyses refunds; \citet{xu2024} add rationing and premium pricing, \citet{li2025} deposits and price disclosure, and \citet{wu2019} refunds. None of the following is therefore new here: buying before learning one's value, regret raising early purchases, or cancellation options mitigating harm. In those models regret is an individual counterfactual and the seller optimises. In ours the seller is passive and the behavioural term depends on \emph{aggregate applications as displayed}, which makes demand an equilibrium object with possibly several values and makes the display format a design variable.
+
+\paragraph{Social interactions and multiplicity.} With a logit rule and an advantage that is linear in the mean action, the model is the binary-choice model of \citet{brock2001}; see also \citet{blume1993}, \citet{granovetter1978}, \citet{becker1991} and \citet{glaeser2003}. Our sufficient uniqueness bound (Proposition~\ref{prop:unique}) generalises the familiar binary-logit interaction threshold to a piecewise-smooth allocation environment. The departure is the capacity constraint, which bends the advantage at two boundaries and produces bifurcations their smooth model does not have. The path dependence and unpredictability that displayed popularity creates across otherwise identical markets were shown experimentally by \citet{salganik2006}, and \citet{salganik2008} show that a falsified popularity display can become self-fulfilling, which is the laboratory counterpart of the inflated counts we consider in Corollary~\ref{cor:astar}.
+
+\paragraph{Runs and panic buying.} Scarcity makes early purchases strategic complements, as in bank runs \citep{diamond1983} and in recent models of panic buying \citep{noda2024,schmidt2023,zheng2021}. In our model this channel is the term $-D\,A(m)$. On its own it cannot produce a majority rush for an allocation of negative net value; its role is to destabilise the calm equilibrium from below while the social term sustains the rush from above.
+
+\paragraph{Learning from displayed demand.} Demand displays can be informative. Buyers herd on predecessors \citep{banerjee1992,bikhchandani1992}; IPO subscriptions cascade \citep{welch1992,amihud2003,khurshed2014}; queue length signals quality \citep{veeraraghavan2009,veeraraghavan2011,debo2012}; scarcity itself can be a signal \citep{stock2005}. Closest to our display results is \citet{parakhonyak2023}. There consumers learn about quality from observed sales, a capacity constraint censors that signal, and the seller chooses capacity strategically as an instrument of information design, in some cases implementing the Bayesian-persuasion outcome. Four differences should be kept in view. Their cap changes the informational content of what is observed, ours the magnitude of a payoff term that depends on others' actions. Their seller designs capacity; ours is passive. Their buyers update beliefs; ours hold correct beliefs throughout. And our rankings of formats hold for a given behavioural sensitivity, so they cannot be transferred to Bayesian environments, where a cap may raise or lower demand depending on what it conceals. \citet{liu2026} study inventory disclosure with observational learning and scarcity effects. Field evidence shows that popularity and scarcity information moves choices \citep{cai2009,zhang2010,tucker2011,park2020} and that scarcity messages raise both sales and returns \citep{calvo2023}. We deliberately remove learning in order to isolate social influence, and our comparison of capped and uncapped displays is complementary to the censoring logic. An implication for experiments is that participants must know that others have no information about their own value shock, since otherwise learning is an alternative explanation.
+
+\paragraph{Fear of missing out.} The psychological construct is due to \citet{przybylski2013}; economic formalisations include \citet{kaddouhah2024} and the relative-wealth and social-regret models of \citet{demarzo2008}, \citet{amaldoss2008} and \citet{cooper2011}, with field evidence on peer effects in financial decisions in \citet{bursztyn2014}. \citet{guimaraes2025} study dynamic adoption of a network good when non-users suffer from others' use and characterise product-market traps, building on the evidence of \citet{bursztyn2025}; \citet{park2024} put the motive in a minority game. In the network-good model of \citet{guimaraes2025} the good is non-rival and the externality is an experienced loss imposed on non-users. A home is rival: participation can rise without consumption rising, capacity changes allocation probabilities, applications and allocations are different numbers, and exhausting the stock creates a nonsmooth boundary. These features drive our results and are absent from network-good models. The two approaches can generate similar adoption incentives while implying different welfare criteria, and our welfare treatment is deliberately more modest than theirs; see Section~\ref{sec:welfare}.
+
+\paragraph{Presale housing and housing ABMs.} Presales have been studied as a financing and risk-sharing device \citep{lai2004,chan2008}, and empirically for rescission \citep{gan2022}, completion risk \citep{chen2024} and underpricing \citep{zhan2026}. Agent-based and heterogeneous-expectations models of housing focus on price dynamics over years \citep{glavatskiy2021,martin2021,dieci2025}, with experimental counterparts in \citet{bao2019} and belief evidence in \citet{bottan2025}. Closest in spirit is \citet{evans2023}, whose spatial agent-based model of a city's housing market includes social influence and fear of missing out among heterogeneous households and is used for forecasting market dynamics. We study a different object with a different method: a single fixed-price, capacity-constrained launch lasting days, for which the equilibrium structure and the comparison of display formats can be derived analytically; our spatial simulation is an illustration, not the contribution.
+
+\paragraph{Nonsmooth dynamics in economics.} Constraints make economic dynamics piecewise smooth and produce border-collision bifurcations, as in the capacity-constrained oligopolies of \citet{bischi2012}. We use the terminology of \citet{dibernardo2008} and \citet{simpson2025} for continuous-time systems; \citet{simpson2025} emphasises the nonsmooth fold at which an attracting state is lost, which here is the fold at the rationing boundary. For the relation between revision protocols in finite populations and their deterministic limits we follow \citet{sandholm2010}.
+
+\subsection{Institutional background}\label{sec:institutions}
+\input{institutions}
+
+\section{Model}\label{sec:model}
+
+\subsection{Environment}
+A unit mass of buyers each want at most one home. A developer offers a mass $k\in(0,1)$ of identical homes at a posted launch price $p$; $k$ is supply per buyer. Buyer $i$ values a home at $v_i=V+\varepsilon_i$, where $V$ is common and known and $\varepsilon_i$ is drawn independently across buyers from a distribution with mean zero, which may have atoms. The buyer learns $\varepsilon_i$ only after the launch: it stands for what is found out between registering and completing---a mortgage approval, a visit to the site, a change at work or at home. Let $X=V+\varepsilon-p$ denote the net value of a home bought at the launch price, with $\E|X|<\infty$.
+
+The sequence of events is as follows.
+\begin{enumerate}[label=\arabic*.,leftmargin=1.6em,itemsep=1pt]
+\item \emph{Launch.} Each buyer applies or waits. Applying costs $c_0\ge0$ whether or not it succeeds. Let $m$ be the share who apply.
+\item \emph{Allocation.} If $m\le k$ every applicant is allocated a home; otherwise a fair lottery allocates the $k$ homes, so an applicant is served with probability $Q(m)=\min\{1,k/m\}$.
+\item \emph{Reservation.} An allocated applicant pays a deposit $d\in[0,\infty]$ and bears a commitment cost $c\ge0$.
+\item \emph{Information.} Every buyer learns her $\varepsilon_i$.
+\item \emph{Completion.} A reservation holder completes the purchase, obtaining $X$, or cancels and forfeits the deposit, obtaining $-d$.
+\item \emph{Spot market.} Homes not reserved at launch, and a fraction $\chi\in[0,1]$ of cancelled reservations, are offered at price $p+g$ with $g\ge0$. A buyer without a home wants one if $X>g$; these are buyers who waited or were unsuccessful, since a buyer who cancelled has $X<-d\le0$ and does not want one. If they are too many the homes are rationed uniformly.
+\end{enumerate}
+
+Four numbers summarise the valuation distribution: the expected surplus of an allocated applicant, the option value of buying later, and the probabilities of wanting to buy later and of cancelling,
+\begin{equation}\label{eq:primitives}
+ u(d)=\E\max\{X,-d\}-c,\qquad D=\E(X-g)^+,\qquad q=\Pr(X>g),\qquad \pi=\Pr(X<-d).
+\end{equation}
+Buyers who are indifferent complete, and do not buy on the spot market. With $g=0$ and $c=0$ we have $u(d)\le D$: at equal prices, an allocation is a purchase option that is worth less the larger the deposit. A launch discount ($g>0$) or an expected price rise can make an allocation worth more than waiting. We write $u$ for $u(d)$ when the deposit is fixed.
+
+\paragraph{Spot-market availability.} Let $A(m)$ be the probability that a buyer who wants a home on the spot market obtains one. With $\hat m=\min\{m,k\}$ homes reserved at launch, spot supply is $k-(1-\chi\pi)\hat m$ and spot demand is $q(1-\hat m)$, so under uniform rationing
+\begin{equation}\label{eq:A}
+ A(m)=\min\Bigl\{1,\ \frac{k-(1-\chi\pi)\,\hat m}{q\,(1-\hat m)}\Bigr\}.
+\end{equation}
+(If $q=0$ then $D=0$ and $A$ is immaterial.) $A$ is constant on $[k,1]$ at $A_k=\min\{1,\chi\pi k/(q(1-k))\}$, which is zero when cancelled homes are not re-offered. The spot market is slack, $A=1$, wherever $k-q\ge(1-\chi\pi-q)\,m$; where it is rationed and $m<k$, $A'(m)=-(1-\chi\pi-k)/(q(1-m)^2)$, so in the rationed region availability is nonincreasing in applications if and only if $\chi\pi\le 1-k$. With $\chi=0$ and $q<k$ the slack region is $m\le(k-q)/(1-q)$; with $q\ge k$ there is none and $A(0)=k/q$. For comparison we also use the reduced form $A(m)=(1-m/k)^+$, which is linear and has $A(0)=1$. The analysis needs only the following.
+
+\begin{assumption}[Availability]\label{ass:A}
+$A:[0,1]\to[0,1]$ is continuous, nonincreasing, constant on $[k,1]$ at a level $A_k<1$, and continuously differentiable on $[0,k]$ except at finitely many points, with $B_A:=\sup_{m<k}\,(-A'(m))<\infty$ and left derivative $-\ell\le0$ at $k$.
+\end{assumption}
+\noindent Under \eqref{eq:A} the assumption holds when $\chi\pi\le1-k$ and $A_k<1$, and then $\ell=(1-\chi\pi-k)/(q(1-k)^2)$; in the linear case $\ell=1/k$. The assumption is a restriction: it excludes launches in which so many cancelled homes return that the spot market is never rationed once the launch has sold out, or in which more applications \emph{improve} the prospects of waiting.
+
+\subsection{The display and the social term}
+During the launch a statistic of demand, $s(m;k)$, is displayed. We consider four formats, distinguished by whether the statistic is capped at the number of homes and whether it is expressed relative to them (Table~\ref{tab:formats}). We take the count formats to be normalised by the buyer population, which the model holds fixed; what matters is how the statistic scales with $m$ and $k$.
+
+\begin{table}[t]\centering\small
+\caption{Display formats.}\label{tab:formats}
+\begin{tabular}{@{}llcccc@{}}\toprule
+Format & Example & $s(m;k)$ & $s_k$ & $s'_-$ & $s'_+$\\\midrule
+Application count & ``5{,}500 registrations received'' & $m$ & $k$ & $1$ & $1$\\
+Reserved-unit count & ``120 units reserved'' & $\min\{m,k\}$ & $k$ & $1$ & $0$\\
+Subscription ratio & ``12 times subscribed'' & $m/k$ & $1$ & $1/k$ & $1/k$\\
+Share of units reserved & ``87\% reserved'' & $\min\{m/k,1\}$ & $1$ & $1/k$ & $0$\\\bottomrule
+\end{tabular}
+
+\medskip\raggedright\footnotesize $s_k=s(k;k)$; $s'_-$ and $s'_+$ are the left and right derivatives with respect to $m$ at $m=k$.
+\end{table}
+
+\begin{assumption}[Display]\label{ass:s}
+$s(\cdot\,;k)\ge0$ is continuous and nondecreasing, continuously differentiable on $[0,k]$ and on $[k,1]$ with one-sided derivatives $s'_-$ and $s'_+$ at $k$, concave on $[k,1]$, with $s_k:=s(k;k)>0$. Let $\bar\sigma_-$ and $\bar\sigma_+$ be the (finite) suprema of its derivative on $(0,k)$ and $(k,1)$.
+\end{assumption}
+
+The display enters the \emph{decision utility} of applying as $a\,s(m;k)$ with $a=\omega J\ge0$: $\omega\in[0,1]$ is the visibility of the display and $J$ the buyer's sensitivity to it. The term stands for anticipated regret at being left out of something many others are joining. We do not take a stand on whether it is ever \emph{experienced}; Section~\ref{sec:welfare} treats both cases. It carries no information about the buyer's own value, because the shocks $\varepsilon_i$ are private and independent.
+
+\subsection{Decisions and equilibrium}
+An applicant obtains $u$ with probability $Q(m)$ and otherwise joins the spot market; a buyer who waits goes to the spot market directly. The decision advantage of applying is therefore
+\begin{equation}\label{eq:Delta}
+ \Delta(m)=Q(m)\bigl[u-D\,A(m)\bigr]-c_0+a\,s(m;k).
+\end{equation}
+Below capacity $\Delta(m)=u-D\,A(m)-c_0+a\,s(m;k)$: applying secures a home and forgoes the option of buying later, which is worth less the more others apply. Above capacity $\Delta(m)=(k/m)\,\ut-c_0+a\,s(m;k)$, where
+\[
+ \ut:=u-D\,A_k
+\]
+is the value of an allocation net of what the residual spot market offers. We say that an allocation has \emph{negative net value} if $\ut<0$, and write $b:=-\ut$ for the shortfall; we call the launch \emph{overpriced} if $u<0$, so that an allocation loses money in expectation. The two coincide when cancelled homes are not re-offered, since then $\ut=u$; otherwise $\ut<0$ is the weaker condition.
+
+Buyers respond with logit noise: buyer $i$ applies if $\Delta(m)+\zeta_i/\beta>0$, with $\zeta_i$ standard logistic and $\beta>0$. The share applying is $\sigma(\beta\Delta(m))$ with $\sigma(x)=1/(1+e^{-x})$.
+
+\begin{definition}An \emph{equilibrium} is a share $m^*\in(0,1)$ with $m^*=\sigma(\beta\Delta(m^*))$, equivalently a zero of
+\begin{equation}\label{eq:H}
+ H(m):=L(m)-\Delta(m),\qquad L(m):=\frac1\beta\ln\frac{m}{1-m}.
+\end{equation}
+It is \emph{regular} if $H$ is differentiable at $m^*$ with $H'(m^*)\neq0$, and \emph{stable} if $H$ changes sign from negative to positive at $m^*$.\end{definition}
+
+Stability refers to the revision dynamics $\dot m=\lambda\,[\sigma(\beta\Delta(m))-m]$, in which registrations can be revised until the launch closes and buyers respond to the current display. This is a myopic adjustment process, not the equilibrium path of a forward-looking game; Proposition~\ref{prop:adaptive} shows that the stability classification is unchanged when buyers respond to an adaptive forecast instead. We write $L_k=L(k)$ and $B_k=L'(k)=1/(\beta k(1-k))$.
+
+\begin{remark}[Scope]\label{rem:scope}
+The model has one project, identical homes, a posted price, and a seller who does not respond. Buyers do not resell. There is no aggregate uncertainty and no learning from others. Section~\ref{sec:city} drops the first two in an illustrative simulation; the absence of learning is a deliberate design choice.
+\end{remark}
+
+\section{Equilibrium analysis}\label{sec:analysis}
+
+\subsection{Existence, uniqueness and the rational benchmark}
+
+\begin{proposition}[Existence and structure]\label{prop:exist}
+Under Assumptions~\ref{ass:A} and~\ref{ass:s}:
+\begin{enumerate}[label=(\roman*),itemsep=1pt]
+\item An equilibrium exists. There are a smallest and a largest equilibrium, $\mlo\le\mhi$; $H<0$ on $(0,\mlo)$ and $H>0$ on $(\mhi,1)$, so $\mlo$ and $\mhi$ are stable whenever they are regular.
+\item $\mlo$ and $\mhi$ are nondecreasing in $a$ and $u$ and nonincreasing in $c_0$ and $D$.
+\item Every solution of $\dot m=\lambda[\sigma(\beta\Delta(m))-m]$ converges to an equilibrium.
+\end{enumerate}
+\end{proposition}
+
+Part (ii) holds the other reduced-form primitives fixed; a change in the price or in the valuation distribution moves $u$, $D$, $q$ and $\pi$ together. It does not require the response map to be monotone in $m$---above capacity applications are strategic substitutes whenever $a\,s'(m;k)<k\ut/m^2$---only that the map shifts up with the parameter \citep{milgrom1994}.
+
+\begin{proposition}[Uniqueness]\label{prop:unique}
+Let $b^+=\max\{-\ut,0\}$. If
+\begin{equation}\label{eq:unique}
+ \beta\,\max\Bigl\{D\,B_A+a\,\bar\sigma_-,\ \ a\,\bar\sigma_++\frac{b^+}{k}\Bigr\}\le4,
+\end{equation}
+the equilibrium is unique.
+\end{proposition}
+
+For the application count ($\bar\sigma_\pm=1$) and linear availability ($B_A=1/k$) the first term reads $\beta(D/k+a)\le4$: the threshold of \citet{brock2001} with total feedback strength $D/k+a$. The second term is specific to rationing: above capacity an unattractive prize becomes less likely as more apply, which is a second source of complementarity.
+
+\begin{proposition}[No majority rush without social influence]\label{prop:rational}
+If $a=0$ and an allocation has negative net value ($\ut<0$), then $\Delta(m)<0$ for every $m$ and every equilibrium satisfies $m^*<\tfrac12$. In particular, if $k\ge\tfrac12$ the launch does not sell out at launch.
+\end{proposition}
+
+Scarcity alone may produce multiple equilibria once the bound of Proposition~\ref{prop:unique} fails, but in none of them does a majority apply: waiting is the better choice at every level of applications, and those who apply do so out of noise. When there is at least one home for every two buyers this rules out a sell-out. When homes are scarcer than that, a sell-out without social influence is possible, but only as a minority outcome driven by noise and scarcity of supply. Sustaining a majority rush for an allocation of negative net value requires the social term.
+
+\subsection{Two folds}
+
+Consider a launch in which an allocation has negative net value. At $m=k$ both branches of \eqref{eq:Delta} give $\Delta(k)=-b-c_0+a\,s_k$, so
+\begin{equation}\label{eq:astar}
+ H(k)=0\iff a=a^*:=\frac{L_k+c_0+b}{s_k}.
+\end{equation}
+The slopes of $H$ on the two sides of $k$ at $a=a^*$ are $-\rho_-$ and $\rho_+$, with
+\begin{equation}\label{eq:rho}
+ \rho_-:=D\,\ell+a^*s'_--B_k,\qquad \rho_+:=B_k-\frac bk-a^*s'_+.
+\end{equation}
+
+\begin{theorem}[Two nonsmooth folds]\label{thm:fold}
+Let Assumptions~\ref{ass:A} and~\ref{ass:s} hold, with $A$ continuously differentiable on $[k-\eta_0,k]$ for some $\eta_0>0$ (one-sidedly at $k$), and let $\ut=-b<0$ and $a^*>0$.
+\begin{enumerate}[label=(\alph*),itemsep=2pt]
+\item $m=k$ is an equilibrium if and only if $a=a^*$.
+\item \emph{(Capacity fold.)} Suppose
+\begin{equation}\label{eq:F}
+ \frac bk+a^*s'_+\;<\;B_k\;<\;D\,\ell+a^*s'_-,
+\end{equation}
+that is, $\rho_->0$ and $\rho_+>0$. Then there are $\epsilon,\eta>0$ such that for $a\in(a^*-\epsilon,a^*)$ there is no equilibrium in $(k-\eta,k+\eta)$, while for $a\in(a^*,a^*+\epsilon)$ there are exactly two: an unstable $m_-(a)<k$ and a stable $m_+(a)>k$, with
+\begin{equation}\label{eq:linear}
+ k-m_-(a)=\frac{s_k}{\rho_-}\,(a-a^*)+o(a-a^*),\qquad m_+(a)-k=\frac{s_k}{\rho_+}\,(a-a^*)+o(a-a^*).
+\end{equation}
+\item \emph{(Global threshold.)} If $k\ge\tfrac12$ and $\rho_+>0$, an equilibrium with $m\ge k$ exists if and only if $a\ge a^*$. For $a>a^*$ it is the only equilibrium in $[k,1)$, it is stable, and it is strictly increasing in $a$.
+\item \emph{(Rationing fold.)} Let availability be given by \eqref{eq:A} with $0<q<k$ and $\bar m\in(0,k)$, with $s(\bar m;k)>0$ and $a^\dagger>0$ below, so that the spot market is slack for $m\le\bar m:=(k-q)/(1-\chi\pi-q)$ and rationed beyond, with $A'(\bar m+)=-\bar\ell$, $\bar\ell=(1-\chi\pi-k)/(q(1-\bar m)^2)$. Write $\bar s=s(\bar m;k)$, $\bar s'=s'(\bar m;k)$, $B_{\bar m}=1/(\beta\bar m(1-\bar m))$. Then $\bar m$ is an equilibrium if and only if
+\begin{equation}\label{eq:adag}
+ a=a^\dagger:=\frac{L(\bar m)+c_0+D-u}{\bar s},
+\end{equation}
+and if $\tau_-:=B_{\bar m}-a^\dagger\bar s'>0$ and $\tau_+:=D\,\bar\ell+a^\dagger\bar s'-B_{\bar m}>0$, there are $\epsilon,\eta>0$ such that for $a\in(a^\dagger-\epsilon,a^\dagger)$ there are exactly two equilibria in $(\bar m-\eta,\bar m+\eta)$, a stable $\tilde m_-(a)<\bar m$ and an unstable $\tilde m_+(a)>\bar m$, with
+\[
+ \bar m-\tilde m_-(a)=\frac{\bar s}{\tau_-}\,(a^\dagger-a)+o(a^\dagger-a),\qquad \tilde m_+(a)-\bar m=\frac{\bar s}{\tau_+}\,(a^\dagger-a)+o(a^\dagger-a),
+\]
+while for $a\in(a^\dagger,a^\dagger+\epsilon)$ there is none.
+\end{enumerate}
+\end{theorem}
+
+Figure~\ref{fig:fold} illustrates. Consider first the fold at capacity. The function $H$ has a V-shaped minimum at $k$ which the social weight pushes down through zero. Three features distinguish this from a smooth fold. The location of the birth is known: it is the capacity. The threshold is explicit. And by \eqref{eq:linear} the two new equilibria move apart in proportion to $a-a^*$, so just beyond the threshold the basin of attraction of the calm equilibrium still reaches almost to capacity: early on, a rush needs nearly as many registrations as there are homes, and the requirement falls at rate $s_k/\rho_-$.
+
+The two inequalities in \eqref{eq:F} have economic content. The right one says that just below capacity the incentive to apply rises with applications faster than choice noise disperses them: each application destroys waiting opportunities at rate $\ell$, worth $D$ each, and raises the display. The left one says that just above capacity the opposite holds: the only feedbacks left are the dilution of an unattractive prize, $b/k$, and whatever the display still adds, $a^*s'_+$, which is nothing if the display is capped. A capped display therefore makes the fold condition easier to satisfy on the right, and both cap-free and capped displays share the same threshold $a^*$ within a normalisation, since only $s_k$ enters \eqref{eq:astar}.
+
+Part (d) describes the other end. While the spot market is slack, waiting is safe and the only feedback is the display; the calm equilibrium sits in this region and drifts upward with $a$. At $\bar m$ rationing begins and the scarcity feedback $D\bar\ell$ switches on. If that is enough to outweigh choice noise ($\tau_+>0$) while the display alone is not ($\tau_->0$), $H$ has an inverted-V maximum at $\bar m$, and when the social weight pushes it through zero the calm equilibrium and the unstable threshold meet there and vanish. The two folds have distinct economic causes. A rush becomes \emph{possible} when the social weight can hold applications at the point where reservations exhaust the launch; the calm equilibrium is \emph{lost} when it is carried to the point where those who wait start to be rationed. When there is no slack region ($q\ge k$) this mechanism is absent, and a calm equilibrium may instead disappear through a smooth fold or move continuously to capacity.
+
+Parts (b) and (d) are local. They do not say that the unstable equilibrium born at capacity is the one destroyed at the rationing boundary, nor even that $a^*<a^\dagger$: with $X=0.5$ or $-6.5$ with probabilities $0.8$ and $0.2$, binding reservations, $k=0.96$, $c_0=0.2$, $\beta=2$ and an application count, all four slope conditions hold and yet $a^\dagger=2.74<a^*=2.80$. The global picture is governed by the function
+\begin{equation}\label{eq:h}
+ h(m):=\frac{L(m)-Q(m)\,[u-D\,A(m)]+c_0}{s(m;k)},
+\end{equation}
+since $H(m;a)=s(m;k)\,[h(m)-a]$: the equilibria at social weight $a$ are the solutions of $h(m)=a$, and a regular one is stable if and only if $h'(m)>0$.
+
+\begin{corollary}[The two-fold regime]\label{cor:global}
+Let availability be given by \eqref{eq:A} with $0<q<k$ and $\bar m\in(0,k)$, let $s(m;k)>0$ for $m>0$, and suppose $h$ is strictly increasing on $(0,\bar m]$, strictly decreasing on $[\bar m,k]$ and strictly increasing on $[k,1)$. Then $a^*=h(k)<h(\bar m)=a^\dagger$, and:
+for $a<a^*$ there is a unique equilibrium, and it lies below $\bar m$;
+for $a\in(a^*,a^\dagger)$ there are exactly three, a stable one below $\bar m$, an unstable one in $(\bar m,k)$ and a stable one above $k$;
+for $a>a^\dagger$ there is a unique equilibrium, and it lies above $k$.
+\end{corollary}
+
+Here an equilibrium is called stable when $H$ crosses zero from below at it. The monotonicity conditions imply the four slope conditions of Theorem~\ref{thm:fold} only in their weak form; when those hold strictly, as in the worked example below, the two ends of the range are the nondegenerate folds of parts (b) and (d). In this regime the bistable range is exactly $(a^*,a^\dagger)$, with both ends in closed form. We show in Section~\ref{sec:finite} that a launch which starts calm tips beyond $a^\dagger$, not near $a^*$.
+
+\begin{remark}[Other crossings]\label{rem:cases}
+If $\rho_-<0<\rho_+$ a stable equilibrium passes through $k$ as $a$ crosses $a^*$ and nothing is created; if $\rho_+<0<\rho_-$ an unstable one does. If $\rho_-<0$ and $\rho_+<0$ a stable equilibrium below $k$ and an unstable one above it collide at $a^*$ and disappear. When $\rho_+<0$, sold-out equilibria therefore exist at social weights below $a^*$. If moreover $k\ge\tfrac12$ and $s$ is twice continuously differentiable above capacity, $H(\cdot\,;a)$ is strictly convex on $[k,1)$ and positive there at $a=0$, so the sold-out equilibrium is born strictly above capacity at an interior tangency: an ordinary saddle-node with square-root separation (Figure~\ref{fig:fold}, right). At $a=a^*$ itself the equilibrium $m=k$ of Theorem~\ref{thm:fold}(b) attracts from above and repels from below. These are the standard cases of persistence and nonsmooth fold at a boundary equilibrium \citep{dibernardo2008}.
+\end{remark}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{t2_fold.pdf}
+\caption{The two folds in the worked example ($u=-0.3$, $D=1$, $q=\tfrac12$, $k=0.6$, $\beta=2$, application count). Left: equilibria as the social weight $a$ varies; blue calm, red sold-out, grey unstable. The sold-out branch is born at $m=k$ at $a^*=0.838$; the calm branch ends at $\bar m=0.2$ at $a^\dagger=3.034$. Centre: $H(m)$ just below, at and just above $a^*$. Right: distance between the two new equilibria against distance past the threshold, for the capacity fold (fitted log--log slope $1.00$) and for a smooth fold obtained with $\beta=6$ (slope $0.49$).}\label{fig:fold}
+\end{figure}
+
+\begin{corollary}[Comparative statics of the capacity threshold]\label{cor:astar}
+The threshold $a^*=\bigl[\beta^{-1}\ln\frac{k}{1-k}+c_0+D A_k-u\bigr]/s_k$ rises with the application cost, with the shortfall of an allocation, and with the availability of re-offered homes. It falls with choice precision $\beta$ when $k>\tfrac12$ and rises with it when $k<\tfrac12$. When cancelled homes are not re-offered, $\partial a^*/\partial k=B_k>0$ for the ratio displays and $\partial a^*/\partial k=(B_k-a^*)/k$ for the count displays, which is positive under \eqref{eq:F} for the application count. If the displayed count is inflated by $\xi$, so that buyers see $s+\xi$, the threshold becomes $(L_k+c_0+b)/(s_k+\xi)$.
+\end{corollary}
+
+In the capacity-fold regime, then, scarcer launches tip more easily under the application count and the ratio displays: with less supply per buyer a smaller social weight brings the equilibrium to capacity. (Outside that regime $a^*$ is not the first social weight at which a sell-out exists, and Theorem~\ref{thm:display} shows that under a reserved-unit count the ordering can reverse.) The last statement concerns a display that overstates applications while genuine participation and allocation chances are unchanged, and buyers take the figure at face value. It speaks to a regulatory concern discussed in Section~\ref{sec:institutions}: registrations that do not correspond to genuine buyers lower the threshold in proportion to their share of the displayed figure.
+
+\begin{corollary}[Complementarity of the two channels]\label{cor:joint}
+Suppose cancelled homes are not re-offered, the fold condition \eqref{eq:F} holds, and
+\begin{equation}\label{eq:jointcond}
+ \beta\max\Bigl\{D\,B_A,\ \frac bk\Bigr\}<4\qquad\text{and}\qquad \beta\max\Bigl\{a^*\bar\sigma_-,\ a^*\bar\sigma_++\frac bk\Bigr\}<4 .
+\end{equation}
+Then there is $\epsilon>0$ such that for every $a\in(a^*,a^*+\epsilon)$ the model has at least three equilibria, one of them the stable sold-out equilibrium $m_+(a)$, whereas the equilibrium is unique if the social term is removed ($a=0$) and unique if the scarcity term is removed ($D=0$, holding $u$ fixed). If equilibria are isolated---as they are under uniform rationing or linear availability with any of the four formats---at least two of the three are stable.
+\end{corollary}
+
+Setting $D=0$ with $u$ unchanged is an ablation of a term in the decision rule, not a feasible intervention: in the model both come from the same valuation.
+
+The conditions are sufficient and far from necessary. In the worked example below they fail, yet the equilibrium is unique for $a=0$ and unique for every $a$ when $D=0$, while with both channels there are three equilibria for all $a$ between $a^*=0.84$ and $a^\dagger=3.03$. Figure~\ref{fig:joint} maps the region in which multiplicity requires both channels.
+
+\begin{example}[Worked example]\label{ex:main}
+A home bought at the launch price turns out to be worth $2$ more than the price or $2.6$ less, with equal probability; the reservation is binding; there are no other costs; the spot price equals the launch price and cancelled homes are not re-offered. Then $u=\E X=-0.3$, $D=1$, $q=\tfrac12$. Let there be three homes for every five buyers ($k=0.6$), $\beta=2$, and an application count. A buyer who could wait for certain would gain $1$ in expectation; a buyer who is allocated loses $0.3$. Availability is $A(m)=\min\{1,(0.6-m)/(0.5(1-m))\}$, so $\ell=5$. Then $a^*=0.838$, $B_k=2.083$, $\rho_-=3.755$ and $\rho_+=0.745$: the fold condition holds. Without the display ($a=0$) the unique equilibrium has $7\%$ of buyers applying. At $a=1.5$ there are three equilibria, at $0.088$, $0.481$ and $0.912$: a calm launch, a critical mass, and a launch at which nine in ten buyers apply for homes that are worth less to them than waiting would have been had everyone waited. Removing the scarcity channel at $a=1.5$ leaves only the last. The spot market is slack up to $\bar m=0.2$, where $a^\dagger=3.034$, $\tau_-=0.091$ and $\tau_+=1.159$: the rationing fold condition holds as well. The function $h$ of \eqref{eq:h} is increasing on $(0,0.2]$, decreasing on $[0.2,0.6]$ and increasing on $[0.6,1)$ (Appendix~\ref{app:proofs}), so Corollary~\ref{cor:global} applies and the bistable range is exactly $(a^*,a^\dagger)=(0.838,\,3.034)$.
+\end{example}
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\textwidth]{t4_joint.pdf}
+\caption{Where multiplicity requires both channels, for the worked example with the option value $D$ and the social weight $a$ varied. Yellow: several stable equilibria with both channels although the equilibrium is unique with either channel removed. In these panels neither channel alone ever produces multiplicity.}\label{fig:joint}
+\end{figure}
+
+\subsection{What the display shows}\label{sec:display}
+
+The next two results compare display formats. The first concerns the social weight needed to sustain a rush of a given size.
+
+\begin{theorem}[Display format and rush thresholds]\label{thm:display}
+Let $\ut=-b<0$, let $r\in[\max\{k,\tfrac12\},1)$, and write $N(m)=L(m)+c_0+kb/m$.
+\begin{enumerate}[label=(\roman*),itemsep=2pt]
+\item An equilibrium with $m^*\ge r$ exists if and only if $a\ge a^c(r):=\min_{m\in[r,1)}N(m)/s(m;k)$.
+\item Within either normalisation, capping the display raises the threshold:
+\begin{equation}\label{eq:capratio}
+ \frac rk\;\le\;\frac{a^c_{\mathrm{capped}}(r)}{a^c_{\mathrm{uncapped}}(r)}\;\le\;\frac1k .
+\end{equation}
+\item As $\beta\to\infty$, $a^c(r)\to (c_0+kb)/s(1;k)$: the limits are $c_0+kb$ for the application count, $c_0/k+b$ for the reserved-unit count, $k(c_0+kb)$ for the subscription ratio and $c_0+kb$ for the share of units reserved. The ratio in \eqref{eq:capratio} tends to $1/k$.
+\end{enumerate}
+\end{theorem}
+
+The intuition for (iii) is immediate from best responses: if everybody applies, an applicant gains $a\,s(1;k)$ from the display, pays $c_0$ and loses $kb$ in expectation from the lottery. An uncapped display at full participation shows the whole market; a capped one shows only the homes. With one home for every five buyers, a reserved-unit counter requires five times the social weight that an application counter requires to sustain the same rush. All of these are controlled comparisons that hold the sensitivity $J$ to a unit of the displayed statistic fixed across formats, which nothing guarantees---least of all between counts and ratios. If sensitivities differ, the visibility thresholds satisfy $\omega^c_{\mathrm{cap}}/\omega^c_{\mathrm{unc}}=(a^c_{\mathrm{cap}}/a^c_{\mathrm{unc}})(J_{\mathrm{unc}}/J_{\mathrm{cap}})$, so by \eqref{eq:capratio} capping still raises the threshold whenever $J_{\mathrm{cap}}/J_{\mathrm{unc}}<r/k$; a format to which buyers respond more strongly than that can reverse the ranking. How $J$ varies with format is an empirical matter. Nor should (ii) be read as a statement about displays in general: when the display is informative, censoring it at capacity can itself be used to steer beliefs \citep{parakhonyak2023}.
+
+When $k\ge\tfrac12$ and $\rho_+>0$, the minimum in (i) for $r=k$ is attained at $m=k$ and equals $a^*$ for the capped and the uncapped display alike. Capping then does not change \emph{whether} a sell-out can occur but how far it overshoots: by \eqref{eq:linear}, oversubscription grows at rate $s_k/\rho_+$, and $\rho_+$ is larger under a cap.
+
+\begin{theorem}[Capacity response]\label{thm:capacity}
+Suppose cancelled homes are not re-offered, and let $m^*$ be a regular stable equilibrium at which $A$ is differentiable. Holding $u$, $D$ and $q$ fixed:
+\begin{enumerate}[label=(\roman*),itemsep=2pt]
+\item If $m^*<k$, then $dm^*/dk\le0$ under all four formats, for uniform rationing and for linear availability.
+\item If $m^*>k$,
+\begin{equation}\label{eq:dmdk}
+ \frac{dm^*}{dk}=\frac{1}{H'(m^*)}\Bigl[\frac{u}{m^*}+a\,\frac{\partial s}{\partial k}(m^*;k)\Bigr],\qquad H'(m^*)>0,
+\end{equation}
+and the bracket equals
+\[
+\begin{array}{ll}
+ u/m^* & \text{for the application count and for the share of units reserved,}\\[2pt]
+ \bigl(L(m^*)+c_0\bigr)/k & \text{for the reserved-unit count,}\\[2pt]
+ 2u/m^*-\bigl(L(m^*)+c_0\bigr)/k & \text{for the subscription ratio.}
+\end{array}
+\]
+Hence in an overpriced launch ($u<0$) with $m^*>\max\{k,\tfrac12\}$, applications fall with supply under the application count, the subscription ratio and the share of units reserved, and rise with supply under the reserved-unit count.
+\end{enumerate}
+\end{theorem}
+
+Below capacity more supply always calms the launch, because it preserves waiting opportunities. Above capacity supply acts through two other routes. It raises the chance of being allocated, which discourages applications when the prize is unattractive. And it changes the display. The four formats are instances of $s(m;k)=k^{\gamma}f(m/k)$ above capacity, with $\gamma=1$ for counts and $0$ for ratios, $f(x)=x$ uncapped and $f\equiv1$ capped, and for any display of this form
+\begin{equation}\label{eq:elasticity}
+ \frac{\partial s}{\partial k}=k^{\gamma-1}\Bigl[\gamma f\bigl(\tfrac mk\bigr)-\tfrac mk\,f'\bigl(\tfrac mk\bigr)\Bigr].
+\end{equation}
+The first term is a scale effect---a count grows with the size of the launch---and the second a dilution effect: a statistic that responds to oversubscription falls when the same applications are spread over more homes. For an application count the two cancel; for a saturated share both vanish; for a subscription ratio only dilution is present; for a reserved-unit count only scale. Let $E_k:=(k/s)\,\partial s/\partial k$ be the elasticity of the display with respect to supply at given applications: $0$ for the application count and the saturated share, $1$ for the reserved-unit count, $-1$ for the subscription ratio. Using the equilibrium condition $a\,s=L(m^*)+c_0+kb/m^*$ with $b=-u>0$ in \eqref{eq:dmdk}, applications rise with supply if and only if
+\begin{equation}\label{eq:Ek}
+ E_k\;>\;\frac{kb/m^*}{L(m^*)+c_0+kb/m^*},
+\end{equation}
+and the right-hand side lies strictly between $0$ and $1$ at an equilibrium with $m^*>\tfrac12$. The reversal therefore does not rest on comparing magnitudes across formats, nor on the display being insensitive to excess demand: it requires a display whose scale effect is strong enough relative to its dilution effect, with a bar that is lower the smaller the shortfall of an allocation is relative to the social pull that sustains the rush. Along a stable majority-rush equilibrium of an overpriced launch, a marginal increase in supply lowers applications if buyers are watching applications and raises them if they are watching the number of homes taken. This is a local comparative static across launches, not a statement about a batch added in the middle of one. Figure~\ref{fig:display} shows the thresholds and the capacity response.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{t5_display.pdf}
+\caption{Display formats. Left and centre: minimum social weight $a^c$ that sustains a rush of size $r=\max\{k,\tfrac12\}$ when $b=1$, for moderate and high choice precision. Right: the sold-out equilibrium of the worked example as supply per buyer varies ($a=2.5$ for the count formats, $1.6$ for the ratio formats); the thin line is $m=k$.}\label{fig:display}
+\end{figure}
+
+\subsection{Deposits}
+
+\begin{proposition}[Cancellation terms]\label{prop:deposit}
+\begin{enumerate}[label=(\roman*),itemsep=2pt]
+\item $u(d)=\E X^+-c-\int_0^d\Pr(X<-t)\,dt$ is nonincreasing and convex in $d$, with $u(0)=\E X^+-c$ and $u(\infty)=\E X-c$.
+\item If $\E X<c<\E X^+$ there is a unique $d^*>0$ with $u(d^*)=0$; an allocation has positive expected value if and only if $d<d^*$.
+\item If cancelled homes are not re-offered, $\mlo$ and $\mhi$ are nonincreasing in $d$, and the probability $\pi(d)$ that a reservation is cancelled is nonincreasing in $d$. Hence the volume of cancellations at either extremal equilibrium, $\pi(d)\min\{m^*(d),k\}$, is nonincreasing in $d$.
+\end{enumerate}
+\end{proposition}
+
+A lower deposit makes the reservation a cheaper option. That raises the expected payoff of those who are allocated, and for $d<d^*$ makes it positive; it also makes applying more attractive at every level of applications, so launches become busier and more reservations are cancelled. Nothing here says that a lower deposit raises buyers' surplus in the aggregate: earlier reservations take waiting opportunities from others, and Figure~\ref{fig:deposit} shows that material surplus is not monotone in the deposit. The proposition also separates two things that visibility does not: at a given deposit a more visible display leaves the cancellation probability of a reservation unchanged and raises the volume of cancellations only by raising the number of reservations, up to capacity. When cancelled homes return to the spot market there is an offsetting effect, since more cancellations improve the prospects of waiting; in the numerical example of Figure~\ref{fig:deposit} the direct effect dominates.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{t6_deposit.pdf}
+\caption{The forfeitable deposit, for $X\sim N(-0.2,0.3^2)$, $k=0.6$, $\beta=8$, with all primitives in \eqref{eq:primitives} computed from the same distribution; social weight $a=0.2$ (display visible) or $0$ (hidden); solid lines $\chi=0$; dashed lines $\chi=1$, a numerical extension, since full re-offering violates Assumption~\ref{ass:A} at low deposits. From left: value of an allocation; largest stable equilibrium; cancellations per home offered; material buyer surplus.}\label{fig:deposit}
+\end{figure}
+
+\subsection{Buyer surplus}\label{sec:welfare}
+
+Decision utility includes the social term. To evaluate outcomes we first use buyers' \emph{material} surplus, which excludes it:
+\begin{equation}\label{eq:W}
+ W(m)=\hat m\,u+(1-\hat m)\,D\,A(m)-c_0\,m,\qquad \hat m=\min\{m,k\}.
+\end{equation}
+The logit shocks are treated as decision noise; counting them as tastes, with the shock a logistic difference of scale $1/\beta$, would add the entropy term $-[m\ln m+(1-m)\ln(1-m)]/\beta\le\beta^{-1}\ln2$. Deposits forfeited to the seller are a cost to buyers in \eqref{eq:W} and a transfer in the aggregate.
+
+\begin{proposition}[Private advantage and material surplus]\label{prop:wedge}
+Wherever $W$ is differentiable,
+\begin{equation}\label{eq:wedge}
+ \Delta(m)-W'(m)=
+ \begin{cases}
+ a\,s(m;k)+(1-m)\,D\,\bigl(-A'(m)\bigr), & m<k,\\[3pt]
+ a\,s(m;k)+\dfrac km\,\ut, & m>k.
+ \end{cases}
+\end{equation}
+\end{proposition}
+
+Below capacity the private advantage of applying exceeds its marginal contribution to material surplus by two nonnegative wedges: the social term and a congestion externality, since an applicant takes a home that a share of the $1-m$ waiting buyers would have had the option to buy. The externality is absent while the spot market is slack ($A'=0$) and switches on at the rationing boundary. Above capacity an additional application adds nothing to material surplus except its cost; the second term is then a signed rationing wedge, the share of the prize taken from other applicants, which is \emph{negative} when the prize has negative net value---diluting a bad lottery is a favour to the other applicants. At an equilibrium below capacity $W'(m^*)=L(m^*)-a\,s(m^*;k)-(1-m^*)D(-A'(m^*))$, so a positive wedge does not by itself sign $W'$. Hiding the display removes the first wedge and leaves the second: \emph{suppressing social signals directly removes the visibility-mediated decision wedge, but does not eliminate the underlying scarcity externality.}
+
+\begin{theorem}[Visibility and material surplus]\label{thm:welfare}
+Suppose $\ut\le0$. Then $W$ is nonincreasing in $m$, and $W(\mlo(a))$ and $W(\mhi(a))$ are nonincreasing in $a$, hence in visibility $\omega$ and in sensitivity $J$. The comparison between a visible and a completely hidden display, $W(m^*(a))\le W(m^*(0))$, continues to hold if a fraction $\theta\in[0,1]$ of the social term is experienced as regret by those who do not apply, that is for $W(m)-\theta(1-m)\,a\,s(m;k)$.
+\end{theorem}
+
+Part of this result is mechanical and should be read as such. With equal prices and no launch discount, an allocation is an option that is worth at most the option of waiting. Indeed, under uniform rationing with $g=0$ and cancelled homes withheld, $W$ is nonincreasing whatever the sign of $u$: since $u\le\E X^+=D$, we have $W'=u-D-c_0\le0$ where the spot market is slack, $W'=u-D/q-c_0\le0$ where it is rationed, and $W'=-c_0$ above capacity. Material surplus is then highest when nobody commits before learning her value, and the conclusion of the theorem holds without the condition $\ut\le0$. What a rush destroys is option value, and what remains of it is paid in cancelled deposits and in homes held by buyers who would not have chosen them. The theorem adds that visibility moves the market in this direction at both extremal equilibria. It is silent on what presales are for. In the worked example, hiding the display yields material surplus $0.91$ per buyer and the rush yields $-0.18$ (Figure~\ref{fig:welfare}). With a launch discount ($g>0$) and $\ut>0$, applications below capacity can raise material surplus and the comparison is ambiguous. Above capacity surplus is flat in applications apart from their cost, so the loss from visibility comes mainly from carrying the launch to capacity; oversubscription beyond it adds only application costs.
+
+The exclusion of the social term from surplus is an assumption, not a finding. Two specifications that put the term on the applicant's side or, with opposite sign, on the non-applicant's side generate identical choices and different welfare \citep{bhattacharya2024}, and the product-market traps of \citet{guimaraes2025} and \citet{bursztyn2025} rest on its being experienced. If non-applicants experience regret, the comparison with a hidden display is reinforced; we do not claim monotonicity across intermediate levels of visibility, since near full participation few buyers are left to feel regret. If instead applicants enjoy taking part in a popular launch, surplus including that enjoyment can rise with visibility (Figure~\ref{fig:welfare}, right). Material surplus has the advantage of being measurable in an experiment or in sales records; the other two are illustrative sensitivity specifications, not bounds.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{t7_welfare.pdf}
+\caption{Visibility and buyer surplus in the worked example ($J=3.2$). Left: smallest and largest stable equilibrium. Centre: material surplus at each. Right: surplus at the largest stable equilibrium when the social term is not experienced, experienced as regret by non-applicants, or experienced as enjoyment by applicants; the horizontal line is material surplus with the display hidden.}\label{fig:welfare}
+\end{figure}
+
+\subsection{Robustness of the analytical results}
+
+\begin{proposition}[Adaptive expectations]\label{prop:adaptive}
+Let buyers respond to a forecast $e$ that adjusts to the display: $\dot m=\lambda[\sigma(\beta\Delta(e))-m]$, $\dot e=\nu(m-e)$, with $\lambda,\nu>0$. The rest points are the equilibria, and a regular equilibrium is locally asymptotically stable if and only if $H'(m^*)>0$.
+\end{proposition}
+
+The result is local: basins of attraction and the time to a rush can differ between the two dynamics.
+
+The general form of \eqref{eq:Delta} also covers an application cost, re-offered cancellations, a spot-price premium and an inflated count; Section~S2 of the Supplement traces their effect on the thresholds in an example with normally distributed valuations. Bistability survives all four. Re-offering matters for the \emph{type} of bifurcation: once more than $36\%$ of cancelled homes return in that example, the sold-out equilibrium is born above capacity by a smooth fold instead.
+
+As a check on the algebra and on the code, every statement in this section was tested on 400 random parameter draws, across both availability rules, all four formats, and positive application costs and re-offer rates where the statement allows them, with targeted tests at the two boundaries; no violation was found (Supplement, Section~S1).
+
+\section{Finite markets}\label{sec:finite}
+
+The analysis so far describes the equilibria of a continuum. Whether a launch \emph{reaches} the sold-out equilibrium is a different question, and it is a question about finite markets and finite horizons. We answer it exactly for the homogeneous model and then illustrate, by simulation, what changes when buyers see only their surroundings. Nothing in this section is calibrated or validates the model empirically \citep{fagiolo2007}; code and seeds reproduce every number.
+
+\subsection{Tipping in a finite market}\label{sec:selection}
+
+There are $N$ buyers. Each receives opportunities to revise her registration at the jumps of an independent Poisson process of rate one, and on each occasion registers with probability $F(x)=\sigma(\beta\Delta(x))$, where $x$ is the share of the \emph{other} buyers currently registered. The number registered, $n$, is then a birth--death chain with rates
+\[
+ \lambda_n=(N-n)\,F\!\Bigl(\frac{n}{N-1}\Bigr),\qquad \mu_n=n\Bigl[1-F\!\Bigl(\frac{n-1}{N-1}\Bigr)\Bigr],
+\]
+and as $N\to\infty$ its path follows $\dot m=F(m)-m$ uniformly on bounded time intervals \citep{kurtz1970,benaim2003,sandholm2010}. The chain is exact for this revision protocol, in which buyers evaluate the continuum advantage $\Delta$ at the current share. It is not the solution of a finite allocation game, in which an applicant facing $n$ others would be allocated with probability $\min\{1,kN/(n+1)\}$ and late demand would be random. For such a chain the stationary distribution is $\pi_n\propto\prod_{j<n}\lambda_j/\mu_{j+1}$, the expected time to first reach $M$ from $0$ is $\sum_{j<M}(\lambda_j\pi_j)^{-1}\sum_{i\le j}\pi_i$, and the distribution of $n$ at any date solves a tridiagonal linear system of differential equations. We take $M=\lceil kN\rceil$, measure time in revision opportunities per buyer, and let a launch last $T=40$ of them; the model has no calibration that maps this to days. Figure~\ref{fig:finite} reports the results for the worked example, in which $a^*=0.838$ and $a^\dagger=3.034$.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\textwidth]{a2_selection.pdf}
+\caption{Tipping in finite markets (worked example; exact computations for the birth--death chain). Left: probability that a launch starting with no registrations reaches capacity within $T=40$; circles are the share of simulated launches with synchronous revision that are at or above capacity at the close. Centre: expected time to reach capacity; dashed, the deterministic passage time $T_k(a)$. Dotted verticals: $a^*$ and $a^\dagger$; dashed vertical: $a_T$. Right: probability of reaching capacity as a function of the initial share registered, at $a=1.5$; dotted vertical: the unstable equilibrium.}\label{fig:finite}
+\end{figure}
+
+\emph{Inside the bistable range a calm start stays calm.} With $N=1{,}000$ the probability of reaching capacity is below $10^{-4}$ at $a=2.7$ and $0.03$ at $a=2.85$. The reason is visible in the stationary distribution. Since $\lambda_n/\mu_{n+1}=\frac{N-n}{n+1}\exp[\beta\Delta(\frac{n}{N-1})]$, we have $N^{-1}\ln\pi_{\lfloor mN\rfloor}\to\Phi(m)+\text{const}$ with $\Phi'(m)=-\beta H(m)$: the equilibrium condition is the derivative of a potential. In the two-fold regime, for $a\in(a^*,a^\dagger)$ with calm equilibrium $m_L$ and unstable equilibrium $m_U$, the expected time $T^{(N)}_k$ to reach capacity from a calm start then satisfies
+\begin{equation}\label{eq:barrier}
+ \lim_{N\to\infty}\frac1N\ln\E_0\bigl[T^{(N)}_k\bigr]=\mathcal B:=\beta\int_{m_L}^{m_U}H(m)\,dm ,
+\end{equation}
+by Laplace's method applied to the formula for the expected passage time, as in the large-deviation theory of stochastic evolutionary dynamics \citep{sandholm2018}. At $a=1.5$, $\mathcal B=0.1615$, that is $0.0701$ in base ten, and the exact values of $N^{-1}\log_{10}$ of the expected time to capacity are $0.0801$, $0.0734$, $0.0711$ and $0.0705$ for $N=100$, $300$, $1{,}000$ and $3{,}000$: the expected time is $10^{8}$ revision rounds for a hundred buyers and $10^{71}$ for a thousand. The barrier is built from the same primitives as the folds---it is the area under $H$ between the two equilibria---so scarcity, the display and the contract terms enter the time to tip through one integral. At the same $a=1.5$ the stationary distribution places more than $99.8\%$ of its mass above the unstable equilibrium at each of the four market sizes. The long-run criterion that selects the rush is thus irrelevant on the horizon of a launch \citep[compare][]{blume1993}; what a finite launch does depends on where it starts.
+
+\emph{Early registrations matter.} At $a=1.5$ the unstable equilibrium is $m_-=0.481$. A launch of $300$ buyers reaches capacity with probability $5\%$ if it opens with $44\%$ already registered, $50\%$ with $48\%$, and $95\%$ with $52\%$; for $3{,}000$ buyers the corresponding shares are $46.7\%$, $48.1\%$ and $49.4\%$ (Figure~\ref{fig:finite}, right). Between the two folds the unstable equilibrium separates the deterministic basins of attraction, and in a finite launch the position of the opening book of registrations---priority rounds, agents' block registrations, figures carried over from pre-marketing---relative to $m_-(a)$ strongly influences the probability of reaching capacity before the close. By \eqref{eq:linear} the shortfall $k-m_-(a)$ that has to be made up shrinks linearly in $a-a^*$. We call this history-dependent selection, not hysteresis: each launch is a separate market.
+
+\emph{Beyond the upper fold a rush needs time.} Past $a^\dagger$ the calm equilibrium no longer exists, but a launch that starts calm must still travel to capacity, and it travels slowly where the calm equilibrium used to be.
+
+\begin{proposition}[Passage time]\label{prop:passage}
+In the two-fold regime of Corollary~\ref{cor:global}, let $a>a^\dagger$. The solution of $\dot m=F(m)-m$ from $m(0)=0$ reaches capacity at the finite time
+\begin{equation}\label{eq:Tk}
+ T_k(a)=\int_0^k\frac{dm}{F(m;a)-m},
+\end{equation}
+which is decreasing in $a$. If moreover $\tau_->0$, $\tau_+>0$ and $s(\cdot\,;k)$ is twice continuously differentiable near $\bar m$, then as $a\downarrow a^\dagger$
+\begin{equation}\label{eq:logT}
+ T_k(a)=\frac{1}{\beta\,\bar m(1-\bar m)}\Bigl(\frac1{\tau_-}+\frac1{\tau_+}\Bigr)\ln\frac{1}{a-a^\dagger}+O(1).
+\end{equation}
+For a launch of length $T>-\ln(1-k)$ let $a_T>a^\dagger$ solve $T_k(a_T)=T$. Then the probability that the finite market reaches capacity by $T$ from $n_0=0$ tends, as $N\to\infty$, to $0$ if $a<a_T$ and to $1$ if $a>a_T$.
+\end{proposition}
+
+The threshold that a large market actually displays is therefore $a_T$, not $a^\dagger$, and it depends on how long the launch lasts. If $J<a_T$, even a fully visible display does not carry a large market from a calm start to capacity within the launch. In the worked example the coefficient in \eqref{eq:logT} is $37.1$; $a_T$ is $3.049$ for $T=40$, $3.114$ for $T=20$ and $3.035$ for $T=100$. With $N=1{,}000$ the probability of reaching capacity is $0.60$ at $a=3.0$ and above $0.99$ at $a=3.15$, and with $N=3{,}000$ it is $0.27$ at $a=3.0$; in small markets noise carries some launches across earlier, with probability $0.11$ at $a=2.4$ and $0.54$ at $a=2.7$ when $N=100$. The logarithm in \eqref{eq:logT} is a signature of the nonsmooth fold: at a smooth fold the passage time diverges like $(a-a^\dagger)^{-1/2}$, much faster. How long the delay is in absolute terms depends on the coefficient in \eqref{eq:logT}, which is large when either slope $\tau_\pm$ is small. Three thresholds thus organise the outcome in the two-fold regime: at $a^*$ a rush becomes possible, at $a^\dagger$ the calm equilibrium disappears, and at $a_T$ a large market that starts calm becomes a rush before it closes. A finite market has a probability of each outcome, not a cutoff.
+
+\emph{Reaching capacity and closing at capacity.} Buyers can withdraw, so reaching capacity at some date is not the same as being at capacity at the close, which is what selling out means. From a calm start the two probabilities differ by less than $0.001$ wherever either is not negligible, because capacity is reached only where the sold-out equilibrium is strongly attracting. They differ near the lower fold. A market of $100$ buyers that \emph{opens} at capacity is still at or above it at the close with probability $0.005$ at $a=0.9$, $0.25$ at $a=1.0$ and $0.93$ at $a=1.2$. Here the format matters even though the count formats coincide below capacity: under a count capped at the number of homes the same probabilities are $0.0001$, $0.03$ and $0.82$. Capping the display does not change whether a calm launch reaches capacity, but it makes a launch that is at capacity less likely to stay there.
+
+The two revision protocols we examined give similar results: a discrete-time simulation in which every buyer revises with probability $0.1$ per period, whose mean-field map is $m_{t+1}=0.9\,m_t+0.1\,F(m_t)$, reproduces the closing probabilities over $400$ periods (circles in Figure~\ref{fig:finite}), and away from the folds its time-averaged share stays within about $0.01$ of the stable equilibrium at $N=100$ and $0.001$ at $N=10{,}000$ (Supplement, Section~S2).
+
+\subsection{A spatial illustration: what buyers see nearby}\label{sec:city}
+
+In an actual launch a buyer watches the units she wants, not the project as a whole. To see what this does we place the launch in a small city. The exercise is an illustration with a \emph{heuristic} decision rule; it is not a structural spatial extension of the model, and we limit our claims accordingly.
+
+A grid contains 570 residential plots whose desirability depends on distance to amenities and nuisances. Each of $N=800$ buyers has her own taste for desirability and a match value with every plot, and prefers one plot given prices, which follow a schedule in desirability plus a markup that in the baseline makes the typical preferred plot overpriced. Buyers revise as in the discrete-time simulation above and decide by \eqref{eq:Delta} with linear availability, evaluated at the surplus $u_i$ and waiting value $D_i$ of their own preferred plot (both derived from the same valuation, with a deposit of $0.2$), and at \emph{perceived} crowd measures: either the city-wide share registered or the registrations aimed at plots near their own, weighted by a distance-decaying kernel. The perceived chance of an allocation, $\min\{1,k/m_i\}$, is a belief, not the true probability. At the close the timing of Section~\ref{sec:model} applies: registrants draw plots in random order until none is left, every buyer learns a shock to her value, reservations are completed or cancelled, cancelled plots are withheld, and the remaining plots are sold to waiting buyers and unsuccessful registrants who want them. Appendix~\ref{app:odd} gives the details.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.9\textwidth]{a3_decomposition.pdf}\\[4pt]
+\includegraphics[width=0.9\textwidth]{a7_capacity.pdf}
+\caption{The spatial illustration. Top: periods until half of the buyers are registered (runs that do not get there within 400 periods are counted as 400) and final share registered, by whether the crowd measure in the scarcity term and in the social term is local or city-wide; means over 30 layouts with 95\% intervals. Bottom: final share registered against supply per buyer, varied by releasing between 30\% and 100\% of the plots to the same 800 buyers, under the four display formats; the thin line is $m=k$.}\label{fig:city}
+\end{figure}
+
+\paragraph{Local and city-wide observation.} The scarcity term and the social term each depend on a crowd measure, and we make each either local or city-wide across values of the sensitivity $J$ (Figure~\ref{fig:city}, top). Far above the tipping region it makes little difference: at $J=0.8$ half of the buyers are registered within 12--14 periods in every variant. Near it the difference is large. At $J=0.2$ the time to half-registration is $127\pm48$ periods when both measures are city-wide (one run in six does not get there), $49\pm10$ when only the scarcity measure is local, $29\pm3$ when only the social measure is, and $26\pm2$ when both are. In these configurations a local view shortens the time to a rush because a cluster can ignite where the local share is high while the city-wide share is still low; the social measure matters more than the scarcity measure, and the two effects are less than additive. As controls, with $J=0$ registration settles at a third of buyers, and with the scarcity term removed and $J=0.8$ nearly all register. The illustration suggests that the mean-field thresholds understate how easily a launch tips when attention is local; it does not establish this beyond the kernel and parameters examined. In particular the local measure can exceed the city-wide share severalfold around a cluster, so localisation changes the effective strength of the feedback as well as its geometry, and we do not separate the two.
+
+\paragraph{Supply and the display.} Theorem~\ref{thm:capacity} varies supply with the buyer population fixed. We do the same, releasing between 30\% and 100\% of the plots to the same 800 buyers, with city-wide measures and each of the four formats (Figure~\ref{fig:city}, bottom). At $J=0.4$, as supply per buyer rises from $0.21$ to $0.71$ the final share registered falls from $0.975$ to $0.960$ under the application count, from $0.977$ to $0.965$ under the share of units reserved and from $1.000$ to $0.993$ under the subscription ratio, and rises from $0.62$ to $0.90$ under the reserved-unit count. At $J=0.25$ the ordering is the same and the falls are larger (from $0.87$ to $0.72$ under the application count). These are the signs of the theorem in a setting with heterogeneous surplus and a heuristic rule, to which it does not literally apply; we regard the agreement as a qualitative analogue.
+
+Section~S2 of the Supplement reports three further exercises with this model: outcomes by markup, visibility and deposit; where in the city registrations start; and a global sensitivity analysis in which making the display visible raises registrations in $99\%$ and lowers mean material payoff in $89\%$ of 400 Latin-hypercube draws over ten parameters.
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Testable implications.} The model suggests a design that separates the two forces. The treatment that corresponds to $\omega$ is the presence of the social cue, with buyers' information about their chances held fixed: for instance, every participant is told the current probability of an allocation and of finding a home later, and only in the treatment group is the number of other applicants displayed. Without that separation, hiding a count also removes information about scarcity. Since a participant who knows the supply can infer applications from her chance of an allocation, such a treatment varies the salience of popularity with material information held constant, not its availability. Randomising such a treatment identifies its reduced-form effect on applications; recovering the structural weight $J$ would in addition require control or measurement of material payoffs, allocation beliefs and choice precision, and an account of equilibrium selection, and we do not claim it. Participants must also know that others hold no information about their own value, or learning is an alternative explanation. With these provisos the model predicts that: (1) the effect of the cue on applications is highly nonlinear, small away from the bistable range and large within it when early registrations are high; (2) the cue raises the \emph{number} of cancellations but not the probability that a given reservation is cancelled; (3) across launches under a reserved-unit counter, more supply goes with more applications when the launch is overpriced and oversubscribed, and with fewer under the other formats; (4) for a given sensitivity, capping the display raises the social weight needed for a majority rush, by more the scarcer the launch when choices are sharp; (5) between the two thresholds the outcome depends on the opening registrations, with a transition that is sharper in larger markets; (6) a lower deposit raises applications and the number of cancellations. These are predictions for a laboratory or online market with induced valuations; a game in which participants buy plots in a simulated city is one way to implement it. Predictions (3) and (6) could also be examined in administrative data on launches that differ in disclosure practice or contract terms.
+
+\paragraph{Policy.} Three levers appear in the model. \emph{Hiding or capping the display} removes or weakens the social wedge; it does nothing about the congestion externality, and where displays are informative it has costs we do not model. \emph{Lowering the forfeitable deposit} raises the payoff of buyers who are allocated but makes rushes more likely and cancellations more numerous; it changes who bears the cost of a rush more than it prevents one. \emph{Disclosing the composition of registrations}---how many come from agents or are duplicates---lowers the figure that buyers respond to and so raises the threshold (Corollary~\ref{cor:astar}), provided buyers do discount what is disclosed. The finite-market analysis adds a caution: between the two thresholds the opening book of registrations decides the outcome, so the rules that govern what is counted, and when it is first published, matter as much as the format. The format is a further, less obvious, lever: the same demand pulls differently as a count, a ratio or a share, and interacts differently with supply.
+
+\paragraph{Limitations.} The seller is passive. A developer who chooses price, batch size, deposit and display format might exploit the thresholds characterised here; the comparative statics in $k$ and $d$ are ingredients of that problem, not its solution. Buyers are myopic within the launch and there is one launch; reputational effects of oversubscription across launches, resale and speculative demand are absent. The social term is a reduced form: we do not derive it from regret theory, we do not observe it, its sensitivity may differ across display formats, and its exclusion from surplus is an assumption. Buyers are homogeneous in that sensitivity. The comparison of capped and uncapped displays holds the sensitivity fixed and need not survive in a model in which displays are informative. The spatial exercise uses a heuristic decision rule. Finally, without data, magnitudes in this paper are illustrations.
+
+\section{Conclusion}
+
+A launch of new homes is a small market with a hard capacity constraint, an option to wait, and a public scoreboard. The constraint gives the interaction between scarcity and social influence a specific form. A sold-out equilibrium can be born where reservations exhaust the launch and the calm equilibrium can be lost where the spot market starts to be rationed, both at explicit thresholds and through nonsmooth folds whose anatomy is economic; in the regime we characterise these are the two ends of the bistable range. Between them the fate of a finite launch depends strongly on its opening registrations, and beyond them a calm launch needs time, in an amount we compute, to become a rush. And what the scoreboard shows determines not only how strongly it pulls but the direction in which supply moves a rush. Whether real launches sit near these thresholds is an empirical question that the model is built to help answer.
+
+\appendix
+\input{appendix}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

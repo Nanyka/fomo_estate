@@ -1,0 +1,26 @@
+The features of the model are stylised from sales practices that are documented in official sources. We use them as motivation, not as evidence for the model.
+
+\emph{Hong Kong.} First-hand homes are typically sold in batches. Prospective buyers submit registrations of intent with cashier orders, a ballot determines the order in which they select units, and a buyer who selects a unit signs a preliminary agreement and pays a preliminary deposit of 5\% of the price. If she does not execute the formal agreement within five working days, the preliminary agreement is terminated, the deposit is forfeited, and the vendor has no further claim \citep{srpa2017}: this is the cancellation option of our model, with $d$ equal to 5\% of the price. Vendors publish how many registrations they have received, including daily and cumulative counts. The regulator's Practice Note PN02/15 acknowledges the practice and advises vendors who release such numbers to state how many were submitted by estate agents and salespersons for themselves; the advice is explicitly non-binding \citep{srpa2015}. The regulator also warns buyers not to treat registration counts as an indicator of sales volume \citep{srpa2017}, and transactions must be entered in a public register within 24 hours of the preliminary agreement---so both an uncapped application count and a capped count of units actually sold are available to buyers, from different sources and at different speeds. An earlier study by the Consumer Council compared the two for eight launches (Table~\ref{tab:cc}) and concluded that inflated registration numbers exist and that their reliability as a measure of genuine demand is questionable, noting for example that one household may file several registrations for a single intended purchase \citep{cc2014}.
+
+\begin{table}[t]\centering\small
+\caption{Registrations of intent and first-day sales in eight Hong Kong launches.}\label{tab:cc}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Development & Registrations & Units offered & Sold on first day & Registrations per unit & Share sold\\\midrule
+D1 & 13{,}000 & 591 & 589 & 22.0 & 99.7\%\\
+D2 & 2{,}600 & 220 & 189 & 11.8 & 85.9\%\\
+D3 & 2{,}911 & 209 & 204 & 13.9 & 97.6\%\\
+D4 & 2{,}200 & 100 & 95 & 22.0 & 95.0\%\\
+D5 & 420 & 102 & 46 & 4.1 & 45.1\%\\
+D6 & 76 & 62 & 25 & 1.2 & 40.3\%\\
+D7 & 130 & 30 & 23 & 4.3 & 76.7\%\\
+D8 & 10{,}000 & 492 & 428 & 20.3 & 87.0\%\\\bottomrule
+\end{tabular}
+
+\medskip\raggedright\footnotesize Source: \citet{cc2014}, Table 15. Registrations are from press reports; sales are from the Register of Transactions. Developments are anonymised in the source. The last two columns are our calculations.
+\end{table}
+
+\emph{Singapore.} For public Build-To-Order flats the housing authority itself publishes application rates, updated several times a day throughout the application period; applicants pay an administrative fee of S\$10, and flats are allocated by computer ballot, not first come first served \citep{hdb2026}. The display here is a subscription ratio and the application cost is our $c_0$. The ballot is not uniform---there are eligibility categories and priority schemes---and the lottery of the model is a stylisation of it. Part of the purpose of the display is to help applicants assess their chances and to steer them \emph{away} from crowded projects, which is the informational role of a display about scarcity as distinct from its social pull. The model accommodates this: when an allocation is worth having ($\tilde u>0$), a higher application share lowers the chance of obtaining it, and applications are strategic substitutes above capacity unless the social weight is large.
+
+\emph{Elsewhere.} South Korea's public subscription platform publishes competition ratios by housing complex, and Vietnamese law caps the deposit a developer may take for off-plan housing at 5\% of the price. We have not verified live, during-the-window disclosure in those markets and make no claim about it. We are not aware of any jurisdiction that prohibits truthful disclosure of application counts.
+
+Three stylised facts guide the modelling: demand is displayed while buyers are still deciding; the displayed figure can be an uncapped count of applications, a ratio, or a count of units taken; and a reservation gives the buyer an option to complete at the launch price, which she can abandon at the cost of a forfeitable deposit. The four formats of Section~\ref{sec:model} are stylised representations of these practices and of feasible alternatives; we do not claim that all four are used for the same kind of registration.

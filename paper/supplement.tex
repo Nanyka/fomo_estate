@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx,booktabs,array}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument{main}
+\usepackage{microtype}
+\graphicspath{{figures/}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ut}{\tilde u}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\mlo}{\underline m}
+\newcommand{\mhi}{\overline m}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\title{Supplement to ``Oversubscription, Scarcity, and Social Influence in Presale Housing Launches''}
+\author{}\date{}
+\begin{document}
+\maketitle
+\noindent References to equations, results, sections and appendices are to the main text. The code that produces every number and figure here and in the main text is in the replication package.
+
+\section{Numerical verification}\label{app:verify}
+
+Table~\ref{tab:verify} reports a check of each statement on randomly drawn parameters. Its purpose is to catch errors in the algebra and in the code; it adds nothing to the proofs. We made 400 parameter draws per statement. The second column counts the instances tested, which differs from 400 where a statement is tested at every equilibrium of a draw, for several formats per draw, or only on the draws that satisfy its hypotheses. Models are drawn with $k\in[0.1,0.9]$, $u\in[-1.5,1.5]$, $D\in[0,3]$, $a\in[0,4]$, $\beta\in[0.5,16]$, either availability rule, $q\in[0.15,0.95]$, any of the four displays, $c_0\in\{0\}\cup[0,0.3]$, and re-offer rates and cancellation probabilities satisfying Assumption~\ref{ass:A}. Equilibria are located as sign changes of $H$ on a grid of 40{,}001 points in log-odds, refined at the two kinks, followed by bisection; this finds regular crossings and cannot find tangencies, which are non-generic under random draws. The statements about the two folds are therefore tested separately, at parameters placed on either side of the threshold at a distance proportional to the smaller of the two one-sided slopes, on draws in which both slopes exceed $0.05$ in absolute value.
+
+\begin{table}[ht]\centering\small
+\caption{Numerical checks on random parameter draws.}\label{tab:verify}
+\begin{tabular}{@{}lrr@{}}\toprule
+Statement & Instances & Violations\\\midrule
+Prop.~\ref{prop:exist}: existence; crossings odd and alternating; stable extremes & 400 & 0\\
+Prop.~\ref{prop:exist}(ii): extremal equilibria rise with $a$ & 400 & 0\\
+Prop.~\ref{prop:unique}: uniqueness under \eqref{eq:unique} & 400 & 0\\
+Prop.~\ref{prop:rational}: $m^*<\tfrac12$ when $a=0$, $\ut<0$ & 400 & 0\\
+Thm.~\ref{thm:fold}(b): zero, then two, equilibria at $k$; stability & 400 & 0\\
+Thm.~\ref{thm:fold}(b): separation \eqref{eq:linear} within 2\% & 400 & 0\\
+Remark~\ref{rem:cases}: the four crossing types & 1{,}369 & 0\\
+Thm.~\ref{thm:fold}(c): equilibrium with $m>k$ iff $a>a^*$; unique, stable & 400 & 0\\
+Thm.~\ref{thm:fold}(d): two, then zero, equilibria at $\bar m$; stability & 400 & 0\\
+Thm.~\ref{thm:fold}(d): linear separation within 2\% & 400 & 0\\
+Cor.~\ref{cor:global}: one, three, one equilibria; their location & 400 & 0\\
+Prop.~\ref{prop:passage}: logarithmic slope of $T_k$ within 1\% & 39 & 0\\
+Cor.~\ref{cor:joint}: unique with one channel, multiple with both & 400 & 0\\
+Thm.~\ref{thm:display}(i): threshold against direct search & 640 & 0\\
+Thm.~\ref{thm:display}(ii): ratio within $[r/k,1/k]$ & 160 & 0\\
+Thm.~\ref{thm:display}(iii): limit $(c_0+kb)/s(1;k)$, bounds of the proof & 160 & 0\\
+Thm.~\ref{thm:capacity}(i): $dm^*/dk\le0$ below capacity & 400 & 0\\
+Thm.~\ref{thm:capacity}(ii): formula \eqref{eq:dmdk} against finite differences & 800 & 0\\
+Prop.~\ref{prop:deposit}: $u(d)$ decreasing, unique $d^*$; equilibria fall with $d$ & 800 & 0\\
+Prop.~\ref{prop:wedge}: identity \eqref{eq:wedge} against finite differences & 1{,}596 & 0\\
+Thm.~\ref{thm:welfare}: $W$ nonincreasing in $m$ and in $a$ at extremal equilibria & 204 & 0\\
+Section~\ref{sec:welfare}: $W$ nonincreasing (rationing, $\chi=0$, $g=0$) & 400 & 0\\
+Prop.~\ref{prop:adaptive}: eigenvalue sign against sign of $H'$ & 720 & 0\\\bottomrule
+\end{tabular}
+\end{table}
+
+In the draws for Theorem~\ref{thm:capacity}(ii) the sign of $dm^*/dk$ at oversubscribed stable equilibria with $m^*>\tfrac12$ was, for $u<0$: negative in all cases under the application count, the subscription ratio and the share of units reserved, and positive in all cases under the reserved-unit count.
+
+\section{Further simulation results}\label{app:more}
+
+\paragraph{Robustness of the thresholds.} Four further departures are covered by the general form of \eqref{eq:Delta} and Theorem~\ref{thm:fold}. An application cost $c_0$ paid by unsuccessful applicants shifts $H$ by a constant. Re-offering cancelled homes ($\chi>0$) raises availability at capacity, replaces $u$ by $\ut=u-DA_k$ above capacity, and lowers $\ell$. A spot-price premium $g$ lowers $D$ and $q$. An inflated count rescales $s_k$. Figure~\ref{fig:robust} traces their effect on the threshold $a^*$ and on the range of bistability in an example with normally distributed valuations. Bistability survives all four within the range allowed by Assumption~\ref{ass:A}, over an interval that narrows as the spot-price premium grows. Application costs and re-offered homes raise the threshold. Re-offering matters for the \emph{type} of bifurcation: once more than $36\%$ of cancelled homes return in this example ($\rho_+=0$ at $\chi=0.356$), the sold-out equilibrium is born above capacity by a smooth fold at a social weight below $a^*$; the same happens for application costs above $0.45$. What the capacity fold requires is the pair of slope conditions \eqref{eq:F}, and these are most easily met when the residual spot market is thin once the launch has sold out.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{t9_robust.pdf}
+\caption{Robustness. $X\sim N(-0.3,3^2)$, deposit $3$, commitment cost $0.3$ (so $u=-0.30$, $D=1.05$, $q=0.46$, and $18\%$ of reservations are cancelled), $k=0.6$, $\beta=2$, application count. Shaded: range of social weights with two stable equilibria. Line: $a^*$, solid where the fold condition \eqref{eq:F} holds and dotted where it fails.}\label{fig:robust}
+\end{figure}
+
+\paragraph{Docking.} Started near either stable equilibrium of an example with linear availability and of the worked example at $a=1.5$, the time-averaged share of the discrete-time simulation deviates from the mean-field equilibrium by about $0.010$--$0.013$ at $N=100$ and $0.001$ at $N=10{,}000$, in proportion to $N^{-1/2}$ over this range (Figure~\ref{fig:more}, top left). This holds away from the folds and conditional on the market remaining near the equilibrium it started from.
+
+\paragraph{Markup, visibility and deposits in the city.} Figure~\ref{fig:more} (middle) varies the markup with the display visible or hidden under three contracts. At the baseline markup and a deposit of $0.2$, a visible display raises the share registered from $0.33$ to nearly $1$, raises the share of buyers who cancel a reservation from $0.17$ to $0.52$ and lowers mean material payoff from $-0.01$ to $-0.09$. With binding reservations the visible launch sells every plot and the mean payoff is $-0.31$ against $0.02$ with the display hidden; with a deposit of $0.05$ it is $-0.01$ although registrations are as high. As in Proposition~\ref{prop:deposit}, a small deposit does not calm the launch; it makes the rush cheap for buyers.
+
+\paragraph{Where registrations start.} With hedonic pricing the first registrations concentrate on the most desirable plots: across buyers, the correlation between the desirability of the preferred plot and the period of first registration is $-0.42\pm0.02$ at $J=0.2$. With coarse price tiers it is weaker ($-0.14\pm0.04$), and registrations start slightly earlier on plots that are underpriced within their tier ($-0.17\pm0.03$).
+
+\paragraph{Global sensitivity.} We draw 400 parameter vectors by Latin hypercube over the ten parameters listed in Appendix~\ref{app:odd} of the main text and for each compare the launch with the display visible and hidden under common random numbers \citep{marino2008}. Visibility raises registrations in $99\%$ of draws (mean $+0.38$), raises the share of buyers who cancel in $85\%$ (mean $+0.14$) and lowers mean material payoff in $89\%$ (mean $-0.07$). Partial rank correlations identify $J$, the markup and the dispersion of match values as the main drivers (Figure~\ref{fig:more}, bottom).
+
+\begin{figure}[p]\centering
+\includegraphics[width=0.45\textwidth]{a1_docking.pdf}\\[4pt]
+\includegraphics[width=\textwidth]{a4_markup.pdf}\\[4pt]
+\includegraphics[width=0.8\textwidth]{a6_sensitivity.pdf}
+\caption{Further simulation results. Top: mean absolute deviation of the discrete-time finite market from the mean-field equilibrium. Middle: city outcomes against the price markup, with the display visible or hidden, under three contracts. Bottom: partial rank correlations between ten parameters and the effect of visibility on registrations, on the share of buyers cancelling and on mean material payoff.}\label{fig:more}
+\end{figure}
+
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

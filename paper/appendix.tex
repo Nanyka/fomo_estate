@@ -1,0 +1,120 @@
+\section{Proofs}\label{app:proofs}
+
+Throughout, $H(m)=L(m)-\Delta(m)$ with $L'(m)=1/(\beta m(1-m))\ge4/\beta$, with equality only at $m=\tfrac12$. $\Delta$ is continuous and bounded on $[0,1]$ and continuously differentiable except at $k$ and at finitely many kinks of $A$. For $m<k$, $\Delta'(m)=-D A'(m)+a\,s'(m)$; for $m>k$, $\Delta'(m)=-k\ut/m^2+a\,s'(m)$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:exist}]
+(i) $H$ is continuous on $(0,1)$ with $H(m)\to-\infty$ as $m\downarrow0$ and $H(m)\to+\infty$ as $m\uparrow1$, because $\Delta$ is bounded. A zero exists by the intermediate value theorem, and the zero set is a compact subset of $(0,1)$, so it has a smallest element $\mlo$ and a largest element $\mhi$. $H$ has no zero on $(0,\mlo)$ and tends to $-\infty$ at $0$, so $H<0$ there; likewise $H>0$ on $(\mhi,1)$. If $\mlo$ is regular, $H'(\mlo)\ne0$ and $H<0$ to its left give $H'(\mlo)>0$, so $H$ changes sign from negative to positive; similarly for $\mhi$.
+
+(ii) Let $\theta$ be a parameter in which $\Delta(m;\theta)$ is nondecreasing for every $m$, and $\theta'>\theta$. Then $H(\cdot;\theta')\le H(\cdot;\theta)$. On $(0,\mlo(\theta))$ we have $H(\cdot;\theta')\le H(\cdot;\theta)<0$, so $\mlo(\theta')\ge\mlo(\theta)$. At $\mhi(\theta)$, $H(\mhi(\theta);\theta')\le0$ and $H(m;\theta')\to+\infty$ as $m\uparrow1$, so $H(\cdot;\theta')$ has a zero in $[\mhi(\theta),1)$ and $\mhi(\theta')\ge\mhi(\theta)$. By \eqref{eq:Delta}, $\Delta$ is nondecreasing in $a$ (as $s\ge0$) and in $u$ (as $Q>0$), and nonincreasing in $c_0$ and in $D$ (as $QA\ge0$).
+
+(iii) $\Delta$ is Lipschitz on $[0,1]$: its derivative is bounded by $DB_A+a\bar\sigma_-$ below capacity and by $|\ut|/k+a\bar\sigma_+$ above it. So the right-hand side $\lambda[\sigma(\beta\Delta(m))-m]$ is Lipschitz, positive at $0$ and negative at $1$. Solutions of a scalar autonomous equation are monotone and stay in $[0,1]$, hence converge, and the limit is a rest point, that is, an equilibrium.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:unique}]
+For $m<k$, $\Delta'(m)\le D B_A+a\bar\sigma_-$. For $m>k$, $-k\ut/m^2\le b^+k/m^2<b^+/k$ when $b^+>0$ and $\le0$ otherwise, so $\Delta'(m)\le b^+/k+a\bar\sigma_+$. Under \eqref{eq:unique}, $\Delta'\le4/\beta\le L'$ wherever $\Delta'$ exists, with $L'=4/\beta$ only at $m=\tfrac12$. Hence $H$, which is absolutely continuous on compact subintervals, has $H'\ge0$ almost everywhere with equality on at most a null set, so it is strictly increasing and has exactly one zero.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rational}]
+Let $a=0$ and $\ut<0$. For $m\le k$, $A(m)\ge A_k$ by Assumption~\ref{ass:A}, so $\Delta(m)=u-DA(m)-c_0\le u-DA_k-c_0=\ut-c_0<0$. For $m>k$, $\Delta(m)=(k/m)\ut-c_0<0$. Hence at any equilibrium $m^*=\sigma(\beta\Delta(m^*))<\tfrac12$, and if $k\ge\tfrac12$ then $m^*<k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fold}]
+(a) $Q(k)=1$ and $A(k)=A_k$, so $\Delta(k)=\ut-c_0+a s_k=-b-c_0+as_k$ and $H(k)=L_k+b+c_0-as_k$, which vanishes if and only if $a=a^*$.
+
+(b) Extend the restriction of $A$ to a left neighbourhood of $k$, and the restriction of $s$ to $[0,k]$, to continuously differentiable functions $A_\circ,s_\circ$ on a neighbourhood of $k$, and the restriction of $s$ to $[k,1]$ to $s^\circ$. Such extensions exist because $A$ and $s$ are continuously differentiable up to $k$ on each side, with $A'_\circ(k)=-\ell$, $s'_\circ(k)=s'_-$ and $(s^\circ)'(k)=s'_+$. Define on a neighbourhood of $(k,a^*)$
+\[
+ H_-(m,a)=L(m)-u+D A_\circ(m)+c_0-a\,s_\circ(m),\qquad H_+(m,a)=L(m)+\frac{kb}{m}+c_0-a\,s^\circ(m).
+\]
+$H=H_-$ for $m\le k$ and $H=H_+$ for $m\ge k$. Both vanish at $(k,a^*)$, with
+\[
+ \partial_mH_-(k,a^*)=B_k-D\ell-a^*s'_-=-\rho_-<0,\qquad\partial_mH_+(k,a^*)=B_k-\frac bk-a^*s'_+=\rho_+>0,
+\]
+and $\partial_aH_\pm(k,a^*)=-s_k<0$. By the implicit function theorem there are $\epsilon,\eta>0$ and continuously differentiable functions $m_\pm$ on $(a^*-\epsilon,a^*+\epsilon)$ such that, for $|m-k|<\eta$, $H_\pm(m,a)=0$ if and only if $m=m_\pm(a)$, with
+\[
+ m_-'(a^*)=-\frac{\partial_aH_-}{\partial_mH_-}=-\frac{s_k}{\rho_-}<0,\qquad m_+'(a^*)=-\frac{\partial_aH_+}{\partial_mH_+}=\frac{s_k}{\rho_+}>0 .
+\]
+Shrinking $\epsilon$, $m_-$ is strictly decreasing and $m_+$ strictly increasing. An equilibrium in $(k-\eta,k+\eta)$ is a zero of $H_-$ with $m\le k$ or a zero of $H_+$ with $m\ge k$. For $a<a^*$, $m_-(a)>k$ and $m_+(a)<k$, so there is none. For $a>a^*$, $m_-(a)<k<m_+(a)$ and there are exactly two. By continuity $\partial_mH_-<0$ at $m_-(a)$ and $\partial_mH_+>0$ at $m_+(a)$, so the first is unstable and the second stable. The expansions \eqref{eq:linear} are the first-order Taylor expansions of $m_\pm$.
+
+(c) On $[k,1)$, $H(m;a)=L(m)+c_0+kb/m-a\,s(m;k)$. For $m\ge\tfrac12$, $L''(m)=(2m-1)/(\beta m^2(1-m)^2)\ge0$; $kb/m$ is convex; and $-a\,s$ is convex by Assumption~\ref{ass:s}. So $H(\cdot;a)$ is convex on $[k,1)$ when $k\ge\tfrac12$, with right derivative $B_k-b/k-a s'_+$ at $k$ and value $(a^*-a)s_k$ there. If $a\le a^*$, the right derivative at $k$ is at least $\rho_+>0$, so $H$ is strictly increasing on $[k,1)$ from $H(k;a)\ge0$, and it has a zero in $[k,1)$ only if $a=a^*$, at $m=k$. If $a>a^*$, $H(k;a)<0$ and $H\to+\infty$ at $1$; a convex function that is negative at the left end of an interval has at most one zero there and crosses it with positive slope, so there is exactly one equilibrium $m_+(a)$ in $(k,1)$, with $H'(m_+)>0$. Differentiating $H(m_+(a);a)=0$ gives $m_+'(a)=s(m_+;k)/H'(m_+)>0$.
+
+(d) For $m\le\bar m$, $A=1$ and $H(m,a)=L(m)-u+D+c_0-a\,s(m;k)=:\tilde H_-(m,a)$; for $m\in[\bar m,k)$, $H(m,a)=L(m)-u+D\,R(m)+c_0-a\,s(m;k)=:\tilde H_+(m,a)$ with $R(m)=[k-(1-\chi\pi)m]/(q(1-m))$, $R(\bar m)=1$ and $R'(\bar m)=-\bar\ell$. Both are continuously differentiable near $(\bar m,a^\dagger)$, since $\bar m<k$ and $s$ is smooth below capacity, and both vanish there by the definition of $a^\dagger$. Their derivatives are $\partial_m\tilde H_-=\tau_->0$, $\partial_m\tilde H_+=B_{\bar m}-D\bar\ell-a^\dagger\bar s'=-\tau_+<0$ and $\partial_a\tilde H_\pm=-\bar s<0$. As in (b), the implicit function theorem gives branches $\tilde m_\pm(a)$ with $\tilde m_-'(a^\dagger)=\bar s/\tau_->0$ and $\tilde m_+'(a^\dagger)=-\bar s/\tau_+<0$. A zero of $\tilde H_-$ is an equilibrium only if it lies at or below $\bar m$, which holds for $a\le a^\dagger$, and a zero of $\tilde H_+$ only if it lies at or above $\bar m$, which also holds for $a\le a^\dagger$. Hence there are two equilibria near $\bar m$ for $a<a^\dagger$ and none for $a>a^\dagger$; $H$ is increasing through $\tilde m_-$, which is therefore stable, and decreasing through $\tilde m_+$, which is unstable.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:global}]
+$H(m;a)=s(m;k)[h(m)-a]$ with $s>0$ on $(0,1)$, so the equilibria are the solutions of $h(m)=a$, and at a solution $H'=s\,h'$. $h$ is continuous, $h(m)\to-\infty$ as $m\downarrow0$ and $h(m)\to+\infty$ as $m\uparrow1$, because $L$ does while the other terms of the numerator and $s$ are bounded. By definition $h(\bar m)=a^\dagger$ and $h(k)=a^*$, and $h$ strictly decreasing on $[\bar m,k]$ gives $a^*<a^\dagger$. On $(0,\bar m]$, $h$ increases from $-\infty$ to $a^\dagger$, so $h=a$ has one solution there if $a\le a^\dagger$ and none otherwise; on $[\bar m,k]$ it has one if $a\in[a^*,a^\dagger]$ and none otherwise; on $[k,1)$ it has one if $a\ge a^*$ and none otherwise. Counting gives the three cases. Since $H=s\,(h-a)$ with $s>0$, $H$ crosses zero from below at a solution on an interval where $h$ is increasing and from above where $h$ is decreasing, which gives the stability of each equilibrium without requiring $h'\ne0$.
+\end{proof}
+
+\begin{proof}[The worked example satisfies Corollary~\ref{cor:global}]
+With the application count, $h(m)=P(m)/m$, where $P=L+1.3$ on $(0,0.2]$, $P=L+0.3+A$ with $A(m)=(0.6-m)/(0.5(1-m))$ on $[0.2,0.6]$, and $P=L+0.18/m$ on $[0.6,1)$. Let $R=mP'-P$, so that $h'=R/m^2$ and $R'=mP''$ on each interval. Here $L''(m)=(2m-1)/(2m^2(1-m)^2)$ and $A''(m)=-1.6/(1-m)^3$.
+On $(0,0.2)$, $P''=L''<0$, so $R$ is decreasing, and $R(0.2-)=0.2\,\tau_->0$; hence $R>0$.
+On $(0.2,0.6)$, $P''=L''+A''=[(2m-1)(1-m)-3.2m^2]/(2m^2(1-m)^3)<0$, because $(2m-1)(1-m)\le0.08$ and $3.2m^2\ge0.128$ there; so $R$ is decreasing, and $R(0.2+)=-0.2\,\tau_+<0$; hence $R<0$.
+On $(0.6,1)$, $P''=L''+0.36/m^3>0$, so $R$ is increasing, and $R(0.6+)=0.6\,\rho_+>0$; hence $R>0$.
+The boundary values use $H=s\,(h-a)$, which gives $s\,h'=\partial_mH$ at a zero of $H$, and the one-sided slopes of Theorem~\ref{thm:fold}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:astar}]
+The monotonicity statements in $c_0$, $u$ and $DA_k$ are immediate from $b=DA_k-u$ and \eqref{eq:astar}. $\partial a^*/\partial\beta=-L_k/(\beta s_k)$, which has the sign of $-\ln(k/(1-k))$. With $\chi=0$, $b=-u$ does not depend on $k$. For ratio displays $s_k=1$ and $\partial a^*/\partial k=L'(k)=B_k$. For count displays $s_k=k$ and $\partial a^*/\partial k=[kB_k-(L_k+c_0+b)]/k^2=(B_k-a^*)/k$; under \eqref{eq:F} with $s'_+=1$, $a^*<B_k-b/k<B_k$. If the display is $s+\xi$, the equilibrium condition at $k$ reads $L_k+b+c_0=a(s_k+\xi)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:joint}]
+With $\chi=0$, $A_k=0$, $\ut=u=-b$, and $b$ does not depend on $D$. If $a=0$, condition \eqref{eq:unique} reads $\beta\max\{DB_A,b/k\}\le4$, which holds, so the equilibrium is unique. If $D=0$, \eqref{eq:unique} reads $\beta\max\{a\bar\sigma_-,a\bar\sigma_++b/k\}\le4$, which holds for $a=a^*$ with strict inequality and therefore for all $a$ in a neighbourhood of $a^*$. With both channels, Theorem~\ref{thm:fold}(b) gives, for $a\in(a^*,a^*+\epsilon)$, an unstable equilibrium $m_-(a)<k$ and a stable one $m_+(a)>k$. Since $\partial_mH_-<0$ at $m_-(a)$, $H>0$ immediately to its left, while $H\to-\infty$ at $0$; so $H$ has a zero in $(0,m_-(a))$, a third equilibrium. If the zeros of $H$ are isolated there are finitely many of them in $(0,m_-(a))$, since they lie in a compact subset, and $H$ changes sign from negative to positive at one of them, which is therefore stable. Under uniform rationing and under linear availability, with any of the four formats, $\Delta$ is a rational function on each of finitely many intervals while $L$ is not, so $H$ is analytic and not identically zero on each interval. Each of these expressions extends analytically across the finite interior boundaries of its interval, since its denominators do not vanish there, and $|L|\to\infty$ at $0$ and $1$; so zeros cannot accumulate at the ends of an interval, and the zeros of $H$ are isolated.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:display}]
+(i) For $m\ge k$, $H(m)=N(m)-a\,s(m;k)$, so $m\in[r,1)$ is an equilibrium if and only if $a=h(m):=N(m)/s(m;k)$. On $[r,1)\subset[\tfrac12,1)$, $L\ge0$, so $N\ge kb/m>0$; $h$ is continuous, positive, and tends to $+\infty$ as $m\uparrow1$ because $L$ does and $s$ is bounded. Hence $h$ attains a minimum $a^c(r)$ on $[r,1)$ and, by the intermediate value theorem, its range is $[a^c(r),\infty)$.
+
+(ii) For the count formats $h_{\mathrm{unc}}=N/m$ and $h_{\mathrm{cap}}=N/k=(m/k)h_{\mathrm{unc}}$. For every $m\in[r,1)$, $h_{\mathrm{cap}}(m)\ge(r/k)h_{\mathrm{unc}}(m)\ge(r/k)a^c_{\mathrm{unc}}$, which gives the lower bound. If $m^\circ$ minimises $h_{\mathrm{unc}}$, then $a^c_{\mathrm{cap}}\le h_{\mathrm{cap}}(m^\circ)=(m^\circ/k)a^c_{\mathrm{unc}}\le a^c_{\mathrm{unc}}/k$. For the ratio formats $h_{\mathrm{unc}}=kN/m$ and $h_{\mathrm{cap}}=N$, which are the count expressions multiplied by $k$, so the same bounds hold.
+
+(iii) Since $L\ge0$ on $[r,1)$ and $s$ is positive and nondecreasing, $h(m)\ge (c_0+kb/m)/s(m;k)\ge (c_0+kb)/s(1;k)$. Conversely, at $m_\beta=1-1/\beta$ (which exceeds $r$ for large $\beta$), $L(m_\beta)=\beta^{-1}\ln(\beta-1)\to0$, so $h(m_\beta)\to (c_0+kb)/s(1;k)$. Hence $a^c(r)\to (c_0+kb)/s(1;k)$, and $s(1;k)$ equals $1$, $k$, $1/k$ and $1$ for the four formats in the order of Table~\ref{tab:formats}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:capacity}]
+At a regular stable equilibrium $H'(m^*)>0$ and, by the implicit function theorem, $dm^*/dk=-\partial_kH/H'(m^*)$.
+
+(i) For $m<k$, $H=L-u+DA(m;k)+c_0-a\,s(m;k)$ and $\partial_kH=D\,\partial_kA-a\,\partial_ks$. Under uniform rationing with $\chi=0$, where $A<1$, $A=(k-m)/(q(1-m))$ is increasing in $k$, and where $A=1$ it is locally constant; in the linear case $A=1-m/k$ is increasing in $k$. For $m<k$, $\partial_ks$ is $0$ for the count formats and $-m/k^2$ for the ratio formats. Hence $\partial_kH\ge0$ and $dm^*/dk\le0$.
+
+(ii) For $m>k$ and $\chi=0$, $H=L+c_0-ku/m-a\,s(m;k)$, so $\partial_kH=-u/m-a\,\partial_ks$, which gives \eqref{eq:dmdk}. For the application count and the share of units reserved, $\partial_ks=0$ for $m>k$. For the reserved-unit count $s=k$ and $\partial_ks=1$; the equilibrium condition $L(m^*)+c_0=ku/m^*+ak$ gives $u/m^*+a=(L(m^*)+c_0)/k$. For the subscription ratio $\partial_ks=-m/k^2$; the equilibrium condition $L(m^*)+c_0=ku/m^*+am^*/k$ gives $am^*/k^2=(L(m^*)+c_0)/k-u/m^*$ and the bracket equals $2u/m^*-(L(m^*)+c_0)/k$. If $m^*>\tfrac12$ then $L(m^*)>0$, and with $u<0$ and $c_0\ge0$ the signs are as stated.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:deposit}]
+(i) $d\mapsto\max\{X,-d\}$ is Lipschitz with derivative $-\mathbf 1\{X<-d\}$ almost everywhere, so $\frac{d}{dd}\E\max\{X,-d\}=-\Pr(X<-d)$, which is nonpositive and nondecreasing in $d$. Integrating from $0$ gives the formula; the limits follow by monotone and dominated convergence. (ii) $u$ is continuous and nonincreasing with $u(0)>0>u(\infty)$, so it has a zero. If $u$ vanished at two points it would be constant between them, so $\Pr(X<-t)=0$ there and hence for all larger $t$, giving $u=u(\infty)<0$ on that interval, a contradiction. (iii) With $\chi=0$, $A$, $D$ and $q$ do not depend on $d$, so $\Delta$ depends on $d$ only through $u(d)$ and is nonincreasing in $d$ at every $m$; apply Proposition~\ref{prop:exist}(ii). $\pi(d)=\Pr(X<-d)$ is nonincreasing.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:wedge}]
+For $m<k$, $\hat m=m$ and $W'(m)=u-DA(m)+(1-m)DA'(m)-c_0$, while $\Delta(m)=u-DA(m)-c_0+a\,s(m;k)$. For $m>k$, $\hat m=k$ and $A=A_k$ are constant, so $W'(m)=-c_0$, while $\Delta(m)=(k/m)\ut-c_0+a\,s(m;k)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:welfare}]
+$W$ is continuous. For $m<k$, $W'(m)=[u-DA(m)]+(1-m)DA'(m)-c_0\le u-DA_k=\ut\le0$, using $A\ge A_k$ and $A'\le0$; for $m>k$, $W'=-c_0\le0$. So $W$ is nonincreasing. By Proposition~\ref{prop:exist}(ii) $\mlo$ and $\mhi$ are nondecreasing in $a$, so $W(\mlo(a))$ and $W(\mhi(a))$ are nonincreasing in $a$. For the last statement, for either extremal equilibrium $m(a)$,
+$W(m(a))-\theta(1-m(a))\,a\,s(m(a);k)\le W(m(a))\le W(m(0))$, and the right-hand side is the value of the same criterion at $a=0$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:adaptive}]
+At a rest point $e=m$ and $m=\sigma(\beta\Delta(m))$. Let $F(m)=\sigma(\beta\Delta(m))$, so $F'(m^*)=\beta m^*(1-m^*)\Delta'(m^*)$. The Jacobian at $(m^*,m^*)$ is $\bigl(\begin{smallmatrix}-\lambda&\lambda F'\\ \nu&-\nu\end{smallmatrix}\bigr)$, with trace $-(\lambda+\nu)<0$ and determinant $\lambda\nu(1-F'(m^*))$. Both eigenvalues have negative real part if and only if $F'(m^*)<1$, that is $\Delta'(m^*)<L'(m^*)$, that is $H'(m^*)>0$; if $H'(m^*)<0$ the determinant is negative and the rest point is a saddle.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:passage}]
+For $a>a^\dagger=\max_{(0,k]}h$ we have $h(m)<a$, hence $H(m;a)<0$ and $F(m;a)>m$, for all $m\in(0,k]$, and $F(0)>0$. The drift is continuous and positive on $[0,k]$, so the solution from $0$ is increasing and reaches $k$ at the time \eqref{eq:Tk}, which is finite; it is decreasing in $a$ because $F$ is increasing in $a$. Write $\epsilon=a-a^\dagger$. By the mean value theorem $F(m)-m=\sigma(\beta\Delta(m))-\sigma(\beta L(m))=-\beta\,w(m,a)\,H(m;a)$, with $w$ continuous, positive and equal to $\bar m(1-\bar m)$ at $(\bar m,a^\dagger)$, and $H(m;a)=H(m;a^\dagger)-\epsilon\,s(m;k)$. Outside any neighbourhood of $\bar m$, $H(\cdot\,;a^\dagger)$ is bounded away from zero on $[0,k]$, so that part of the integral is $O(1)$. Let $x=|m-\bar m|$ and $C=\beta\bar m(1-\bar m)$. On each side of $\bar m$, $A$ is analytic and $s$ is twice continuously differentiable, so $-H(m;a^\dagger)=\tau_\pm x+O(x^2)$, $s(m;k)=\bar s+O(x)$ and $w=\bar m(1-\bar m)+O(x+\epsilon)$; hence $F(m)-m=C[\bar s\epsilon+\tau_\pm x]+O((x+\epsilon)^2)$ for $x\le\eta$. Since $(x+\epsilon)^2\le c\,(\bar s\epsilon+\tau_\pm x)^2$ for a constant $c$, the reciprocal of the drift differs from $1/(C[\bar s\epsilon+\tau_\pm x])$ by a bounded amount when $\eta$ and $\epsilon$ are small, and $\int_0^\eta dx/(\bar s\epsilon+\tau_\pm x)=\tau_\pm^{-1}\ln(1+\tau_\pm\eta/(\bar s\epsilon))=\tau_\pm^{-1}\ln(1/\epsilon)+O(1)$. Adding the two sides and dividing by $C$ gives \eqref{eq:logT}. In particular $T_k(a)\to\infty$ as $a\downarrow a^\dagger$, while $T_k(a)\to\int_0^k dm/(1-m)=-\ln(1-k)$ as $a\to\infty$, so $a_T$ exists and is unique for every $T>-\ln(1-k)$. For the last statement, the share registered in the finite market converges in probability, uniformly on $[0,T]$, to the solution $m(\cdot)$ of the differential equation \citep{kurtz1970}. If $a>a_T$ then $T_k(a)<T$ and, the drift at $k$ being positive, $m(T)>k$, so the market exceeds capacity by $T$ with probability tending to one. If $a^\dagger<a<a_T$ then $\sup_{t\le T}m(t)=m(T)<k$; if $a\le a^\dagger$ the solution from $0$ converges to the calm equilibrium and stays below $\bar m<k$. In both cases the market stays below capacity on $[0,T]$ with probability tending to one.
+\end{proof}
+
+\section{Simulation models}\label{app:odd}
+
+This appendix follows the headings of the ODD protocol \citep{grimm2020} in abbreviated form.
+
+\paragraph{Purpose.} To compare a discrete-time finite market with the exact chain of Section~\ref{sec:selection}, and to illustrate the effect of local observation and of the display format when plots and buyers are heterogeneous. The models are not calibrated.
+
+\paragraph{Entities and state variables.} \emph{Finite-market model:} $N$ buyers, each with a binary state (registered or not). \emph{City model:} a $24\times24$ grid; four cells are amenities, two are nuisances and the remaining 570 are residential plots, of which a share (all of them unless stated) is released for sale, giving $K$ plots. A plot $j$ has a desirability $\delta_j\in[0,1]$, obtained by summing exponentially decaying contributions of amenities (range 4 cells, positive) and nuisances (range 3 cells, negative) and rescaling, and a price. A buyer $i$ has a taste $\tau_i$ (lognormal, log-standard deviation $0.3$), a match value $\epsilon_{ij}\sim N(0,0.15^2)$ with each plot, a preferred plot, and a registration state. Supply per buyer is $k=K/N$. The sensitivity $J$ and the precision $\beta$ are common to all buyers.
+
+\paragraph{Process overview and scheduling.} Time is discrete. In each period every buyer independently reconsiders with probability $\alpha=0.1$, on the basis of the state at the end of the previous period; a reconsidering buyer registers with probability $\sigma(\beta\Delta_i)$ and otherwise is unregistered. The mean-field map is $m_{t+1}=(1-\alpha)m_t+\alpha F(m_t)$, which has the equilibria of the text as fixed points; a fixed point is stable under this map if $1-2/\alpha<F'(m^*)<1$, and the lower bound never binds in our experiments. After $T$ periods (250 in the city; 400 in the experiment on local observation) the launch closes and plots are allocated.
+
+\paragraph{Design concepts.} \emph{Sensing:} in the finite-market model a buyer observes the share of all other buyers who are registered. In the city a buyer observes either the city-wide share or a \emph{local} measure: registrations whose preferred plots lie around her own, weighted by $\exp(-\text{distance}/\rho)$ with radius $\rho=3$, scaled so that its average over plots equals the city-wide share, and excluding her own registration. The local measure is not confined to $[0,1]$ and is a perception, not a probability. The treatment is applied separately to the measure in the scarcity term and in the social term. \emph{Interaction} is only through these measures and through the allocation. \emph{Stochasticity:} layout, tastes, match values, revision opportunities, logit choices, the order of allocation and later information. \emph{Observation:} share registered over time; first period in which half of the buyers are registered (set to the horizon if never, with the share of such runs reported); shares of plots sold and of buyers who cancel; mean realised material payoff.
+
+\paragraph{Initialisation.} No buyer is registered, except in the docking experiment, where launches start near each stable equilibrium.
+
+\paragraph{Submodels.} \emph{Finite-market model.} $\Delta_i=\Delta(m_{-i})$ from \eqref{eq:Delta}. \emph{City values and prices.} The value of plot $j$ to buyer $i$ is $v_{ij}=1+\tau_i\delta_j+\epsilon_{ij}$. Prices are $1+0.35\,t_j+\mu$, where $t_j\in\{0,1,2\}$ is the desirability tercile of the plot and $\mu$ the markup (coarse tiers), or $1+0.7\,\delta_j+\mu$ (hedonic). The preferred plot of $i$ maximises $v_{ij}-p_j$; let $x_i$ be that surplus. \emph{City decision.} Later information is a shock $\eta_i\sim N(0,0.3^2)$ to the buyer's value of every plot. With deposit $d$, $u_i=\E\max\{x_i+\eta_i,-d\}$ and $D_i=\E(x_i+\eta_i)^+$. With crowd measures $m^R_i$ for scarcity and $m^S_i$ for the social term,
+\[
+ \Delta_i=\begin{cases}u_i-D_i\,(1-m^R_i/k)+\omega J\,s(m^S_i;k),&m^R_i\le k,\\ (k/m^R_i)\,u_i+\omega J\,s(m^S_i;k),&m^R_i>k,\end{cases}
+\]
+which is \eqref{eq:Delta} with linear availability, $c_0=0$ and cancelled plots withheld, and $s$ one of the four formats of Table~\ref{tab:formats}. This rule is a heuristic in three respects: the buyer evaluates her preferred plot although she may be allocated another; she treats a local measure as if it determined her chances; and linear availability is not the availability generated by the allocation below. \emph{City allocation.} The timing is that of Section~\ref{sec:model}. Registered buyers are taken in random order and each reserves the remaining plot she likes best, until no plot remains. Every buyer then learns $\eta_i$. A reservation holder completes the purchase unless the realised surplus is below $-d$, in which case she forfeits $d$ and the plot is withheld ($\chi=0$); with a binding reservation she always completes. Finally, buyers without a reservation---those who did not register and unsuccessful registrants---are taken in random order and buy the best remaining plot if its realised surplus is positive. The baseline uses $N=800$, $\beta=10$, $J=0.8$, $d=0.2$ and $\mu=1$.
+
+\paragraph{Experiments.} Docking: $N\in\{100,\dots,10^4\}$, 24 seeds, 600 periods, time average over the last 200. Cross-check of tipping probabilities: 200 replications per cell, 400 periods. City experiments: 20--30 seeds per cell with common random numbers across treatments. Sensitivity: 400 Latin-hypercube draws over $\beta\in[4,20]$, $J\in[0,1.6]$, $\mu\in[0.4,1.3]$, information standard deviation $\in[0.1,0.5]$, $d\in[0.02,0.6]$, $N\in[600,1100]$, $\rho\in[1,8]$, taste dispersion $\in[0,0.6]$, match dispersion $\in[0.05,0.3]$, $\alpha\in[0.05,0.3]$.

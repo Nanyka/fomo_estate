@@ -26,7 +26,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .theory import advantage, sigmoid
+from .meanfield import allocated_surplus
+from .theory import advantage, advantage2, option_value, sigmoid
 
 
 # --------------------------------------------------------------------------------------
@@ -105,6 +106,17 @@ class CityParams:
     fomo_radius: float = 3.0       # how far a buyer looks around her target plot
     later_info_sd: float = 0.15    # uncertainty resolved by waiting (realized later)
     seed: int = 0
+    # --- v0.2 options (defaults reproduce v0.1 exactly) ------------------------------------
+    rational_scope: str = "local"    # crowd measure for the stock-out channel: "local" | "global"
+    behavioral_scope: str = "local"  # crowd measure for the peer-regret channel: "local" | "global"
+    D_mode: str = "fixed"            # "fixed": D for all; "option": D_i = delta * E[max(u_i + c + eta, 0)]
+    delta: float = 1.0               # discount factor used when D_mode == "option"
+    deposit: float | None = None     # None: commitment binding. d >= 0: may walk away, forfeiting d
+    beta_sd: float = 0.0             # log-sd of choice sharpness across buyers
+    J_sd: float = 0.0                # log-sd of behavioral FOMO weight across buyers
+    pricing: str = "tiers"           # "tiers" (coarse) | "continuous" (hedonic, same price range)
+    signal: str = "apps"             # display: "apps" | "sales" (count capped at K) | "ratio" (m/k) | "ratio_capped"
+    release: float = 1.0             # share of the residential plots offered in this launch (nested random subset)
 
 
 class CityLaunchABM:
@@ -119,6 +131,8 @@ class CityLaunchABM:
         self.amenities = cells[idx[: p.n_amenities]]
         self.nuisances = cells[idx[p.n_amenities: p.n_amenities + p.n_nuisances]]
         self.plots = cells[idx[p.n_amenities + p.n_nuisances:]]
+        if p.release < 1.0:                                   # idx is a random permutation: a nested random subset
+            self.plots = self.plots[: max(1, int(round(p.release * len(self.plots))))]
         K = self.K = len(self.plots)
         self.k = K / p.N
 
@@ -132,7 +146,10 @@ class CityLaunchABM:
         # --- developer price schedule: coarse tiers by desirability --------------------
         edges = np.quantile(self.desir, np.linspace(0, 1, p.price_tiers + 1)[1:-1])
         self.tier = np.searchsorted(edges, self.desir)
-        self.price = p.price_base + p.price_step * self.tier + p.price_markup
+        if p.pricing == "continuous":
+            self.price = p.price_base + p.price_step * (p.price_tiers - 1) * self.desir + p.price_markup
+        else:
+            self.price = p.price_base + p.price_step * self.tier + p.price_markup
 
         # --- buyers -----------------------------------------------------------------------
         self.taste = p.taste_mean * rng.lognormal(0.0, p.taste_sd, p.N)
@@ -140,11 +157,22 @@ class CityLaunchABM:
         self.surplus = self.value - self.price[None, :] - p.commit_cost           # u_ij
         self.target = self.surplus.argmax(axis=1)                                 # favourite plot
         self.u_best = self.surplus[np.arange(p.N), self.target]
+        # surplus conditional on allocation, as the buyer perceives it when she can cancel later
+        self.u_dec = self.u_best if p.deposit is None else allocated_surplus(
+            self.u_best + p.commit_cost, p.later_info_sd, p.deposit, p.commit_cost)
 
         # --- spatial neighbourhoods for "what a buyer sees around her plot" -------------
         dist = np.linalg.norm(self.plots[:, None, :] - self.plots[None, :, :], axis=2)
         W = np.exp(-dist / p.fomo_radius)
         self.W = W / W.sum(axis=1, keepdims=True)
+
+        # --- v0.2: per-buyer waiting value and heterogeneous psychology ------------------
+        if p.D_mode == "option":
+            self.D_i = p.delta * option_value(self.u_best + p.commit_cost, p.later_info_sd)
+        else:
+            self.D_i = np.full(p.N, p.D)
+        self.beta_i = p.beta * (rng.lognormal(-0.5 * p.beta_sd**2, p.beta_sd, p.N) if p.beta_sd > 0 else np.ones(p.N))
+        self.J_i = p.J * (rng.lognormal(-0.5 * p.J_sd**2, p.J_sd, p.N) if p.J_sd > 0 else np.ones(p.N))
 
         self.reg = np.zeros(p.N, dtype=bool)
         self.reg_tick = np.full(p.N, -1)
@@ -154,16 +182,27 @@ class CityLaunchABM:
     # local crowd share around each plot, scaled so its plot-average equals the global share m
     def local_share(self) -> np.ndarray:
         n_per_plot = np.bincount(self.target[self.reg], minlength=self.K).astype(float)
-        return self.k * (self.W @ n_per_plot)
+        # numpy+Accelerate (macOS) raises spurious floating-point flags in matmul; inputs are finite
+        with np.errstate(all="ignore"):
+            return self.k * (self.W @ n_per_plot)
 
     def step(self):
         p = self.p
         m_loc = self.local_share()[self.target]                    # each buyer looks around her plot
         own = self.reg * self.k * self.W[self.target, self.target]  # remove own contribution
         m_seen = np.maximum(m_loc - own, 0.0)
+        m_glob = (self.reg.sum() - self.reg) / (p.N - 1)           # city-wide share of others
+        m_r = m_seen if p.rational_scope == "local" else m_glob
+        m_b = m_seen if p.behavioral_scope == "local" else m_glob
+        if p.signal in ("sales", "ratio_capped"):                  # display capped at the number of plots
+            m_b = np.minimum(m_b, self.k)
+        if p.signal in ("ratio", "ratio_capped"):                  # display normalised by supply
+            m_b = m_b / self.k
+        self.m_r_last, self.m_b_last = m_r, m_b
         revise = self.rng.random(p.N) < p.alpha
-        delta = advantage(m_seen[revise], self.u_best[revise], p.D, self.k, p.omega, p.J)
-        new = self.rng.random(revise.sum()) < sigmoid(p.beta * delta)
+        delta = advantage2(m_r[revise], m_b[revise], self.u_dec[revise], self.D_i[revise],
+                           self.k, p.omega, self.J_i[revise])
+        new = self.rng.random(revise.sum()) < sigmoid(self.beta_i[revise] * delta)
         idx = np.where(revise)[0]
         first = idx[new & ~self.reg[idx]]
         self.reg_tick[first[self.reg_tick[first] < 0]] = self.t
@@ -177,23 +216,43 @@ class CityLaunchABM:
         return np.array(self.history)
 
     def launch(self) -> dict:
-        """Allocate plots: registrants first (random order), then waiters later. Material payoffs."""
+        """Close of the launch, with the timing of the theory.
+
+        1. Lottery: registrants in random order each reserve their best remaining plot, until plots run out.
+        2. Every buyer learns her later shock. A reservation is completed, or cancelled by forfeiting the deposit
+           (binding if deposit is None). Cancelled plots are withheld (chi = 0).
+        3. Spot market: buyers without a plot who did not cancel - waiters and unsuccessful registrants - in
+           random order buy their best remaining plot if it is worth it under the later information.
+        Returns material payoffs.
+        """
         p, rng = self.p, self.rng
         available = np.ones(self.K, dtype=bool)
         owner = np.full(self.K, -1)
         payoff = np.zeros(p.N)
         got = np.zeros(p.N, dtype=bool)
+        walked = np.zeros(p.N, dtype=bool)
+        reserved = np.zeros(p.N, dtype=bool)
 
-        for i in rng.permutation(np.where(self.reg)[0]):               # launch: committed buyers
+        # information revealed by waiting is about the buyer's own fit with the project: one shock
+        # per buyer, common to all plots (as in the theory, where v = V + eps)
+        later_value = self.value + rng.normal(0, p.later_info_sd, (p.N, 1))
+        for i in rng.permutation(np.where(self.reg)[0]):               # 1-2: lottery, then completion or cancellation
             if not available.any():
                 break
             s = np.where(available, self.surplus[i], -np.inf)
             j = int(s.argmax())
-            available[j] = False; owner[j] = i; got[i] = True
-            payoff[i] = self.surplus[i, j]                              # committed: takes best left
+            available[j] = False; reserved[i] = True
+            realized = later_value[i, j] - self.price[j] - p.commit_cost
+            if p.deposit is not None and realized < -p.deposit:
+                payoff[i] = -p.deposit - p.commit_cost
+                walked[i] = True                                        # plot withheld from the spot market
+            else:
+                owner[j] = i; got[i] = True
+                payoff[i] = realized
 
-        later_value = self.value + rng.normal(0, p.later_info_sd, self.value.shape)  # info revealed
-        for i in rng.permutation(np.where(~self.reg)[0]):              # later: waiters buy if worth it
+        for i in rng.permutation(np.where(~reserved)[0]):              # 3: spot market
+            if not available.any():
+                break
             s = np.where(available, later_value[i] - self.price, -np.inf)
             j = int(s.argmax())
             if s[j] > 0:
@@ -210,5 +269,10 @@ class CityLaunchABM:
             "share_registrants_losing": float((payoff[self.reg] < 0).mean()) if self.reg.any() else 0.0,
             "developer_revenue": float(self.price[reg_plots].sum()),
             "plots_sold_share": float(reg_plots.mean()),
-            "owner": owner, "launch_sold": launch_sold, "payoff": payoff,
+            "waiter_payoff": float(payoff[~self.reg].mean()) if (~self.reg).any() else float("nan"),
+            "walked_share": float(walked.mean()),
+            "reserved_share": float(reserved.mean()),
+            "cancel_per_reservation": float(walked.sum() / max(reserved.sum(), 1)),
+            "got_share": float(got.mean()),
+            "owner": owner, "launch_sold": launch_sold, "payoff": payoff, "got": got,
         }
