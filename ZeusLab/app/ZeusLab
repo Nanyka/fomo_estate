@@ -1,0 +1,100 @@
+#!/bin/bash
+# ZeusLab.app entry point (DIST-002). Shows macOS dialogs only; no Terminal.
+# First run: the player selects their own Zeus + Poseidon folder and an eZeus
+# runtime folder; links are prepared in ~/Library/Application Support/ZeusLab.
+# Later runs: choose Play Zeus or a Research Lab preset, then the game starts.
+set -u
+MACOS="$(cd "$(dirname "$0")" && pwd)"
+HOME_DIR="$HOME/Library/Application Support/ZeusLab"
+EZ="$HOME_DIR/eZeus"            # EZEUS_HOME for the engine
+CONF="$HOME_DIR/config.txt"
+LOGS="$HOME_DIR/logs"
+mkdir -p "$HOME_DIR"
+echo "ZeusLab start $(date)" > "$HOME_DIR/last-launch.txt"
+exec 2>>"$HOME_DIR/last-launch.txt"
+
+dialog() {  # dialog "message" "button1,button2,..." -> pressed button
+  local IFS=','; local b=""; for x in $2; do b="$b\"$x\","; done; b="${b%,}"
+  osascript -e "button returned of (display dialog \"$1\" with title \"ZeusLab\" buttons {$b} default button \"${2##*,}\")" 2>/dev/null
+}
+pick_folder() {
+  osascript -e "POSIX path of (choose folder with prompt \"$1\")" 2>/dev/null
+}
+fail() { dialog "$1" "Quit" >/dev/null; exit 1; }
+
+RUNTIME_FILES="interface.e Zeus_Text.xml Zeus_MM.xml Fonts Text Sanctuaries Adventures"
+has_pack() { for p in i15.e i30.e i45.e i60.e; do [ -f "$1/$p" ] && return 0; done; return 1; }  # engine needs any one
+valid_game() { [ -d "$1/DATA" ] && [ "$(ls "$1/DATA" 2>/dev/null | wc -l)" -ge 200 ]; }
+valid_runtime() {
+  for f in $RUNTIME_FILES; do [ -e "$1/$f" ] || return 1; done
+  has_pack "$1"
+}
+missing_runtime() {
+  local m=""; for f in $RUNTIME_FILES; do [ -e "$1/$f" ] || m="$m $f"; done
+  has_pack "$1" || m="$m i15.e/i30.e"
+  echo "$m"
+}
+
+setup() {
+  local msg="$1"
+  case "$(dialog "$msg\n\nZeusLab is a research environment for studying city-building and property-development gameplay. It needs your own Zeus + Poseidon installation." "Exit,Locate existing installation")" in
+    "Locate existing installation") ;; *) exit 0;;
+  esac
+  local game; game="$(pick_folder "Select your Zeus + Poseidon folder (the one that contains DATA)")" || exit 0
+  game="${game%/}"
+  valid_game "$game" || fail "That folder is not a complete Zeus + Poseidon installation: DATA is missing or has fewer than 200 files.\n\n$game"
+  local rt="$game/eZeus"
+  if ! valid_runtime "$rt"; then
+    dialog "Now select the eZeus runtime folder (it contains interface.e and i15.e or i30.e)." "Exit,Select folder" | grep -q Select || exit 0
+    rt="$(pick_folder "Select the eZeus runtime folder (contains interface.e)")" || exit 0
+    rt="${rt%/}"
+    valid_runtime "$rt" || fail "That eZeus runtime folder is incomplete. Missing:$(missing_runtime "$rt")\n\n$rt"
+  fi
+  printf 'GAME_DIR=%s\nRUNTIME_DIR=%s\n' "$game" "$rt" > "$CONF"
+}
+
+prepare_home() {  # link read-only resources, keep saves/settings local; no copying of large files
+  mkdir -p "$EZ/Bin" "$EZ/Save" "$EZ/Textures" "$LOGS"
+  for f in $RUNTIME_FILES i15.e i30.e i45.e i60.e; do
+    rm -f "$EZ/$f"
+    [ -e "$RUNTIME_DIR/$f" ] && ln -s "$RUNTIME_DIR/$f" "$EZ/$f"
+  done
+  [ -f "$EZ/numbers.txt" ] || { [ -f "$RUNTIME_DIR/numbers.txt" ] && cp "$RUNTIME_DIR/numbers.txt" "$EZ/numbers.txt"; }
+  printf '%s/\n' "$GAME_DIR" > "$EZ/zeus_path.txt"
+}
+
+load_conf() {
+  GAME_DIR=""; RUNTIME_DIR=""
+  [ -f "$CONF" ] || return 1
+  GAME_DIR="$(sed -n 's/^GAME_DIR=//p' "$CONF")"
+  RUNTIME_DIR="$(sed -n 's/^RUNTIME_DIR=//p' "$CONF")"
+  valid_game "$GAME_DIR" && valid_runtime "$RUNTIME_DIR"
+}
+
+if ! load_conf; then
+  if [ -f "$CONF" ]; then setup "Your game folders have moved or are incomplete. Please select them again."
+  else setup "Welcome to ZeusLab"; fi
+  load_conf || fail "Setup did not complete."
+fi
+prepare_home
+
+choice="$(osascript -e 'choose from list {"Play Zeus", "Research Lab 0 - Baseline", "Research Lab 1 - No scheduled invasions", "Research Lab 2 - No scheduled invasions or mythology events", "Research Lab 3 - No scheduled invasions, mythology or market events", "Change game folders…", "Open research logs"} with title "ZeusLab" with prompt "Choose a mode:" default items {"Play Zeus"} OK button name "Start"' 2>/dev/null)"
+case "$choice" in
+  ""|false) exit 0;;
+  "Change game folders…") rm -f "$CONF"; exec "$0";;
+  "Open research logs") open "$LOGS"; exit 0;;
+esac
+
+export EZEUS_HOME="$EZ"
+unset EZEUS_PHASE EZEUS_FLAGS EZEUS_LOG
+if [[ "$choice" == Research\ Lab\ * ]]; then
+  phase="${choice:13:1}"
+  export EZEUS_PHASE="$phase"
+  export EZEUS_LOG="$LOGS/phase-$phase-$(date +%Y%m%d-%H%M%S).csv"
+  echo 'phase,year,month,day,kind,id,label,population,drachmas' > "$EZEUS_LOG"
+fi
+cd "$EZ/Bin"
+"$MACOS/eZeus" >>"$HOME_DIR/last-launch.txt" 2>&1
+code=$?
+[ $code -eq 0 ] || dialog "ZeusLab stopped unexpectedly (code $code). Details are in:\n$HOME_DIR/last-launch.txt" "OK" >/dev/null
+exit 0

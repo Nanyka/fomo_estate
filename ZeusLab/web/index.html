@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZeusLab</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd; font: 14px system-ui, sans-serif; }
+  #bar { padding: 6px 10px; background: #1d1d1d; display: flex; gap: 12px; align-items: center; }
+  #bar select, #bar button { font: inherit; }
+  #status { flex: 1; color: #9c9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  #wrap { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center; background: #000; }
+  #wrap:fullscreen { width: 100vw; height: 100vh; }
+  canvas { display: block; background: #000; outline: none; image-rendering: auto; }
+  #log { position: fixed; bottom: 0; left: 0; right: 0; max-height: 25vh; overflow: auto; margin: 0;
+         background: rgba(0,0,0,.8); color: #aaa; font: 11px ui-monospace, monospace; padding: 4px 8px; display: none; }
+  #wrap { position: relative; }
+  #setup { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: #0d1520; }
+  #setup .card { max-width: 620px; padding: 28px 32px; background: #16202c; border: 1px solid #2c3e52; border-radius: 10px; line-height: 1.5; }
+  #setup h2 { margin: 0 0 8px; color: #fff; font-size: 22px; }
+  #setup .step { margin: 14px 0; }
+  #setup button { font: inherit; padding: 8px 14px; cursor: pointer; }
+  #setup .note { color: #8fa3b8; font-size: 13px; }
+  #setup .ok { color: #9c9; } #setup .err { color: #f99; white-space: pre-line; }
+  #setup progress { width: 100%; height: 10px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <strong>ZeusLab</strong>
+  <select id="mode">
+    <option value="">Play Zeus</option>
+    <option value="0">Research Lab 0 - Baseline</option>
+    <option value="1">Research Lab 1 - No scheduled invasions</option>
+    <option value="2">Research Lab 2 - No invasions or mythology events</option>
+    <option value="3">Research Lab 3 - No invasions, mythology or market events</option>
+  </select>
+  <select id="display" title="Display">
+    <option value="fit">Fit window</option>
+    <option value="full">Fullscreen</option>
+  </select>
+  <button id="start">Start</button>
+  <button id="fsButton" title="Fullscreen (Esc to leave)">⛶ Fullscreen</button>
+  <span id="status"></span>
+  <button id="changeFiles" title="Choose the game folders again (saves are kept)">Game files</button>
+  <button id="exportSaves" title="Save all your cities and research logs to one file on this computer">Export saves</button>
+  <button id="importSaves" title="Add cities from an exported saves file (before pressing Start)">Import saves</button>
+  <input id="importInput" type="file" accept=".json,application/json" hidden>
+  <button id="timing" title="Save a timing report of the last minute">Timing</button>
+  <button id="toggleLog">Log</button>
+</div>
+<div id="wrap"><canvas id="canvas" width="1280" height="720" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+<div id="setup"><div class="card">
+  <h2>Prepare ZeusLab on this computer</h2>
+  <div>ZeusLab runs the game engine in your browser. It needs your own copy of
+    <b>Zeus + Poseidon</b> and the <b>eZeus runtime</b> files. You do this once per browser.</div>
+  <div class="step"><button id="pickGame">1. Select your Zeus + Poseidon folder</button>
+    <div class="note">The folder that contains DATA, Adventures and Model. If the eZeus runtime is inside it (an "eZeus" folder), that is all you need.</div>
+    <input id="gameInput" type="file" webkitdirectory multiple hidden></div>
+  <div class="step" id="runtimeStep" style="display:none"><button id="pickRuntime">2. Select your eZeus runtime folder</button>
+    <div class="note">The folder that contains interface.e and i30.e.</div>
+    <input id="runtimeInput" type="file" webkitdirectory multiple hidden></div>
+  <!--DEV--><div class="step" id="devStep" style="display:none"><button id="devImport">Developer: import from the local test server</button></div><!--/DEV-->
+  <progress id="setupProgress" value="0" max="1" style="display:none"></progress>
+  <div id="setupMsg"></div>
+  <div class="note">Your files stay on this computer: they are copied into this browser's own storage and never sent
+    anywhere. Your browser may still ask to "upload" the folder; that only gives this page permission to read it.
+    About 700 MB of browser storage is used.</div>
+</div></div></div>
+<pre id="log"></pre>
+<script src="resources.js"></script>
+<script>
+const statusEl = document.getElementById('status'), logEl = document.getElementById('log');
+const params = new URLSearchParams(location.search);
+const T0 = performance.now();
+const BUILD = '__BUILD__'.startsWith('__') ? String(Date.now()) : '__BUILD__';   // release build id
+let DEV = false;   // true only on the local test server (development build)
+function status(s) { statusEl.textContent = s; }
+function log(s) { logEl.textContent += s + '\n'; logEl.scrollTop = 1e9; console.log(s); }
+document.getElementById('toggleLog').onclick = () => logEl.style.display = logEl.style.display === 'block' ? 'none' : 'block';
+if (params.has('mode')) document.getElementById('mode').value = params.get('mode');
+
+
+// WEB-009: responsive widescreen and fullscreen.
+// The engine renders at a fixed internal resolution chosen at start from the
+// shape of the window (or screen, in fullscreen). The canvas is then scaled to
+// fit without distortion. Resizing never restarts the game (the engine only
+// changes resolution by returning to the main menu).
+// "Standard" policy: internal height <= 800 px, so the engine keeps its small
+// (30 px-era) interface graphics; device pixel ratio is not used.
+const wrap = document.getElementById('wrap'), canvas = document.getElementById('canvas');
+const displaySel = document.getElementById('display');
+displaySel.value = localStorage.getItem('zl.display') || 'fit';
+displaySel.onchange = () => localStorage.setItem('zl.display', displaySel.value);
+let internal = null;                       // {w, h} chosen at start
+function chooseResolution(availW, availH) {
+  const MAX_H = 800, MIN_H = 600;          // engine UI scale "small" up to 800 px
+  let h = Math.max(MIN_H, Math.min(MAX_H, Math.floor(availH)));
+  let w = Math.round(h * availW / availH);
+  w = Math.max(800, w - (w % 2)); h -= h % 2;
+  return { w, h };
+}
+function fitCanvas() {
+  if (!internal) return;
+  const r = wrap.getBoundingClientRect();
+  const scale = Math.min(r.width / internal.w, r.height / internal.h);
+  canvas.style.setProperty('width', Math.floor(internal.w * scale) + 'px', 'important');
+  canvas.style.setProperty('height', Math.floor(internal.h * scale) + 'px', 'important');
+}
+addEventListener('resize', fitCanvas);
+document.addEventListener('fullscreenchange', () => { fitCanvas(); canvas.focus(); });
+document.addEventListener('webkitfullscreenchange', () => { fitCanvas(); canvas.focus(); });
+function enterFullscreen() {
+  const f = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+  return f ? Promise.resolve(f.call(wrap)).catch(e => log('Fullscreen refused: ' + e.message)) : Promise.resolve();
+}
+function toggleFullscreen() {
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else enterFullscreen();
+}
+document.getElementById('fsButton').onclick = toggleFullscreen;
+
+// WEB-010: frame timing. The engine reports every frame (lab/eframestats.h);
+// a requestAnimationFrame loop records when new frames reach the display.
+// DEC-020: scheduler B (animation frames, fixed 50 ms step) is the default;
+// A (20 fps timer) stays available as a fallback with ?sched=A.
+const scheduler = () => params.get('sched') || params.get('version') || 'B';
+const frames = [], presented = [];       // last 3 minutes at most
+let newFrame = false;
+globalThis.zlFrame = (t, work, sim, day) => {
+  frames.push([t, work, sim, day]); if (frames.length > 3600) frames.shift();
+  newFrame = true;
+};
+(function raf(ts) {
+  if (newFrame) { newFrame = false; presented.push(ts); if (presented.length > 3600) presented.shift(); }
+  requestAnimationFrame(raf);
+})(performance.now());
+function stats(xs) {
+  if (!xs.length) return null;
+  const v = [...xs].sort((a, b) => a - b), q = p => v[Math.min(v.length - 1, Math.floor(p * v.length))];
+  const r = x => Math.round(x * 10) / 10;
+  return { n: v.length, mean: r(v.reduce((a, b) => a + b, 0) / v.length), p50: r(q(.5)), p95: r(q(.95)),
+           p99: r(q(.99)), max: r(v[v.length - 1]), over75: v.filter(x => x > 75).length, over100: v.filter(x => x > 100).length };
+}
+function timingReport(seconds = 60) {
+  const end = frames.length ? frames[frames.length - 1][0] : 0;
+  const f = frames.filter(x => x[0] >= end - seconds * 1000 && x[3] >= 0);   // in-game frames only
+  const iv = f.slice(1).map((x, i) => x[0] - f[i][0]);
+  const pEnd = presented.length ? presented[presented.length - 1] : 0;
+  const p = presented.filter(x => x >= pEnd - seconds * 1000);
+  const ua = navigator.userAgent, browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Other';
+  const spanMin = f.length > 1 ? (f[f.length - 1][0] - f[0][0]) / 60000 : 0;
+  return {
+    browser, version: scheduler(), ownerBlindMap: localStorage.getItem('zl.blind'), lastShownAs: localStorage.getItem('zl.version'), userAgent: ua, when: new Date().toISOString(),
+    resolution: internal, devicePixelRatio: devicePixelRatio, seconds,
+    frameInterval: stats(iv), frameWork: stats(f.map(x => x[1])), simulation: stats(f.map(x => x[2])),
+    presentedInterval: stats(p.slice(1).map((x, i) => x - p[i])),
+    gameDays: f.length ? f[f.length - 1][3] - f[0][3] : 0,
+    gameDaysPerMinute: spanMin ? Math.round((f[f.length - 1][3] - f[0][3]) / spanMin * 10) / 10 : null,
+    wasmMemoryMB: globalThis.wasmMemory ? Math.round(wasmMemory.buffer.byteLength / 1e6) : null,
+  };
+}
+async function saveTiming(seconds) {
+  const r = timingReport(seconds);
+  if (!r.frameInterval) { status('Timing: play a city first (no in-game frames yet)'); return; }
+  const name = `${r.browser}-${r.version}-${r.when.replace(/[:.]/g, '-')}.json`;
+  const body = JSON.stringify(r, null, 1);
+  log('Timing ' + JSON.stringify(r));
+  /*DEV*/ if (DEV) {   // local test server keeps reports in ZeusLab/bench/
+    try {
+      const res = await fetch('bench/' + name, { method: 'POST', body });
+      if (res.ok) { status(`Timing saved (${name}): frame p95 ${r.frameInterval.p95} ms, shown p95 ${r.presentedInterval?.p95} ms`); return; }
+    } catch (e) {}
+  } /*/DEV*/
+  const a = document.createElement('a');   // website: download the report
+  a.href = URL.createObjectURL(new Blob([body], { type: 'application/json' })); a.download = name; a.click();
+  status(`Timing report downloaded (${name})`);
+}
+document.getElementById('timing').onclick = () => saveTiming(60);
+
+var Module = {
+  canvas: document.getElementById('canvas'),
+  print: log, printErr: log,
+  setStatus: s => s && status(s),
+  locateFile: f => 'build/' + f + '?v=' + BUILD,
+};
+
+async function loadGame(FS) {
+  const m = await ZLRes.mount(FS, (n, t) => status(`Loading game files ${ZLRes.MB(n)} / ${ZLRes.MB(t)}`));
+  // Engine layout (egamedir.cpp): exeDir() = EZEUS_HOME/Bin/, runtime in EZEUS_HOME,
+  // original game folder from zeus_path.txt.
+  for (const d of ['/zeus/eZeus/Bin', '/zeus/eZeus/Save', '/zeus/eZeus/Textures']) { try { FS.mkdir(d); } catch (e) {} }
+  FS.writeFile('/zeus/eZeus/zeus_path.txt', '/zeus/\n');
+  // Engine settings (esettings.cpp format): 30 px textures, internal resolution.
+  FS.writeFile('/zeus/eZeus/settings.txt',
+    'tiny_textures "false"\nsmall_textures "true"\nmedium_textures "false"\nlarge_textures "false"\n' +
+    'fullscreen "false"\nwidth "' + internal.w + '"\nheight "' + internal.h + '"\n');
+  log(`Internal resolution ${internal.w}x${internal.h}`);
+  log(`Loaded ${m.files.length} files, ${ZLRes.MB(m.bytes)} in ${((performance.now() - T0) / 1000).toFixed(1)} s`);
+}
+
+async function persistSaves(FS, IDBFS) {  // saves/settings and research logs survive reloads (IndexedDB)
+  if (!IDBFS) throw new Error('IDBFS not available');
+  try { FS.mkdir('/zeus/eZeus/Research'); } catch (e) {}
+  FS.mount(IDBFS, {}, '/zeus/eZeus/Save');
+  FS.mount(IDBFS, {}, '/zeus/eZeus/Research');
+  await new Promise(res => FS.syncfs(true, err => { if (err) log('syncfs load: ' + err); res(); }));
+  setInterval(() => FS.syncfs(false, err => err && log('syncfs save: ' + err)), 5000);
+}
+
+document.getElementById('start').onclick = async () => {
+  if (!(await ZLRes.info())) { showSetup(); return; }
+  document.getElementById('start').disabled = true;
+  document.getElementById('changeFiles').disabled = true;
+  engineStarted = true;
+  if (displaySel.value === 'full') {
+    await enterFullscreen();
+    internal = chooseResolution(screen.width, screen.height);
+  } else {
+    const r = wrap.getBoundingClientRect();
+    internal = chooseResolution(r.width, r.height);
+  }
+  if (params.has('res')) { const [w, h] = params.get('res').split('x').map(Number); internal = { w, h }; }
+  fitCanvas();
+  const phase = document.getElementById('mode').value;
+  const env = { EZEUS_HOME: '/zeus/eZeus', EZEUS_SCHED: scheduler() === 'B' ? 'raf' : 'timer' };
+  if (params.has('load')) env.EZEUS_AUTOLOAD = '/zeus/eZeus/Save/' + params.get('load');
+  if (params.has('bench')) {   // benchmark: report after N seconds of play
+    const n = Number(params.get('bench')) || 60; let started = null;
+    const tick = setInterval(() => {
+      const inGame = frames.length && frames[frames.length - 1][3] >= 0;
+      if (inGame && started === null) started = performance.now();
+      if (started !== null && performance.now() - started > n * 1000 + 3000) { clearInterval(tick); saveTiming(n); }
+    }, 1000);
+  }
+  let logPath = null;
+  if (phase !== '') {
+    logPath = '/zeus/eZeus/Research/phase-' + phase + '-' + new Date().toISOString().replace(/[:.]/g, '-') + '.csv';
+    Object.assign(env, { EZEUS_PHASE: phase, EZEUS_LOG: logPath });
+  }
+  globalThis.zlEnv = env;
+  globalThis.zlPrepare = async (FS, IDBFS) => {
+    globalThis.zlFS = FS;
+    try {
+      await loadGame(FS);
+      try { await persistSaves(FS, IDBFS); } catch (e) { log('Saves will not persist (W8 pending): ' + e.message); }
+      if (logPath) FS.writeFile(logPath, 'phase,year,month,day,kind,id,label,population,drachmas\n');
+      status(phase === '' ? 'Play Zeus' : 'Research Lab ' + phase);
+      document.getElementById('canvas').focus();
+      setTimeout(fitCanvas, 0); setTimeout(fitCanvas, 1000);
+    } catch (e) { status('Error: ' + e.message); log(e.stack || e); showSetup('<div class="err">' + esc(String(e.message)) + '</div>Reload the page after preparing the files again.'); throw e; }
+  };
+  status('Starting engine...');
+  const sc = document.createElement('script');
+  sc.src = 'build/ezeus.js?v=' + Date.now();
+  document.body.appendChild(sc);
+};
+// ---- WEB-003A setup: select folders once, cached in this browser ----
+const setupEl = document.getElementById('setup'), setupMsg = document.getElementById('setupMsg');
+const setupProgress = document.getElementById('setupProgress');
+let picked = [];   // entries from the selected folders
+function showSetup(msg) { setupEl.style.display = 'flex'; if (msg) setupMsg.innerHTML = msg; status('Game files needed'); }
+function esc(t) { return t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]); }
+async function prepare(entries, source) {
+  const roots = ZLRes.locate(entries);
+  const { files, problems } = ZLRes.plan(entries, roots);
+  if (roots.game !== null && roots.runtime === null) {
+    document.getElementById('runtimeStep').style.display = 'block';
+    setupMsg.innerHTML = '<span class="ok">Found the Zeus + Poseidon folder.</span> Now select the eZeus runtime folder (step 2).';
+    return;
+  }
+  problems.push(...await ZLRes.checkPacks(files));
+  if (problems.length) { setupMsg.innerHTML = '<div class="err">' + esc(problems.join('\n')) + '</div>'; return; }
+  const bytes = files.reduce((a, [, b]) => a + b.size, 0);
+  const space = await ZLRes.checkSpace(bytes);
+  if (space) { setupMsg.innerHTML = '<div class="err">' + esc(space) + '</div>'; return; }
+  setupProgress.style.display = 'block';
+  try {
+    await ZLRes.store(files, source, (n, t) => { setupProgress.value = n / t; setupMsg.textContent = `Preparing game files ${ZLRes.MB(n)} / ${ZLRes.MB(t)}...`; });
+  } catch (e) {
+    setupMsg.innerHTML = '<div class="err">Could not store the game files in this browser: ' + esc(String(e.message || e)) + '</div>'; return;
+  } finally { setupProgress.style.display = 'none'; }
+  setupEl.style.display = 'none';
+  status(`Game files ready (${files.length} files, ${ZLRes.MB(bytes)}). Press Start.`);
+  log(`Prepared ${files.length} files, ${ZLRes.MB(bytes)} from ${source}`);
+}
+let engineStarted = false;
+document.getElementById('exportSaves').onclick = async () => {
+  try {
+    const { blob, files } = await ZLSaves.exportAll();
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `zeuslab-saves-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    status(`Exported ${files} files (saves and research logs).`);
+  } catch (e) { status('Export failed: ' + e.message); }
+};
+document.getElementById('importSaves').onclick = () => {
+  if (engineStarted) { status('Import saves before pressing Start: reload the page first.'); return; }
+  document.getElementById('importInput').click();
+};
+document.getElementById('importInput').onchange = async e => {
+  try { const n = await ZLSaves.importAll(await e.target.files[0].text()); status(`Imported ${n} files. Press Start and use Load Adventure.`); }
+  catch (err) { status('Import failed: ' + err.message); }
+  e.target.value = '';
+};
+document.getElementById('pickGame').onclick = () => document.getElementById('gameInput').click();
+document.getElementById('pickRuntime').onclick = () => document.getElementById('runtimeInput').click();
+document.getElementById('gameInput').onchange = e => { picked = ZLRes.fromFileList(e.target.files); prepare(picked, 'folder'); };
+document.getElementById('runtimeInput').onchange = e => { prepare(picked.concat(ZLRes.fromFileList(e.target.files)), 'folders'); };
+document.getElementById('changeFiles').onclick = async () => {
+  await ZLRes.clear(); picked = [];
+  document.getElementById('runtimeStep').style.display = 'none';
+  showSetup('Game files removed from this browser (saves are kept). Select the folders again.');
+};
+/*DEV*/
+// Local test server only: import the owner's files through the same pipeline.
+fetch('manifest.json').then(r => r.ok ? r.json() : null).then(list => {
+  if (!list || !list.length) return;   // no local Game/ folder: normal folder selection only
+  DEV = true;
+  document.getElementById('devStep').style.display = 'block';
+  document.getElementById('devImport').onclick = async () => {
+    const want = list.filter(([p]) => !p.startsWith('Audio/'));
+    const entries = [];
+    for (let i = 0; i < want.length; i++) {
+      const [p] = want[i];
+      const r = await fetch('game/' + p.split('/').map(encodeURIComponent).join('/'));
+      entries.push({ rel: 'Game/' + p, blob: await r.blob() });
+      setupMsg.textContent = `Reading from the test server ${i + 1} / ${want.length}...`;
+    }
+    prepare(entries, 'local test server');
+  };
+}).catch(() => {});
+/*/DEV*/
+ZLRes.info().then(m => {
+  if (m) status(`Game files ready (${ZLRes.MB(m.bytes)}, prepared ${m.importedAt.slice(0, 10)}). Press Start.`);
+  else showSetup();
+  if (m && params.has('autostart')) document.getElementById('start').click();
+});
+</script>
+</body>
+</html>

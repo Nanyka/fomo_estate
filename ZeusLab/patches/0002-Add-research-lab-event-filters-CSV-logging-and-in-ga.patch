@@ -1,7 +1,7 @@
-From 4fe4adbc5c37a66f9ff30d1a7f7737bf8ffae666 Mon Sep 17 00:00:00 2001
+From f40084cee50374fe5a254d6b1ede5bd32cc9e2ef Mon Sep 17 00:00:00 2001
 From: Binh LaiThanh <79369750+Nanyka@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 15:33:25 +0200
-Subject: [PATCH 2/2] Add research lab: event filters, CSV logging and in-game
+Subject: [PATCH 2/5] Add research lab: event filters, CSV logging and in-game
  overlay
 
 - lab/observe.h, lab/filter.h: experiment config from EZEUS_PHASE presets
@@ -45,7 +45,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 lab/upload-audit.txt
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index eaf1b7d..ba8ea6b 100644
+index eaf1b7d2..ba8ea6bd 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -2792,6 +2792,10 @@ add_executable(eZeus
@@ -60,7 +60,7 @@ index eaf1b7d..ba8ea6b 100644
      widgets/elabel.h
      widgets/elabelbase.cpp
 diff --git a/eZeus.pro b/eZeus.pro
-index fd954a3..5a72f87 100755
+index fd954a31..5a72f873 100755
 --- a/eZeus.pro
 +++ b/eZeus.pro
 @@ -643,6 +643,7 @@ SOURCES += \
@@ -72,7 +72,7 @@ index fd954a3..5a72f87 100755
          widgets/elabelbase.cpp \
          widgets/elabeledwidget.cpp \
 diff --git a/engine/egameboard.cpp b/engine/egameboard.cpp
-index 9edf5ce..b034b56 100755
+index 9edf5ced..b034b569 100755
 --- a/engine/egameboard.cpp
 +++ b/engine/egameboard.cpp
 @@ -1,5 +1,6 @@
@@ -95,7 +95,7 @@ index 9edf5ce..b034b56 100755
          const int ng = std::abs(mDate.year() % 4);
          const auto game = static_cast<eGames>(ng);
 diff --git a/gameEvents/egameevent.cpp b/gameEvents/egameevent.cpp
-index eefc62a..462adde 100755
+index eefc62a9..462adde6 100755
 --- a/gameEvents/egameevent.cpp
 +++ b/gameEvents/egameevent.cpp
 @@ -298,22 +298,27 @@ void eGameEvent::setRepeat(const int r) {
@@ -131,7 +131,7 @@ index eefc62a..462adde 100755
  
 diff --git a/lab/START-HERE.md b/lab/START-HERE.md
 new file mode 100644
-index 0000000..f940ba2
+index 00000000..f940ba29
 --- /dev/null
 +++ b/lab/START-HERE.md
 @@ -0,0 +1,35 @@
@@ -172,7 +172,7 @@ index 0000000..f940ba2
 +The two modified translation units compiled with GCC C++17 using SDL headers on Linux. lab/test.cpp exercised rule selection and CSV output for all four phases. The installer path logic was tested with dummy resources. No full link, macOS build, rendered campaign, or performance test was possible here. lab/upload-audit.txt compares the supplied archive with the optional historical reference list from textures/egametextures.cpp. It is not a mandatory checklist for every edition.
 diff --git a/lab/check.py b/lab/check.py
 new file mode 100644
-index 0000000..dd9eb6c
+index 00000000..dd9eb6c9
 --- /dev/null
 +++ b/lab/check.py
 @@ -0,0 +1,18 @@
@@ -196,7 +196,7 @@ index 0000000..dd9eb6c
 +for k in different:print('Size differs',k)
 diff --git a/lab/elaboverlay.cpp b/lab/elaboverlay.cpp
 new file mode 100644
-index 0000000..c8f2564
+index 00000000..c8f2564f
 --- /dev/null
 +++ b/lab/elaboverlay.cpp
 @@ -0,0 +1,182 @@
@@ -384,7 +384,7 @@ index 0000000..c8f2564
 +}
 diff --git a/lab/elaboverlay.h b/lab/elaboverlay.h
 new file mode 100644
-index 0000000..d6b8825
+index 00000000..d6b88251
 --- /dev/null
 +++ b/lab/elaboverlay.h
 @@ -0,0 +1,44 @@
@@ -434,7 +434,7 @@ index 0000000..d6b8825
 +#endif // ELABOVERLAY_H
 diff --git a/lab/filter.h b/lab/filter.h
 new file mode 100644
-index 0000000..3acc4fe
+index 00000000..3acc4fe0
 --- /dev/null
 +++ b/lab/filter.h
 @@ -0,0 +1,76 @@
@@ -516,7 +516,7 @@ index 0000000..3acc4fe
 +}
 diff --git a/lab/observe.h b/lab/observe.h
 new file mode 100644
-index 0000000..e962f6f
+index 00000000..e962f6f0
 --- /dev/null
 +++ b/lab/observe.h
 @@ -0,0 +1,157 @@
@@ -679,7 +679,7 @@ index 0000000..e962f6f
 +}
 diff --git a/lab/test.cpp b/lab/test.cpp
 new file mode 100644
-index 0000000..fb234a3
+index 00000000..fb234a3b
 --- /dev/null
 +++ b/lab/test.cpp
 @@ -0,0 +1,55 @@
@@ -740,7 +740,7 @@ index 0000000..fb234a3
 +}
 diff --git a/lab/upload-audit.txt b/lab/upload-audit.txt
 new file mode 100644
-index 0000000..8fd6cfe
+index 00000000..8fd6cfeb
 --- /dev/null
 +++ b/lab/upload-audit.txt
 @@ -0,0 +1,227 @@
@@ -972,7 +972,7 @@ index 0000000..8fd6cfe
 +Missing zeus_trojan.555
 +Missing zeus_trojan.sg3
 diff --git a/main.cpp b/main.cpp
-index b6a3dd6..bf2dcfd 100755
+index b6a3dd6b..bf2dcfde 100755
 --- a/main.cpp
 +++ b/main.cpp
 @@ -15,6 +15,7 @@
@@ -992,7 +992,7 @@ index b6a3dd6..bf2dcfd 100755
          printf("Failed to initialize!\n");
          close();
 diff --git a/widgets/egamewidget.cpp b/widgets/egamewidget.cpp
-index df95e94..6df43ad 100755
+index df95e94e..6df43ad3 100755
 --- a/widgets/egamewidget.cpp
 +++ b/widgets/egamewidget.cpp
 @@ -1,4 +1,6 @@
@@ -1026,7 +1026,7 @@ index df95e94..6df43ad 100755
          if(e.ctrlPressed()) {
              setBookmark(1);
 diff --git a/widgets/egamewidget.h b/widgets/egamewidget.h
-index 73d8fd6..3e8b74c 100755
+index 73d8fd61..3e8b74c6 100755
 --- a/widgets/egamewidget.h
 +++ b/widgets/egamewidget.h
 @@ -356,6 +356,7 @@ private:
@@ -1038,7 +1038,7 @@ index 73d8fd6..3e8b74c 100755
      eTopBarWidget* mTopBar = nullptr;
      eInfoWidget* mInfoWidget = nullptr;
 diff --git a/widgets/egamewidgetpaint.cpp b/widgets/egamewidgetpaint.cpp
-index ab04845..b5c021b 100755
+index ab04845a..b5c021b0 100755
 --- a/widgets/egamewidgetpaint.cpp
 +++ b/widgets/egamewidgetpaint.cpp
 @@ -1,4 +1,5 @@

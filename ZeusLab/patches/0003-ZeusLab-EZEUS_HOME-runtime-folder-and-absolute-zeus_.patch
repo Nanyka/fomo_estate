@@ -1,0 +1,59 @@
+From 3f67b4b34de3a424349c8cbddb3dd48eb56cc34a Mon Sep 17 00:00:00 2001
+From: ZeusLab <zeuslab@localhost>
+Date: Mon, 14 Dec 2026 16:14:08 +0200
+Subject: [PATCH 3/5] ZeusLab: EZEUS_HOME runtime folder and absolute zeus_path
+
+Lets the program live inside a macOS app bundle while the eZeus runtime,
+saves and settings live in a per-user folder (DIST-002).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ egamedir.cpp | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/egamedir.cpp b/egamedir.cpp
+index 24dfad73..0c1a1a4f 100755
+--- a/egamedir.cpp
++++ b/egamedir.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <SDL2/SDL_filesystem.h>
+ #include <fstream>
++#include <cstdlib>
+ 
+ std::string eGameDir::sPath;
+ 
+@@ -13,6 +14,12 @@ void eGameDir::initialize() {
+     std::string str;
+     const bool g = !!std::getline(file, str);
+     if(!g) return;
++    // ZeusLab: an absolute path in zeus_path.txt is used as is.
++    if(!str.empty() && str[0] == '/') {
++        if(str.back() != '/') str += '/';
++        sPath = str;
++        return;
++    }
+     sPath = exeDir() + str;
+ }
+ 
+@@ -49,6 +56,17 @@ std::string eGameDir::i60BinaryPath() {
+ }
+ 
+ std::string eGameDir::exeDir() {
++    // ZeusLab: EZEUS_HOME relocates the eZeus runtime and user data (saves,
++    // settings) to a per-user folder, so the program can live in an app bundle.
++    // Paths are built as exeDir() + "../x", so EZEUS_HOME/Bin must exist.
++    static const std::string home = [] {
++        const char* h = std::getenv("EZEUS_HOME");
++        if(!h || !*h) return std::string();
++        std::string s(h);
++        if(s.back() != '/') s += '/';
++        return s + "Bin/";
++    }();
++    if(!home.empty()) return home;
+     const auto d = SDL_GetBasePath();
+     const std::string str(d);
+     return str;
+-- 
+2.50.1 (Apple Git-155)
+

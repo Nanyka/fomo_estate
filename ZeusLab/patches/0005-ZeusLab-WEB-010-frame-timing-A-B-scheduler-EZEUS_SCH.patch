@@ -1,0 +1,200 @@
+From 907baac55d246f5241a6fe3549ab8194145612fc Mon Sep 17 00:00:00 2001
+From: ZeusLab <zeuslab@localhost>
+Date: Mon, 14 Dec 2026 17:31:18 +0200
+Subject: [PATCH 5/5] ZeusLab WEB-010: frame timing, A/B scheduler
+ (EZEUS_SCHED), EZEUS_AUTOLOAD
+
+---
+ emainwindow.cpp              | 54 ++++++++++++++++++++++++++++++++----
+ lab/eframestats.h            | 50 +++++++++++++++++++++++++++++++++
+ widgets/egamewidgetpaint.cpp | 14 +++++++++-
+ 3 files changed, 111 insertions(+), 7 deletions(-)
+ create mode 100644 lab/eframestats.h
+
+diff --git a/emainwindow.cpp b/emainwindow.cpp
+index 71c44ebb..2f883e88 100755
+--- a/emainwindow.cpp
++++ b/emainwindow.cpp
+@@ -1,3 +1,4 @@
++#include "lab/eframestats.h"
+ #include "emainwindow.h"
+ 
+ #ifdef __EMSCRIPTEN__
+@@ -338,6 +339,14 @@ void eMainWindow::showMenuLoading() {
+             showRosterOfLeaders();
+         } else {
+             showMainMenu();
++            // WEB-010 benchmarks: EZEUS_AUTOLOAD=<save file> opens a save
++            // directly, so native and browser runs start identically.
++            static bool autoloaded = false;
++            const char* al = std::getenv("EZEUS_AUTOLOAD");
++            if(!autoloaded && al && *al) {
++                autoloaded = true;
++                if(!loadGame(al)) printf("[ZEUS LAB] autoload failed: %s\n", al);
++            }
+         }
+     });
+     mlw->initialize();
+@@ -584,6 +593,8 @@ int eMainWindow::exec() {
+     ZL_LOOP_STATE bool resetRenderTargets = false;
+     const auto frame = [&]() {
+         const auto fpsStart = high_resolution_clock::now();
++        const double zlT0 = eFrameStats::nowMs();
++        if(!dynamic_cast<eGameWidget*>(mWidget)) eFrameStats::gDay = -1;
+ 
+         while(SDL_PollEvent(&e)) {
+             int x, y;
+@@ -720,6 +731,8 @@ int eMainWindow::exec() {
+         }
+         mSlots.clear();
+ 
++        eFrameStats::record(zlT0, eFrameStats::nowMs() - zlT0);
++
+         const auto fpsEnd = high_resolution_clock::now();
+         const duration<double, std::milli> fpsElapsed = fpsEnd - fpsStart;
+         const duration<double, std::milli> fpsDuration(1000./fpsClamp);
+@@ -740,14 +753,43 @@ int eMainWindow::exec() {
+ 
+ #ifdef __EMSCRIPTEN__
+     static std::function<void()> sFrame;
+-    sFrame = [this, frame]() {
+-        frame();
+-        if(mQuit) emscripten_cancel_main_loop();
+-    };
+-    // 20 fps = the native frame clamp; the simulation advances once per frame.
++    // WEB-010 scheduler experiment, selected with EZEUS_SCHED.
++    //  timer (A, default): Emscripten timer at 20 fps, as native.
++    //  raf   (B): browser animation frames; the engine still steps at a
++    //  fixed 50 ms (20 per second) using an accumulator, so a faster display
++    //  never makes the game run faster. At most one engine frame per
++    //  animation frame; after a long gap (background tab) the lag is dropped
++    //  instead of caught up, so the game never jumps ahead.
++    const char* sched = std::getenv("EZEUS_SCHED");
++    const bool raf = sched && std::string(sched) == "raf";
++    if(raf) {
++        sFrame = [this, frame]() {
++            static double last = -1, acc = 0;
++            const double now = emscripten_get_now();
++            if(last < 0) last = now - 50;
++            double dt = now - last;
++            last = now;
++            if(dt > 250) dt = 50;            // returning from an inactive tab
++            acc += dt;
++            const double step = 1000./fpsClamp;
++            if(acc >= step - 4) {            // 4 ms tolerance for vsync jitter
++                frame();
++                acc -= step;
++                if(acc > step) acc = step;   // bounded catch-up: drop the rest
++                if(acc < -step) acc = 0;
++            }
++            if(mQuit) emscripten_cancel_main_loop();
++        };
++    } else {
++        sFrame = [this, frame]() {
++            frame();
++            if(mQuit) emscripten_cancel_main_loop();
++        };
++    }
++    printf("[ZEUS LAB] scheduler %s\n", raf ? "raf" : "timer");
+     emscripten_set_main_loop_arg([](void* f) {
+         (*static_cast<std::function<void()>*>(f))();
+-    }, &sFrame, 20, 1);
++    }, &sFrame, raf ? 0 : 20, 1);
+ #else
+     while(!mQuit) frame();
+ #endif
+diff --git a/lab/eframestats.h b/lab/eframestats.h
+new file mode 100644
+index 00000000..a778b45f
+--- /dev/null
++++ b/lab/eframestats.h
+@@ -0,0 +1,50 @@
++#ifndef EFRAMESTATS_H
++#define EFRAMESTATS_H
++
++// ZeusLab WEB-010: per-frame timing for native vs browser comparison.
++// Native: EZEUS_FRAMELOG=<file.csv> writes one line per frame.
++// Web: each frame is handed to the page (globalThis.zlFrame), which
++// collects and reports the statistics.
++// Columns: t_ms (frame start), work_ms (whole frame), sim_ms (board
++// update inside the game widget), day (absolute game day, -1 outside a game).
++
++#include <cstdio>
++#include <cstdlib>
++#include <chrono>
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#endif
++
++namespace eFrameStats {
++inline double gSimMs = 0;
++inline int gDay = -1;   // reported: game days so far, -1 outside a game
++inline int gDays = 0;
++
++inline double nowMs() {
++    using namespace std::chrono;
++    return duration<double, std::milli>(
++        steady_clock::now().time_since_epoch()).count();
++}
++
++inline void record(const double tMs, const double workMs) {
++#ifdef __EMSCRIPTEN__
++    EM_ASM({ if (globalThis.zlFrame) globalThis.zlFrame($0, $1, $2, $3); },
++           tMs, workMs, gSimMs, gDay);
++#else
++    static FILE* f = [] () -> FILE* {
++        const char* p = std::getenv("EZEUS_FRAMELOG");
++        if(!p || !*p) return nullptr;
++        FILE* ff = std::fopen(p, "w");
++        if(ff) std::fprintf(ff, "t_ms,work_ms,sim_ms,day\n");
++        return ff;
++    }();
++    if(f) {
++        std::fprintf(f, "%.3f,%.3f,%.3f,%d\n", tMs, workMs, gSimMs, gDay);
++        std::fflush(f);
++    }
++#endif
++    gSimMs = 0;
++}
++}
++
++#endif // EFRAMESTATS_H
+diff --git a/widgets/egamewidgetpaint.cpp b/widgets/egamewidgetpaint.cpp
+index b5c021b0..89f09461 100755
+--- a/widgets/egamewidgetpaint.cpp
++++ b/widgets/egamewidgetpaint.cpp
+@@ -1,4 +1,5 @@
+-﻿#include "egamewidget.h"
++﻿#include "lab/eframestats.h"
++#include "egamewidget.h"
+ #include "lab/elaboverlay.h"
+ 
+ #include "eterraineditmenu.h"
+@@ -383,6 +384,12 @@ void eGameWidget::paintEvent(ePainter& p) {
+ 
+     const bool iterate = mSpeedId == sMaxSpeedId;
+     const int iMax = iterate ? 5 : 1;
++    const double zlSim0 = eFrameStats::nowMs();
++    struct ZlSimTimer {  // WEB-010: board update time, also on early return
++        double t0;
++        ~ZlSimTimer() { eFrameStats::gSimMs += eFrameStats::nowMs() - t0; }
++    } zlSimTimer{zlSim0};
++    eFrameStats::gDay = eFrameStats::gDays;  // in a game, even when paused
+     for(int i = 0; i < iMax; i++) {
+         mBoard->scheduleDataUpdate();
+         mBoard->updateAppealMapIfNeeded();
+@@ -399,6 +406,11 @@ void eGameWidget::paintEvent(ePainter& p) {
+                 mTime += mSpeed;
+                 mBoard->incTime(mSpeed);
+             }
++            {   // WEB-010: count game days advanced since start
++                static eDate zlLast = mBoard->date();
++                const auto& d = mBoard->date();
++                if(d != zlLast) { zlLast = d; eFrameStats::gDays++; }
++            }
+         }
+         mBoard->emptyRubbish();
+         if(iterate) mBoard->waitUntilFinished();
+-- 
+2.50.1 (Apple Git-155)
+
