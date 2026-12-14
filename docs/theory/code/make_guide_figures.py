@@ -21,15 +21,25 @@ plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.righ
 m = np.linspace(1e-4, 1 - 1e-4, 4001)
 
 # 1. timeline -------------------------------------------------------------------------------------------------------
-fig, ax = plt.subplots(figsize=(8.2, 1.9)); ax.axis("off")
+# Boxes are placed from their measured widths, so they cannot overlap whatever the labels or the font.
+fig = plt.figure(figsize=(9.6, 1.0)); ax = fig.add_axes([0, 0, 1, 1]); ax.axis("off"); ax.set_xlim(0, 1); ax.set_ylim(0, 1)
 steps = ["1 Launch\napply or wait", "2 Allocation\nlottery if m > k", "3 Reservation\npay deposit d", "4 Information\nlearn own value",
          "5 Completion\ncomplete or cancel", "6 Spot market\nleftover homes"]
-for i, s_ in enumerate(steps):
-    ax.text(i, 0.5, s_, ha="center", va="center", fontsize=8.5, bbox=dict(boxstyle="round,pad=0.5", fc="#f1f3f5", ec=MID))
+boxes = [ax.text(0.5, 0.5, s_, ha="center", va="center", fontsize=8.5, bbox=dict(boxstyle="round,pad=0.5", fc="#f1f3f5", ec=MID))
+         for s_ in steps]
+fig.canvas.draw()
+figw = fig.bbox.width
+widths = [t.get_bbox_patch().get_window_extent().width / figw for t in boxes]
+edge = 0.01
+gap = (1 - 2 * edge - sum(widths)) / (len(steps) - 1)
+assert gap > 0.02, "timeline labels too wide for the figure"
+x = edge
+for i, (t, w) in enumerate(zip(boxes, widths)):
+    t.set_position((x + w / 2, 0.5))
     if i < len(steps) - 1:
-        ax.annotate("", xy=(i + 0.62, 0.5), xytext=(i + 0.38, 0.5), arrowprops=dict(arrowstyle="->", color=INK))
-ax.set_xlim(-0.6, 5.6); ax.set_ylim(0, 1)
-fig.savefig(os.path.join(OUT, "g1_timeline.png"), dpi=170, bbox_inches="tight"); plt.close(fig)
+        ax.annotate("", xy=(x + w + gap * 0.85, 0.5), xytext=(x + w + gap * 0.15, 0.5), arrowprops=dict(arrowstyle="->", color=INK))
+    x += w + gap
+fig.savefig(os.path.join(OUT, "g1_timeline.png"), dpi=170); plt.close(fig)
 
 # 2. the pieces: Q, A, Delta -------------------------------------------------------------------------------------------
 fig, ax = plt.subplots(1, 3, figsize=(8.6, 2.6))

@@ -285,14 +285,18 @@ model (§3)
 ## F. Formula sheet
 
 **Primitives.**
-$$u(d)=E\max\{X,-d\}-c=EX^+-c-\int_0^d\Pr(X<-t)\,dt,\quad D=E(X-g)^+,\quad q=\Pr(X>g),\quad \pi=\Pr(X<-d).$$
+$$u(d)=E\max\{X,-d\}-c=EX^+-c-\int_0^d\Pr(X<-t)\,dt,$$
+$$D=E(X-g)^+,\quad q=\Pr(X>g),\quad \pi=\Pr(X<-d).$$
 
 **Market.**
-$$Q(m)=\min\{1,k/m\},\qquad A(m)=\min\Bigl\{1,\frac{k-(1-\chi\pi)\hat m}{q(1-\hat m)}\Bigr\},\qquad \bar m=\frac{k-q}{1-\chi\pi-q},\qquad A_k=\min\Bigl\{1,\frac{\chi\pi k}{q(1-k)}\Bigr\}.$$
-$$\ell=\frac{1-\chi\pi-k}{q(1-k)^2},\qquad \bar\ell=\frac{1-\chi\pi-k}{q(1-\bar m)^2}\qquad(\text{linear benchmark: }A=1-m/k\text{ for }m\le k,\ 0\text{ above};\ \ell=1/k).$$
+$$Q(m)=\min\{1,k/m\},\qquad A(m)=\min\Bigl\{1,\frac{k-(1-\chi\pi)\hat m}{q(1-\hat m)}\Bigr\},$$
+$$\bar m=\frac{k-q}{1-\chi\pi-q},\qquad A_k=\min\Bigl\{1,\frac{\chi\pi k}{q(1-k)}\Bigr\}.$$
+$$\ell=\frac{1-\chi\pi-k}{q(1-k)^2},\qquad \bar\ell=\frac{1-\chi\pi-k}{q(1-\bar m)^2}$$
+$$(\text{linear benchmark: }A=1-m/k\text{ for }m\le k,\ 0\text{ above};\ \ell=1/k).$$
 
 **Incentive.**
-$$\Delta(m)=Q(m)[u-DA(m)]-c_0+a\,s(m;k)=\begin{cases}u-DA(m)-c_0+a\,s,&m\le k\\[2pt]\dfrac km\tilde u-c_0+a\,s,&m>k\end{cases}\qquad \tilde u=u-DA_k=-b.$$
+$$\Delta(m)=Q(m)[u-DA(m)]-c_0+a\,s(m;k)=\begin{cases}u-DA(m)-c_0+a\,s,&m\le k\\[2pt]\dfrac km\tilde u-c_0+a\,s,&m>k\end{cases}$$
+$$\tilde u=u-DA_k=-b.$$
 $$\Delta'(m)=\begin{cases}D\,(-A'(m))+a\,s'(m),&m<k\\[2pt]\dfrac{kb}{m^2}+a\,s'(m),&m>k\end{cases}$$
 
 **Equilibrium.**
