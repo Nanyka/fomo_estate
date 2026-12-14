@@ -1,0 +1,4 @@
+lab/   # old in-repo lab location; the lab now lives in ../ZeusLab
+.DS_Store
+__pycache__/
+*.pyc
