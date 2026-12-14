@@ -1,0 +1,8 @@
+# Runnable game (eZeus runtime + GOG Zeus & Poseidon files): local only, never committed
+Game/
+# eZeus fork source (own git repo); recreated by build.sh from upstream + patches/
+source/
+# Raw experiment logs and build output
+logs/
+build.log
+.DS_Store

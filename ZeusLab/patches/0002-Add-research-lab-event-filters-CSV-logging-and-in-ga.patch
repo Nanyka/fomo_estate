@@ -1,0 +1,1061 @@
+From 4fe4adbc5c37a66f9ff30d1a7f7737bf8ffae666 Mon Sep 17 00:00:00 2001
+From: Binh LaiThanh <79369750+Nanyka@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 15:33:25 +0200
+Subject: [PATCH 2/2] Add research lab: event filters, CSV logging and in-game
+ overlay
+
+- lab/observe.h, lab/filter.h: experiment config from EZEUS_PHASE presets
+  (0-3, cumulative) plus EZEUS_FLAGS (invasions, mythology, marketEvents =
+  on|off); scheduled events of a switched-off feature skip warnings and
+  trigger; CSV log with config, monthly and fired/skipped rows. Based on
+  ChatGPT's ZeusLab engine.patch.
+- lab/elaboverlay: compact/expanded/hidden lab panel (F8 or click), toast
+  per suppressed event, logging health, frame time and overlay cost.
+- egamewidgetpaint.cpp: overlay excluded from the child count that gates
+  time (nc < 6), so it cannot pause the simulation.
+- main.cpp: invalid lab config prints a reason and exits with code 2.
+- lab/test.cpp: 8 flag combinations, 4 presets, invalid configs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt               |   4 +
+ eZeus.pro                    |   1 +
+ engine/egameboard.cpp        |   7 +-
+ gameEvents/egameevent.cpp    |  11 +-
+ lab/START-HERE.md            |  35 ++++++
+ lab/check.py                 |  18 +++
+ lab/elaboverlay.cpp          | 182 ++++++++++++++++++++++++++++
+ lab/elaboverlay.h            |  44 +++++++
+ lab/filter.h                 |  76 ++++++++++++
+ lab/observe.h                | 157 ++++++++++++++++++++++++
+ lab/test.cpp                 |  55 +++++++++
+ lab/upload-audit.txt         | 227 +++++++++++++++++++++++++++++++++++
+ main.cpp                     |   2 +
+ widgets/egamewidget.cpp      |  11 ++
+ widgets/egamewidget.h        |   1 +
+ widgets/egamewidgetpaint.cpp |   3 +-
+ 16 files changed, 829 insertions(+), 5 deletions(-)
+ create mode 100644 lab/START-HERE.md
+ create mode 100644 lab/check.py
+ create mode 100644 lab/elaboverlay.cpp
+ create mode 100644 lab/elaboverlay.h
+ create mode 100644 lab/filter.h
+ create mode 100644 lab/observe.h
+ create mode 100644 lab/test.cpp
+ create mode 100644 lab/upload-audit.txt
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index eaf1b7d..ba8ea6b 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2792,6 +2792,10 @@ add_executable(eZeus
+     widgets/ehelpbutton.h
+     widgets/eherobutton.cpp
+     widgets/eherobutton.h
++    lab/elaboverlay.cpp
++    lab/elaboverlay.h
++    lab/observe.h
++    lab/filter.h
+     widgets/elabel.cpp
+     widgets/elabel.h
+     widgets/elabelbase.cpp
+diff --git a/eZeus.pro b/eZeus.pro
+index fd954a3..5a72f87 100755
+--- a/eZeus.pro
++++ b/eZeus.pro
+@@ -643,6 +643,7 @@ SOURCES += \
+         widgets/egodselectionwidget.cpp \
+         widgets/ehelpbutton.cpp \
+         widgets/eherobutton.cpp \
++        lab/elaboverlay.cpp \
+         widgets/elabel.cpp \
+         widgets/elabelbase.cpp \
+         widgets/elabeledwidget.cpp \
+diff --git a/engine/egameboard.cpp b/engine/egameboard.cpp
+index 9edf5ce..b034b56 100755
+--- a/engine/egameboard.cpp
++++ b/engine/egameboard.cpp
+@@ -1,5 +1,6 @@
+-﻿
++
+ #include "egameboard.h"
++#include "lab/observe.h"
+ 
+ #include "buildings/eagorabase.h"
+ #include "characters/echaracter.h"
+@@ -2373,6 +2374,10 @@ void eGameBoard::incTime(const int by) {
+             p->nextMonth();
+         }
+ 
++        if(research::recording()) for(const auto& player : mPlayersOnBoard) {
++            const auto pid = player->id();
++            research::log(mDate,"monthly",int(pid),"player",population(pid),drachmas(pid));
++        }
+         const auto m = mDate.month();
+         const int ng = std::abs(mDate.year() % 4);
+         const auto game = static_cast<eGames>(ng);
+diff --git a/gameEvents/egameevent.cpp b/gameEvents/egameevent.cpp
+index eefc62a..462adde 100755
+--- a/gameEvents/egameevent.cpp
++++ b/gameEvents/egameevent.cpp
+@@ -298,22 +298,27 @@ void eGameEvent::setRepeat(const int r) {
+     mRemNRuns = r;
+ }
+ 
++#include "lab/filter.h"
++
+ void eGameEvent::handleNewDate(const eDate& date) {
+     if(mEpisodeCompleteEvent) return;
+     for(const auto& c : mConsequences) {
+         c->handleNewDate(date);
+     }
+     if(mRemNRuns <= 0) return;
+-    for(const auto& w : mWarnings) {
++    const auto rule = research::classify(mType);
++    const bool skip = research::blocked(rule);
++    if(!skip) for(const auto& w : mWarnings) {
+         w->handleNewDate(date);
+     }
+     if(date > mNextDate) {
+-        trigger();
++        research::occurrence(date,skip,int(mCid),mBoard.cityName(mCid),rule);
++        if(!skip) trigger();
+         mRemNRuns--;
+         const int periodDays = choosePeriod();
+         mNextDate = date + periodDays;
+         updateWarningDates();
+-        callBaseTrigger();
++        if(!skip) callBaseTrigger();
+     }
+ }
+ 
+diff --git a/lab/START-HERE.md b/lab/START-HERE.md
+new file mode 100644
+index 0000000..f940ba2
+--- /dev/null
++++ b/lab/START-HERE.md
+@@ -0,0 +1,35 @@
++# Zeus lab for FOMO Estate
++
++Based on https://github.com/MaurycyLiebner/eZeus at 4a520211138e59215c1bfde768a80faa9f37e49b. GPL v3, see LICENSE.md. Modified 14 December 2026 in engine/egameboard.cpp and gameEvents/egameevent.cpp. Experimental code lives in lab/. The source includes the upstream engine. Supply the separate game installation and matching release resources yourself. No Windows executable from the upload is used.
++
++## Apple Silicon setup
++
++Use the native arm64 Terminal on your M1 or M4. Install Xcode command line tools if missing. With native Homebrew, install missing dependencies with brew install qt sdl2 sdl2_image sdl2_mixer sdl2_ttf fluid-synth. Ensure qmake is on PATH. Use a working eZeus runtime including XML, interface.e, at least one i*.e pack and adventures, plus a full English or Polish installation of Zeus and Poseidon. See upstream README.md. The runtime should be the folder directly above Bin. Do not select your whole home directory. The script copies the resource folder, omitting Bin, Save and Textures. Check disk space first.
++
++From the extracted folder run these commands with your own paths.
++
++    python3 lab/check.py "/path/to/Zeus and Poseidon"
++    bash lab/build-mac.sh "/path/to/eZeus" "/path/to/Zeus and Poseidon"
++
++The build creates a new ~/ZeusLab.XXXXXXXX directory and prints its real path. Use the printed command to start phase 0. Keep the original data directory in place. The script builds only for arm64, uses native Homebrew libraries, and skips upstream XML downloads. Run from Terminal to see startup diagnostics. With an existing customized checkout, an alternative is to apply lab/engine.patch using git apply --check first, then git apply and your known build process. Set EZEUS_PHASE and EZEUS_LOG before starting your instrumented binary. Do not apply the patch a second time to this archive.
++
++## Experiment
++
++From the generated ZeusLab directory run bash run.sh 0. Start a fresh economic sandbox, save before any intervention, then play 24 months. Close the game and run bash run.sh 1, then 2, then 3, each time loading that same initial save. Save results in different slots. All phases share the lab save folder. Use one trial per launch. Repeat each phase three times. Random outcomes may differ.
++
++- 0 keeps upstream behavior and records observations.
++- 1 skips scheduled invasions and invasion warnings.
++- 2 adds scheduled god visits, attacks, divine disasters and monster events.
++- 3 also skips scheduled trade openings, shutdowns, supply, demand and price changes.
++
++See lab/filter.h for exact coverage. These are cumulative filters in handleNewDate. A skipped event consumes its occurrence and omits the base trigger. Existing consequences continue. Campaign chains may stall. Military production, active units, quests, ordinary trading, world simulation and direct calls outside the scheduling path remain. Restarting in phase 0 cannot restore skipped events in a later save.
++
++## Read the results
++
++Open logs/*.csv in a spreadsheet. Filter kind to monthly and choose the same player ID in each run. Compare population and treasury at months 12 and 24. Event rows use city ID and placeholder zeros for the two metrics. Filter kind to skipped to verify exposure. If zero matching events occurred, the trial cannot demonstrate an effect. Record the first five meaningful decisions, longest idle stretch, and reason to expand. An economic sandbox may have no threats. Use an invasion scenario separately to test that filter.
++
++Next isolate housing needs one at a time. Then compare a single fixed-price housing release against a visible application count with the FOMO Estate v0.3 solver. Keep applications, allocations, completions, cancellations and spot sales distinct. No FOMO model or browser port is included here. Keep this research checkout separate from the production game.
++
++## Verification
++
++The two modified translation units compiled with GCC C++17 using SDL headers on Linux. lab/test.cpp exercised rule selection and CSV output for all four phases. The installer path logic was tested with dummy resources. No full link, macOS build, rendered campaign, or performance test was possible here. lab/upload-audit.txt compares the supplied archive with the optional historical reference list from textures/egametextures.cpp. It is not a mandatory checklist for every edition.
+diff --git a/lab/check.py b/lab/check.py
+new file mode 100644
+index 0000000..dd9eb6c
+--- /dev/null
++++ b/lab/check.py
+@@ -0,0 +1,18 @@
++from pathlib import Path
++import re,sys,zipfile
++source=(Path(__file__).resolve().parents[1]/'textures/egametextures.cpp').read_text()
++section=source.split('bool checkTextureFiles() {')[1].split('};')[0]
++expected={n.lower():int(size) for n,size in re.findall(r'\{"([^"]+)",\s*(\d+)\}',section)}
++assert len(expected)>100
++root=Path(sys.argv[1]).expanduser()
++if root.is_file():
++ with zipfile.ZipFile(root) as z:
++  found={Path(f.filename).name.lower():f.file_size for f in z.infolist() if '/data/' in ('/'+f.filename.lower()) and not f.is_dir()}
++else:
++ found={f.name.lower():f.stat().st_size for f in (root/'DATA').iterdir() if f.is_file()}
++missing=sorted(set(expected)-set(found))
++different=[k for k in expected if k in found and expected[k]!=found[k]]
++print(f'Upstream reference list: {len(expected)} texture files. Missing: {len(missing)}. Different sizes: {len(different)}.')
++print('Reference only. File sizes can differ by edition. This does not certify playability.')
++for k in missing: print('Missing',k)
++for k in different:print('Size differs',k)
+diff --git a/lab/elaboverlay.cpp b/lab/elaboverlay.cpp
+new file mode 100644
+index 0000000..c8f2564
+--- /dev/null
++++ b/lab/elaboverlay.cpp
+@@ -0,0 +1,182 @@
++// FOMO Estate research lab overlay (LAB-001). GPL-3.0. 2026-12-14.
++#include "elaboverlay.h"
++
++#include "lab/observe.h"
++#include "widgets/elabel.h"
++#include "engine/egameboard.h"
++
++#include <SDL2/SDL_timer.h>
++#include <cstdlib>
++#include <algorithm>
++
++namespace {
++const unsigned kToastMs = 5000;
++
++std::string thousands(int v) {
++    std::string s = std::to_string(std::abs(v));
++    for(int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(size_t(i), ",");
++    return (v < 0 ? "-" : "") + s;
++}
++
++std::string baseName(const std::string& path) {
++    const auto i = path.find_last_of('/');
++    return i == std::string::npos ? path : path.substr(i + 1);
++}
++}
++
++eLabOverlay::eLabOverlay(eMainWindow* const window) :
++    eFramedWidget(window) {
++    setType(eFrameType::message);
++}
++
++void eLabOverlay::initialize(eGameBoard* const board) {
++    mBoard = board;
++    setTooltip("Zeus research lab: click or F8 (fn+F8) to switch compact / expanded / hidden");
++}
++
++void eLabOverlay::cycleMode() {
++    switch(mMode) {
++    case eMode::compact: mMode = eMode::expanded; break;
++    case eMode::expanded: mMode = eMode::hidden; break;
++    case eMode::hidden: mMode = eMode::compact; break;
++    }
++    mKey.clear();
++}
++
++bool eLabOverlay::mousePressEvent(const eMouseEvent& e) {
++    (void)e;
++    cycleMode();
++    return true;
++}
++
++bool eLabOverlay::mouseReleaseEvent(const eMouseEvent& e) {
++    (void)e;
++    return true;
++}
++
++std::vector<eLabOverlay::eLine> eLabOverlay::lines() {
++    using research::config;
++    const auto light = eFontColor::light;
++    const auto yellow = eFontColor::yellow;
++    std::vector<eLine> ls;
++    const auto& c = config();
++    if(mMode == eMode::hidden) {
++        ls.push_back({"LAB", yellow});
++        return ls;
++    }
++
++    auto& s = research::state();
++    int suppressed, fired;
++    bool logOk;
++    std::string logError;
++    std::vector<std::string> toasts, recent;
++    double micros;
++    {
++        std::lock_guard<std::mutex> l(s.m);
++        suppressed = s.suppressed;
++        fired = s.fired;
++        logOk = s.logOk;
++        logError = s.logError;
++        micros = s.paintMicros;
++        const unsigned now = SDL_GetTicks();
++        while(!s.toasts.empty() && now - s.toasts.front().ticks > kToastMs) s.toasts.pop_front();
++        for(const auto& t : s.toasts) toasts.push_back(t.text);
++        recent.assign(s.recent.begin(), s.recent.end());
++    }
++
++    const std::string phase = c.preset >= 0 ? "Phase " + std::to_string(c.preset) : "Custom";
++    ls.push_back({"ZEUS RESEARCH LAB - " + phase, yellow});
++    ls.push_back({c.name(), light});
++    std::string logging;
++    if(!research::recording()) logging = "Logging: off";
++    else if(logOk) logging = "Logging: active";
++    else logging = "LOGGING FAILED";
++    ls.push_back({"Suppressed events: " + std::to_string(suppressed) + "   " + logging,
++                  logOk ? light : yellow});
++    if(!logOk) ls.push_back({logError, yellow});
++
++    if(mMode == eMode::expanded) {
++        if(mBoard) {
++            const auto& d = mBoard->date();
++            const auto pid = mBoard->personPlayer();
++            ls.push_back({"Date: " + eMonthHelper::name(d.month()) + " " +
++                          std::to_string(std::abs(d.year())) + (d.year() < 0 ? " BC" : " AD"), light});
++            ls.push_back({"Population: " + thousands(mBoard->population(pid)) +
++                          "   Treasury: " + thousands(mBoard->drachmas(pid)), light});
++        }
++        ls.push_back({"Flags: " + c.flagsString(), light});
++        ls.push_back({"Only scheduled events are filtered; presets are cumulative.", light});
++        ls.push_back({"Scheduled events fired: " + std::to_string(fired), light});
++        if(research::recording()) {
++            ls.push_back({"Run log: " + baseName(research::env("EZEUS_LOG")), light});
++        }
++        if(mFrameMs.size() >= 60 && SDL_GetTicks() - mFrameLineTicks > 1000) {
++            mFrameLineTicks = SDL_GetTicks();
++            std::vector<double> v = mFrameMs;
++            std::sort(v.begin(), v.end());
++            double sum = 0; for(double x : v) sum += x;
++            char fb[128];
++            snprintf(fb, sizeof(fb), "Frame avg %.1f ms, p95 %.1f ms (%d frames); overlay %.0f us",
++                     sum/v.size(), v[size_t(0.95*(v.size() - 1))], int(v.size()), micros);
++            mFrameLine = fb;
++        }
++        if(!mFrameLine.empty()) ls.push_back({mFrameLine, light});
++        ls.push_back({recent.empty() ? "Recent suppressed: none yet" :
++                      "Recent suppressed (newest first):", yellow});
++        for(const auto& r : recent) ls.push_back({"  " + r, light});
++    }
++    for(const auto& t : toasts) ls.push_back({t, yellow});
++    ls.push_back({mMode == eMode::compact ? "[click or F8: more]" : "[click or F8: hide]", light});
++    return ls;
++}
++
++void eLabOverlay::apply(const std::vector<eLine>& ls) {
++    std::string key;
++    for(const auto& l : ls) { key += l.fText; key += char('0' + int(l.fColor)); key += '\n'; }
++    if(key == mKey) return;
++    mKey = key;
++
++    while(mLabels.size() < ls.size()) {
++        const auto l = new eLabel(window());
++        l->setNoPadding();
++        l->setTextAlignment(eAlignment::left);
++        addWidget(l);
++        mLabels.push_back(l);
++    }
++    const bool small = mMode != eMode::compact;
++    const int p = padding() > 0 ? padding() : 4;
++    int y = p;
++    int w = 0;
++    for(size_t i = 0; i < mLabels.size(); i++) {
++        const auto l = mLabels[i];
++        if(i >= ls.size()) { l->hide(); continue; }
++        if(small && i > 0) l->setTinyFontSize(); else l->setVerySmallFontSize();
++        l->setFontColor(ls[i].fColor);
++        l->setText(ls[i].fText);
++        l->fitContent();
++        l->move(2*p, y);
++        l->show();
++        y += l->height();
++        w = std::max(w, l->width());
++    }
++    resize(w + 4*p, y + p);
++}
++
++void eLabOverlay::paintEvent(ePainter& p) {
++    const auto t0 = SDL_GetPerformanceCounter();
++    if(mLastFrame) {
++        const double ms = 1e3*double(t0 - mLastFrame)/double(SDL_GetPerformanceFrequency());
++        if(mFrameMs.size() < 300) mFrameMs.push_back(ms);
++        else { mFrameMs[mFrameIdx] = ms; mFrameIdx = (mFrameIdx + 1) % 300; }
++    }
++    mLastFrame = t0;
++    apply(lines());
++    const auto t1 = SDL_GetPerformanceCounter();
++    const double us = 1e6*double(t1 - t0)/double(SDL_GetPerformanceFrequency());
++    {
++        auto& s = research::state();
++        std::lock_guard<std::mutex> l(s.m);
++        s.paintMicros = s.paintMicros == 0 ? us : 0.98*s.paintMicros + 0.02*us;
++    }
++    eFramedWidget::paintEvent(p);
++}
+diff --git a/lab/elaboverlay.h b/lab/elaboverlay.h
+new file mode 100644
+index 0000000..d6b8825
+--- /dev/null
++++ b/lab/elaboverlay.h
+@@ -0,0 +1,44 @@
++// FOMO Estate research lab overlay (LAB-001). GPL-3.0. 2026-12-14.
++// Read-only view of the experiment state; never writes to the game board.
++#ifndef ELABOVERLAY_H
++#define ELABOVERLAY_H
++
++#include "widgets/eframedwidget.h"
++#include "efontcolor.h"
++
++#include <string>
++#include <vector>
++
++class eGameBoard;
++class eLabel;
++
++class eLabOverlay : public eFramedWidget {
++public:
++    enum class eMode { compact, expanded, hidden };
++
++    eLabOverlay(eMainWindow* const window);
++
++    void initialize(eGameBoard* const board);
++    void cycleMode();
++    eMode mode() const { return mMode; }
++protected:
++    void paintEvent(ePainter& p) override;
++    bool mousePressEvent(const eMouseEvent& e) override;
++    bool mouseReleaseEvent(const eMouseEvent& e) override;
++private:
++    struct eLine { std::string fText; eFontColor fColor; };
++    std::vector<eLine> lines();
++    void apply(const std::vector<eLine>& ls);
++
++    eGameBoard* mBoard = nullptr;
++    eMode mMode = eMode::compact;
++    std::vector<eLabel*> mLabels;
++    std::string mKey;
++    std::vector<double> mFrameMs; // ring buffer of frame intervals
++    size_t mFrameIdx = 0;
++    unsigned long long mLastFrame = 0;
++    std::string mFrameLine;   // refreshed once per second
++    unsigned mFrameLineTicks = 0;
++};
++
++#endif // ELABOVERLAY_H
+diff --git a/lab/filter.h b/lab/filter.h
+new file mode 100644
+index 0000000..3acc4fe
+--- /dev/null
++++ b/lab/filter.h
+@@ -0,0 +1,76 @@
++// Scheduled-event filters for the FOMO Estate research lab. GPL-3.0. 2026-12-14.
++// Each scheduled event type belongs to at most one feature; when that feature is
++// off, the event's warnings and trigger are skipped (its run is still consumed).
++#pragma once
++#include "observe.h"
++#include <SDL2/SDL_timer.h>
++namespace research {
++struct Rule { const char* name; const char* label; int feature; };  // feature -1 = never filtered
++inline Rule classify(eGameEventType t) {
++    using T = eGameEventType;
++    switch(t) {
++    case T::invasion: return {"invasion", "Invasion", invasions};
++    case T::invasionWarning: return {"invasionWarning", "Invasion warning", invasions};
++    case T::godVisit: return {"godVisit", "God visit", mythology};
++    case T::godAttack: return {"godAttack", "God attack", mythology};
++    case T::monsterUnleashed: return {"monsterUnleashed", "Monster unleashed", mythology};
++    case T::monsterInvasion: return {"monsterInvasion", "Monster invasion", mythology};
++    case T::monsterInvasionWarning: return {"monsterInvasionWarning", "Monster warning", mythology};
++    case T::monsterInCity: return {"monsterInCity", "Monster in city", mythology};
++    case T::godDisaster: return {"godDisaster", "Divine disaster", mythology};
++    case T::tradeShutdowns: return {"tradeShutdowns", "Trade shutdown", marketEvents};
++    case T::tradeOpensUp: return {"tradeOpensUp", "Trade opens up", marketEvents};
++    case T::supplyChange: return {"supplyChange", "Supply change", marketEvents};
++    case T::demandChange: return {"demandChange", "Demand change", marketEvents};
++    case T::priceChange: return {"priceChange", "Price change", marketEvents};
++    case T::payTribute: return {"payTribute", "Tribute", -1};
++    case T::makeRequest: return {"makeRequest", "Request", -1};
++    case T::receiveRequest: return {"receiveRequest", "Request received", -1};
++    case T::giftTo: return {"giftTo", "Gift to", -1};
++    case T::giftFrom: return {"giftFrom", "Gift from", -1};
++    case T::godQuest: return {"godQuest", "God quest", -1};
++    case T::godQuestFulfilled: return {"godQuestFulfilled", "God quest fulfilled", -1};
++    case T::playerConquestEvent: return {"playerConquestEvent", "Conquest", -1};
++    case T::raidResourceReceive: return {"raidResourceReceive", "Raid resources", -1};
++    case T::playerRaidEvent: return {"playerRaidEvent", "Raid", -1};
++    case T::armyReturnEvent: return {"armyReturnEvent", "Army return", -1};
++    case T::economicChange: return {"economicChange", "Economic change", -1};
++    case T::militaryChange: return {"militaryChange", "Military change", -1};
++    case T::troopsRequest: return {"troopsRequest", "Troops request", -1};
++    case T::troopsRequestFulfilled: return {"troopsRequestFulfilled", "Troops request fulfilled", -1};
++    case T::godTradeResumes: return {"godTradeResumes", "God trade resumes", -1};
++    case T::requestAid: return {"requestAid", "Aid request", -1};
++    case T::requestStrike: return {"requestStrike", "Strike request", -1};
++    case T::rivalArmyAway: return {"rivalArmyAway", "Rival army away", -1};
++    case T::earthquake: return {"earthquake", "Earthquake", -1};
++    case T::lavaFlow: return {"lavaFlow", "Lava flow", -1};
++    case T::tidalWave: return {"tidalWave", "Tidal wave", -1};
++    case T::sinkLand: return {"sinkLand", "Land sinks", -1};
++    case T::landSlide: return {"landSlide", "Landslide", -1};
++    case T::cityBecomes: return {"cityBecomes", "City becomes", -1};
++    case T::wageChange: return {"wageChange", "Wage change", -1};
++    case T::reinforcementsEvent: return {"reinforcementsEvent", "Reinforcements", -1};
++    default: return {"other", "Other event", -1};
++    }
++}
++inline bool blockedBy(const Config& c, const Rule& r) {
++    return c.valid && r.feature >= 0 && !c.on[r.feature];
++}
++inline bool blocked(const Rule& r) { return blockedBy(config(), r); }
++// Records one scheduled occurrence: CSV row + counters + on-screen notice when skipped.
++template<class Date>
++inline void occurrence(const Date& d, bool skipped, int cid, const std::string& city, const Rule& r) {
++    log(d, skipped ? "skipped" : "fired", cid, r.name, 0, 0);
++    auto& s = state();
++    std::lock_guard<std::mutex> l(s.m);
++    if(!skipped) { s.fired++; return; }
++    s.suppressed++;
++    const std::string where = city.empty() ? "city " + std::to_string(cid) : city;
++    const std::string text = std::string("LAB - ") + r.label + " suppressed - " + where;
++    s.recent.push_front(std::to_string(std::abs(d.year())) + (d.year() < 0 ? " BC " : " AD ") +
++                        "m" + std::to_string(int(d.month()) + 1) + ": " + r.label + " - " + where);
++    while(s.recent.size() > 20) s.recent.pop_back();
++    s.toasts.push_back({text, SDL_GetTicks()});
++    while(s.toasts.size() > 3) s.toasts.pop_front();
++}
++}
+diff --git a/lab/observe.h b/lab/observe.h
+new file mode 100644
+index 0000000..e962f6f
+--- /dev/null
++++ b/lab/observe.h
+@@ -0,0 +1,157 @@
++// FOMO Estate research lab: experiment configuration, run state and CSV logging.
++// GPL-3.0 (part of the eZeus lab fork). 2026-12-14.
++//
++// Configuration (LAB-004):
++//   EZEUS_PHASE=0..3      preset (0 baseline, 1 -invasions, 2 -mythology, 3 -market events)
++//   EZEUS_FLAGS=a=on,b=off  optional overrides on top of the preset
++//   Feature names: invasions, mythology, marketEvents. "off" = scheduled events of that
++//   category are suppressed.
++//   EZEUS_LOG=path        CSV output (header written by the launcher)
++// The lab is "active" when EZEUS_PHASE or EZEUS_FLAGS or EZEUS_LOG is set.
++#pragma once
++#include <cstdlib>
++#include <cstdio>
++#include <deque>
++#include <fstream>
++#include <mutex>
++#include <string>
++#include <vector>
++
++namespace research {
++
++inline std::string env(const char* key) {
++    auto p = std::getenv(key); return p ? p : "";
++}
++
++enum Feature { invasions = 0, mythology = 1, marketEvents = 2, nFeatures = 3 };
++inline const char* featureName(int f) {
++    static const char* n[] = {"invasions", "mythology", "marketEvents"};
++    return n[f];
++}
++
++struct Config {
++    bool active = false;
++    bool valid = true;
++    std::string error;
++    int preset = 0;           // -1 when the flags do not match any preset
++    bool on[nFeatures] = {true, true, true};
++
++    std::string flagsString() const {
++        std::string s;
++        for(int f = 0; f < nFeatures; f++) {
++            if(f) s += ";";
++            s += std::string(featureName(f)) + (on[f] ? "=on" : "=off");
++        }
++        return s;
++    }
++    std::string name() const {
++        switch(preset) {
++        case 0: return "Baseline: unchanged Zeus";
++        case 1: return "Scheduled invasions suppressed";
++        case 2: return "Invasions + mythology events suppressed";
++        case 3: return "Invasions + mythology + market events suppressed";
++        default: break;
++        }
++        std::string s = "Custom:";
++        bool any = false;
++        for(int f = 0; f < nFeatures; f++) if(!on[f]) { s += std::string(" no ") + featureName(f); any = true; }
++        return any ? s : "Custom: nothing suppressed";
++    }
++};
++
++inline Config parseConfig(const std::string& phase, const std::string& flags,
++                          const std::string& log) {
++    Config c;
++    c.active = !phase.empty() || !flags.empty() || !log.empty();
++    if(phase.empty() || phase == "0") c.preset = 0;
++    else if(phase == "1") c.preset = 1;
++    else if(phase == "2") c.preset = 2;
++    else if(phase == "3") c.preset = 3;
++    else { c.valid = false; c.error = "EZEUS_PHASE must be 0, 1, 2 or 3, got '" + phase + "'"; return c; }
++    for(int f = 0; f < nFeatures; f++) c.on[f] = !(c.preset > f);  // cumulative presets
++    size_t pos = 0;
++    while(pos < flags.size()) {
++        size_t end = flags.find(',', pos);
++        if(end == std::string::npos) end = flags.size();
++        const std::string item = flags.substr(pos, end - pos);
++        pos = end + 1;
++        if(item.empty()) continue;
++        const size_t eq = item.find('=');
++        const std::string key = item.substr(0, eq);
++        const std::string val = eq == std::string::npos ? "" : item.substr(eq + 1);
++        int f = -1;
++        for(int i = 0; i < nFeatures; i++) if(key == featureName(i)) f = i;
++        if(f < 0) { c.valid = false; c.error = "EZEUS_FLAGS: unknown feature '" + key + "' (use invasions, mythology, marketEvents)"; return c; }
++        if(val == "on") c.on[f] = true;
++        else if(val == "off") c.on[f] = false;
++        else { c.valid = false; c.error = "EZEUS_FLAGS: '" + item + "' must be " + key + "=on or " + key + "=off"; return c; }
++    }
++    c.preset = -1;
++    for(int p = 0; p <= 3; p++) {
++        bool match = true;
++        for(int f = 0; f < nFeatures; f++) if(c.on[f] != !(p > f)) match = false;
++        if(match) { c.preset = p; break; }
++    }
++    return c;
++}
++
++inline const Config& config() {
++    static const Config c = parseConfig(env("EZEUS_PHASE"), env("EZEUS_FLAGS"), env("EZEUS_LOG"));
++    return c;
++}
++// Kept for the original ChatGPT patch: phase number of the preset (custom = -1).
++inline int phase() { return config().preset; }
++inline bool active() { return config().active; }
++inline bool recording() {
++    static const bool enabled = !env("EZEUS_LOG").empty();
++    return enabled;
++}
++
++struct Notice { std::string text; unsigned ticks; };
++
++struct State {
++    std::mutex m;
++    int suppressed = 0;
++    int fired = 0;
++    bool logOk = true;
++    std::string logError;
++    std::deque<std::string> recent;   // newest first, max 20
++    std::deque<Notice> toasts;        // pending on-screen notices
++    double paintMicros = 0;           // smoothed overlay paint time
++};
++inline State& state() { static State s; return s; }
++
++template<class Date>
++inline void log(const Date& d,const char* kind,int id,const std::string& name,int pop,int cash) {
++    if(!recording()) return;
++    static std::mutex guard;
++    std::lock_guard<std::mutex> lock(guard);
++    static std::ofstream out(env("EZEUS_LOG"),std::ios::app);
++    auto& s = state();
++    if(!out) {
++        std::lock_guard<std::mutex> l(s.m);
++        if(s.logOk) { s.logOk = false; s.logError = "cannot write " + env("EZEUS_LOG"); }
++        return;
++    }
++    out<<phase()<<','<<d.year()<<','<<int(d.month())+1<<','<<d.day()<<','<<kind<<','<<id<<','<<name<<','<<pop<<','<<cash<<std::endl;
++    if(!out) {
++        std::lock_guard<std::mutex> l(s.m);
++        s.logOk = false; s.logError = "write failed: " + env("EZEUS_LOG");
++    }
++}
++
++// Called once at startup. Returns false (after printing why) if the configuration is invalid.
++inline bool startup() {
++    const auto& c = config();
++    if(!c.active) return true;
++    if(!c.valid) {
++        fprintf(stderr, "\n[ZEUS LAB] Invalid experiment configuration: %s\n\n", c.error.c_str());
++        return false;
++    }
++    fprintf(stderr, "[ZEUS LAB] %s (%s)\n", c.name().c_str(), c.flagsString().c_str());
++    struct D { int year() const { return 0; } int month() const { return -1; } int day() const { return 0; } };
++    log(D{}, "config", 0, c.flagsString(), 0, 0);
++    return true;
++}
++
++}
+diff --git a/lab/test.cpp b/lab/test.cpp
+new file mode 100644
+index 0000000..fb234a3
+--- /dev/null
++++ b/lab/test.cpp
+@@ -0,0 +1,55 @@
++// Lab config/filter tests (LAB-004). Build: see lab/README-LAB.md. GPL-3.0.
++#include "gameEvents/egameevent.h"
++#include "lab/filter.h"
++#include <cstdio>
++#define CHECK(c) do { if(!(c)) { std::printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #c); return 1; } } while(0)
++using namespace research;
++using T = eGameEventType;
++static const T inv[] = {T::invasion, T::invasionWarning};
++static const T myth[] = {T::godVisit, T::godAttack, T::monsterUnleashed, T::monsterInvasion,
++                         T::monsterInvasionWarning, T::monsterInCity, T::godDisaster};
++static const T mkt[] = {T::tradeShutdowns, T::tradeOpensUp, T::supplyChange, T::demandChange, T::priceChange};
++static const T never[] = {T::armyReturnEvent, T::godQuestFulfilled, T::earthquake, T::payTribute,
++                          T::playerConquestEvent, T::wageChange, T::godQuest, T::cityBecomes};
++static bool all(const Config& c, const T* b, const T* e, bool want) {
++    for(auto p = b; p != e; ++p) if(blockedBy(c, classify(*p)) != want) return false;
++    return true;
++}
++int main() {
++    int combos = 0;
++    // All 8 combinations of the three features via EZEUS_FLAGS.
++    for(int m = 0; m < 8; m++) {
++        const bool i = m & 1, y = m & 2, k = m & 4;
++        std::string f = std::string("invasions=") + (i?"on":"off") + ",mythology=" + (y?"on":"off") +
++                        ",marketEvents=" + (k?"on":"off");
++        const auto c = parseConfig("", f, "");
++        CHECK(c.valid && c.active);
++        CHECK(all(c, std::begin(inv), std::end(inv), !i));
++        CHECK(all(c, std::begin(myth), std::end(myth), !y));
++        CHECK(all(c, std::begin(mkt), std::end(mkt), !k));
++        CHECK(all(c, std::begin(never), std::end(never), false));
++        combos++;
++    }
++    // Presets are cumulative and backward compatible with the original phases.
++    for(int p = 0; p <= 3; p++) {
++        const auto c = parseConfig(std::to_string(p), "", "x.csv");
++        CHECK(c.valid && c.preset == p);
++        CHECK(all(c, std::begin(inv), std::end(inv), p >= 1));
++        CHECK(all(c, std::begin(myth), std::end(myth), p >= 2));
++        CHECK(all(c, std::begin(mkt), std::end(mkt), p >= 3));
++    }
++    // Flags override presets; a non-preset mix is reported as custom.
++    { auto c = parseConfig("1", "invasions=on", ""); CHECK(c.valid && c.preset == 0); }
++    { auto c = parseConfig("0", "mythology=off", ""); CHECK(c.valid && c.preset == -1 && c.name().find("mythology") != std::string::npos); }
++    // Invalid configurations fail with a readable error.
++    { auto c = parseConfig("4", "", ""); CHECK(!c.valid && !c.error.empty()); }
++    { auto c = parseConfig("", "gods=off", ""); CHECK(!c.valid && c.error.find("unknown feature") != std::string::npos); }
++    { auto c = parseConfig("", "invasions=maybe", ""); CHECK(!c.valid); }
++    { auto c = parseConfig("", "invasions", ""); CHECK(!c.valid); }
++    // An invalid config never filters anything.
++    { auto c = parseConfig("", "invasions=off,bad=1", ""); CHECK(!c.valid && !blockedBy(c, classify(T::invasion))); }
++    // Plain game (no env) is inactive and filters nothing.
++    { auto c = parseConfig("", "", ""); CHECK(!c.active && c.valid && c.preset == 0); }
++    std::printf("lab tests OK: %d flag combinations, 4 presets, invalid-config cases\n", combos);
++    return 0;
++}
+diff --git a/lab/upload-audit.txt b/lab/upload-audit.txt
+new file mode 100644
+index 0000000..8fd6cfe
+--- /dev/null
++++ b/lab/upload-audit.txt
+@@ -0,0 +1,227 @@
++Upstream reference list: 231 texture files. Missing: 225. Different sizes: 0.
++Reference only. File sizes can differ by edition. This does not certify playability.
++Missing campaignillustrations.555
++Missing destruction.555
++Missing destruction.sg3
++Missing god_portraits.555
++Missing map_panels.555
++Missing picture9.555
++Missing portraits.555
++Missing poseidon_atalanta.555
++Missing poseidon_atalanta.sg3
++Missing poseidon_atlantean.555
++Missing poseidon_atlantean.sg3
++Missing poseidon_atlas.555
++Missing poseidon_atlas.sg3
++Missing poseidon_atlasstat.555
++Missing poseidon_atlasstat.sg3
++Missing poseidon_bellerophon.555
++Missing poseidon_bellerophon.sg3
++Missing poseidon_chimera.555
++Missing poseidon_chimera.sg3
++Missing poseidon_echidna.555
++Missing poseidon_echidna.sg3
++Missing poseidon_egyptian.555
++Missing poseidon_egyptian.sg3
++Missing poseidon_fe_mainmenu.jpg
++Missing poseidon_fe_registry.jpg
++Missing poseidon_grandstatue1.555
++Missing poseidon_grandstatue1.sg3
++Missing poseidon_grandstatue2.555
++Missing poseidon_grandstatue2.sg3
++Missing poseidon_grandstatue3.555
++Missing poseidon_grandstatue3.sg3
++Missing poseidon_harpie.555
++Missing poseidon_harpie.sg3
++Missing poseidon_hera.555
++Missing poseidon_hera.sg3
++Missing poseidon_herastat.555
++Missing poseidon_herastat.sg3
++Missing poseidon_load1.jpg
++Missing poseidon_load2.jpg
++Missing poseidon_load3.jpg
++Missing poseidon_load4.jpg
++Missing poseidon_load5.jpg
++Missing poseidon_load6.jpg
++Missing poseidon_load7.jpg
++Missing poseidon_load8.jpg
++Missing poseidon_loaded.555
++Missing poseidon_loaded.sg3
++Missing poseidon_map01.jpg
++Missing poseidon_map02.jpg
++Missing poseidon_map03.jpg
++Missing poseidon_map04.jpg
++Missing poseidon_mayan.555
++Missing poseidon_mayan.sg3
++Missing poseidon_oceanid.555
++Missing poseidon_oceanid.sg3
++Missing poseidon_phoenician.555
++Missing poseidon_phoenician.sg3
++Missing poseidon_portraits.555
++Missing poseidon_sanctuary3.555
++Missing poseidon_sanctuary3.sg3
++Missing poseidon_sphinx.555
++Missing poseidon_sphinx.sg3
++Missing poseidon_unloaded.555
++Missing poseidon_unloaded.sg3
++Missing poseidon_worldthumbnails.555
++Missing poseidonimps.555
++Missing poseidonimps.sg3
++Missing poseidonimps2.555
++Missing poseidonimps2.sg3
++Missing scoreb.jpg
++Missing sprambient.555
++Missing sprambient.sg3
++Missing sprmain.555
++Missing sprmain.sg3
++Missing tutorial1.555
++Missing tutorial2.555
++Missing zeus_achilles.555
++Missing zeus_achilles.sg3
++Missing zeus_amazon.555
++Missing zeus_amazon.sg3
++Missing zeus_aphrodite.555
++Missing zeus_aphrodite.sg3
++Missing zeus_apollo.555
++Missing zeus_apollo.sg3
++Missing zeus_ares.555
++Missing zeus_ares.sg3
++Missing zeus_areswarriors.555
++Missing zeus_areswarriors.sg3
++Missing zeus_artemis.555
++Missing zeus_artemis.sg3
++Missing zeus_athena.555
++Missing zeus_athena.sg3
++Missing zeus_calydonianboar.555
++Missing zeus_calydonianboar.sg3
++Missing zeus_centaur.555
++Missing zeus_centaur.sg3
++Missing zeus_cerberus.555
++Missing zeus_cerberus.sg3
++Missing zeus_cyclops.555
++Missing zeus_cyclops.sg3
++Missing zeus_defeat.555
++Missing zeus_defeat.jpg
++Missing zeus_demeter.555
++Missing zeus_demeter.sg3
++Missing zeus_demo1.555
++Missing zeus_demo2.555
++Missing zeus_demo3.555
++Missing zeus_dionysus.555
++Missing zeus_dionysus.sg3
++Missing zeus_dragon.555
++Missing zeus_dragon.sg3
++Missing zeus_fe_campaignselection.jpg
++Missing zeus_fe_choosegame.jpg
++Missing zeus_fe_mainmenu.jpg
++Missing zeus_fe_missionintroduction.jpg
++Missing zeus_fe_registry.jpg
++Missing zeus_fe_tutorials.jpg
++Missing zeus_fonts.555
++Missing zeus_fonts.sg3
++Missing zeus_general.555
++Missing zeus_general.sg3
++Missing zeus_god01.555
++Missing zeus_god01.sg3
++Missing zeus_god02.555
++Missing zeus_god02.sg3
++Missing zeus_god03.555
++Missing zeus_god03.sg3
++Missing zeus_god04.555
++Missing zeus_god04.sg3
++Missing zeus_god05.555
++Missing zeus_god05.sg3
++Missing zeus_god06.555
++Missing zeus_god06.sg3
++Missing zeus_god07.555
++Missing zeus_god07.sg3
++Missing zeus_god08.555
++Missing zeus_god08.sg3
++Missing zeus_god09.555
++Missing zeus_god09.sg3
++Missing zeus_god10.555
++Missing zeus_god10.sg3
++Missing zeus_god11.555
++Missing zeus_god11.sg3
++Missing zeus_god12.555
++Missing zeus_god12.sg3
++Missing zeus_greek.555
++Missing zeus_greek.sg3
++Missing zeus_hades.555
++Missing zeus_hades.sg3
++Missing zeus_hector.555
++Missing zeus_hector.sg3
++Missing zeus_hephaestus.555
++Missing zeus_hephaestus.sg3
++Missing zeus_heracles.555
++Missing zeus_heracles.sg3
++Missing zeus_hermes.555
++Missing zeus_hermes.sg3
++Missing zeus_hydra.555
++Missing zeus_hydra.sg3
++Missing zeus_interface.555
++Missing zeus_interface.sg3
++Missing zeus_jason.555
++Missing zeus_jason.sg3
++Missing zeus_kraken.555
++Missing zeus_kraken.sg3
++Missing zeus_load1.jpg
++Missing zeus_load2.jpg
++Missing zeus_load3.jpg
++Missing zeus_load4.jpg
++Missing zeus_maenads.555
++Missing zeus_maenads.sg3
++Missing zeus_mapofgreece01.jpg
++Missing zeus_mapofgreece01.sg3
++Missing zeus_mapofgreece02.jpg
++Missing zeus_mapofgreece03.jpg
++Missing zeus_mapofgreece04.jpg
++Missing zeus_mapofgreece05.jpg
++Missing zeus_mapofgreece06.jpg
++Missing zeus_mapofgreece07.jpg
++Missing zeus_mapofgreece08.jpg
++Missing zeus_mapofgreece09.jpg
++Missing zeus_mapofgreece10.jpg
++Missing zeus_medusa.555
++Missing zeus_medusa.sg3
++Missing zeus_minotaur.555
++Missing zeus_minotaur.sg3
++Missing zeus_odysseus.555
++Missing zeus_odysseus.sg3
++Missing zeus_perseus.555
++Missing zeus_perseus.sg3
++Missing zeus_persian.555
++Missing zeus_persian.sg3
++Missing zeus_poseidon.555
++Missing zeus_poseidon.sg3
++Missing zeus_sanctuary1.555
++Missing zeus_sanctuary1.sg3
++Missing zeus_sanctuary2.555
++Missing zeus_sanctuary2.sg3
++Missing zeus_sanctuary3.555
++Missing zeus_sanctuary3.sg3
++Missing zeus_satyr.555
++Missing zeus_satyr.sg3
++Missing zeus_scylla.555
++Missing zeus_scylla.sg3
++Missing zeus_statcon1.555
++Missing zeus_statcon1.sg3
++Missing zeus_statcon2.555
++Missing zeus_statcon2.sg3
++Missing zeus_statcon3.555
++Missing zeus_statcon3.sg3
++Missing zeus_statcon4.555
++Missing zeus_statcon4.sg3
++Missing zeus_statcon5.555
++Missing zeus_statcon5.sg3
++Missing zeus_statcon6.555
++Missing zeus_statcon6.sg3
++Missing zeus_talos.555
++Missing zeus_talos.sg3
++Missing zeus_terrain.555
++Missing zeus_terrain.sg3
++Missing zeus_theseus.555
++Missing zeus_theseus.sg3
++Missing zeus_title.jpg
++Missing zeus_trojan.555
++Missing zeus_trojan.sg3
+diff --git a/main.cpp b/main.cpp
+index b6a3dd6..bf2dcfd 100755
+--- a/main.cpp
++++ b/main.cpp
+@@ -15,6 +15,7 @@
+ 
+ #include "audio/emusic.h"
+ #include "audio/esounds.h"
++#include "lab/observe.h"
+ 
+ bool init() {
+     if(SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0) {
+@@ -100,6 +101,7 @@ bool getDisplayResolutions(std::vector<SDL_DisplayMode>& resolutions) {
+ }
+ 
+ int main() {
++    if(!research::startup()) return 2; // research lab: refuse invalid experiment configs
+     if(!init()) {
+         printf("Failed to initialize!\n");
+         close();
+diff --git a/widgets/egamewidget.cpp b/widgets/egamewidget.cpp
+index df95e94..6df43ad 100755
+--- a/widgets/egamewidget.cpp
++++ b/widgets/egamewidget.cpp
+@@ -1,4 +1,6 @@
+ #include "egamewidget.h"
++#include "lab/elaboverlay.h"
++#include "lab/observe.h"
+ 
+ #include "engine/egameboard.h"
+ 
+@@ -282,6 +284,13 @@ void eGameWidget::initialize() {
+     addWidget(mTopBar);
+     mTopBar->align(eAlignment::top);
+ 
++    if(research::active()) { // research lab overlay (LAB-001)
++        mLabOverlay = new eLabOverlay(window());
++        mLabOverlay->initialize(mBoard.get());
++        addWidget(mLabOverlay);
++        mLabOverlay->move(padding(), mTopBar->height() + padding());
++    }
++
+     mTem = new eTerrainEditMenu(window());
+     mTem->initialize(this, mBoard);
+     addWidget(mTem);
+@@ -1798,6 +1807,8 @@ bool eGameWidget::keyPressEvent(const eKeyPressEvent& e) {
+         setDY(mDY + 35);
+     } else if(k == SDL_Scancode::SDL_SCANCODE_DOWN) {
+         setDY(mDY - 35);
++    } else if(k == SDL_Scancode::SDL_SCANCODE_F8 && mLabOverlay) {
++        mLabOverlay->cycleMode();
+     } else if(k == SDL_Scancode::SDL_SCANCODE_F1) {
+         if(e.ctrlPressed()) {
+             setBookmark(1);
+diff --git a/widgets/egamewidget.h b/widgets/egamewidget.h
+index 73d8fd6..3e8b74c 100755
+--- a/widgets/egamewidget.h
++++ b/widgets/egamewidget.h
+@@ -356,6 +356,7 @@ private:
+     std::vector<ePatrolGuide> mSavedGuides;
+ 
+     eFramedLabel* mPausedLabel = nullptr;
++    class eLabOverlay* mLabOverlay = nullptr; // research lab (LAB-001)
+ 
+     eTopBarWidget* mTopBar = nullptr;
+     eInfoWidget* mInfoWidget = nullptr;
+diff --git a/widgets/egamewidgetpaint.cpp b/widgets/egamewidgetpaint.cpp
+index ab04845..b5c021b 100755
+--- a/widgets/egamewidgetpaint.cpp
++++ b/widgets/egamewidgetpaint.cpp
+@@ -1,4 +1,5 @@
+ ﻿#include "egamewidget.h"
++#include "lab/elaboverlay.h"
+ 
+ #include "eterraineditmenu.h"
+ 
+@@ -386,7 +387,7 @@ void eGameWidget::paintEvent(ePainter& p) {
+         mBoard->scheduleDataUpdate();
+         mBoard->updateAppealMapIfNeeded();
+         mBoard->handleFinishedTasks();
+-        const int nc = children().size() - mTips.size();
++        const int nc = children().size() - mTips.size() - (mLabOverlay ? 1 : 0);
+         const bool incTime = !mPaused && !mLocked && !mMsgBox && !mInfoWidget && nc < 6;
+         if(incTime) {
+             const bool lost = mBoard->episodeLost();
+-- 
+2.50.1 (Apple Git-155)
+

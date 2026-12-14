@@ -1,0 +1,64 @@
+From 0b074b65c0df1dacaeaf018535f498fe1691381c Mon Sep 17 00:00:00 2001
+From: Binh LaiThanh <79369750+Nanyka@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 08:02:36 +0200
+Subject: [PATCH 1/2] Add lab code map for subsystem flags
+
+---
+ lab/CODEMAP.md | 45 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+ create mode 100644 lab/CODEMAP.md
+
+diff --git a/lab/CODEMAP.md b/lab/CODEMAP.md
+new file mode 100644
+index 0000000..d638797
+--- /dev/null
++++ b/lab/CODEMAP.md
+@@ -0,0 +1,45 @@
++# eZeus lab — code map for lab flags (branch `lab`)
++
++## Central switch point
++All scheduled threats/events go through `eGameEvent::handleNewDate` (gameEvents/egameevent.cpp:301, trigger() at :310; types in gameEvents/egameevent.h:15-69).
++Plan: `if(labDisabled(type())) { skip run; return; }` — events stay in saves, just never fire.
++
++## Config / loop
++- Startup: main.cpp:153 `eNumbers::sLoad()`, :154 `eSettings::read()`
++- Pattern to copy: enumbers.cpp:253 (static sLoad, defaults, writes file if missing); paths in egamedir.cpp:23-29
++- File format: eloadtexthelper.cpp:6 — `key "value"`, `;` comments
++- New files must be added to CMakeLists.txt (~:854) and eZeus.pro
++- Tick: engine/egameboard.cpp:2246 `eGameBoard::incTime`; per city engine/eboardcity.cpp:92; goals checked egameboard.cpp:2453
++
++## Step 1 — Military
++Events: invasion, playerConquestEvent, playerRaidEvent, requestAid, requestStrike, troopsRequest, reinforcementsEvent, militaryChange.
++Also: AI attack planning eboardcity.cpp:535 (nextMonth); updateMaxSoldiers eboardcity.cpp:1663; hide military menu.
++Keep missiles (gods/towers use them). Risk: skipped conquest leaves armies abroad; goals rule/surviveUntil.
++
++## Step 2 — Gods, monsters, heroes
++Events: godVisit, godAttack, godQuest, godQuestFulfilled, monsterUnleashed, monsterInvasion, monsterInCity, godDisaster.
++Also: patrolling god buildings/sanctuaries/esanctuary.cpp:321; hide mythology menu egamemenu.cpp ~703-761.
++Risk: goals sanctuary/quest/slay/support impossible.
++
++## Step 3 — Trade, colonies, world
++Events: receiveRequest, makeRequest, giftTo, giftFrom, payTribute, tradeShutdowns, tradeOpensUp, supply/demand/priceChange, cityBecomes.
++Also: eTradePost::spawnTrader (buildings/etradepost.cpp:148); yearly tribute egameboard.cpp:2352-2366, :2427; hide world button egamemenu.cpp:1070/1109.
++Risk: goals tradingPartners/yearlyProfit.
++
++## Step 4 — Housing needs
++buildings/esmallhouse.cpp updateLevel :403 (food → water+venue → fleece+appeal>2 → 2 venues → oil+appeal>5 → 3 venues+appeal>8); missing() :303 must mirror it.
++Elite: buildings/eelitehousing.cpp updateLevel :335, missing :254. Appeal: egameboard.cpp:272.
++
++## Immigration
++spawners/eentrypoint.cpp incTime :15, spawn :24; limit computed eboardcity.cpp:163-214; leaving: esmallhouse.cpp:236.
++
++## Disasters
++Easiest: engine/edifficulty.cpp fireRisk :488, damageRisk :628, plagueRisk :512, crimeRisk :532 → return 0 (crimeRisk also drives house leaving).
++Events: earthquake, tidalWave, lavaFlow, sinkLand, landSlide. Keep progress* in incTime running.
++
++## Build menu
++widgets/egamemenu.cpp:281 initialize; visibility updateButtonsVisibility :1142.
++Engine gate: eBoardCity::availableBuilding (engine/eboardcity.cpp:1115) — returning false hides + blocks placement.
++
++## General
++Goals that depend on disabled systems should be auto-met or flagged (engine/eepisodegoal.h:9). Skip actions, don't delete saved objects.
+-- 
+2.50.1 (Apple Git-155)
+

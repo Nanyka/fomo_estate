@@ -1,6 +1,6 @@
 # Zeus lab: experiment protocol (LAB-003)
 
-How the owner runs and records a lab session. The lab lives outside this repository, in `~/Desktop/Projects/ZeusLab` (its own git repo; see its README.md). Raw logs and saves stay there. The cleaned-up findings go in [GAMEPLAY_FINDINGS.md](GAMEPLAY_FINDINGS.md).
+How the owner runs and records a lab session. The lab lives in `ZeusLab/` in this repository (see `ZeusLab/README.md`). Raw logs and saves stay there and are not committed. The cleaned-up findings go in [GAMEPLAY_FINDINGS.md](GAMEPLAY_FINDINGS.md).
 
 ## 1. Starting an experiment
 
