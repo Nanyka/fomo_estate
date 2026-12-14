@@ -1,10 +1,10 @@
 # Zeus lab: experiment protocol (LAB-003)
 
-How the owner runs and records a lab session. Raw logs and saves stay in `lab/` (gitignored). The cleaned-up findings go in [GAMEPLAY_FINDINGS.md](GAMEPLAY_FINDINGS.md).
+How the owner runs and records a lab session. The lab lives outside this repository, in `~/Desktop/Projects/ZeusLab` (its own git repo; see its README.md). Raw logs and saves stay there. The cleaned-up findings go in [GAMEPLAY_FINDINGS.md](GAMEPLAY_FINDINGS.md).
 
 ## 1. Starting an experiment
 
-Double-click a launcher in Finder, in `fomo_estate/lab/Launchers/`:
+Double-click a launcher in Finder, in `ZeusLab/Launchers/`. **Play Zeus - original game (no lab)** starts normal Zeus with no panel, filters or logging. The lab launchers are:
 
 | Launcher | What changes |
 |---|---|
@@ -17,7 +17,7 @@ Double-click a launcher in Finder, in `fomo_estate/lab/Launchers/`:
 - Only **scheduled** events are filtered. Armies you raise, quests, ordinary trade and anything already under way still happen.
 - A Terminal window opens beside the game. It shows the run name and the log file, and any error that stops the lab from starting.
 
-**Custom mixes (LAB-004).** From Terminal, run for example `lab/run.sh 0 "mythology=off"`. The switches are `invasions`, `mythology` and `marketEvents`, each `=on` or `=off`. A wrong name stops the game with a readable message.
+**Custom mixes (LAB-004).** From Terminal, run for example `ZeusLab/run.sh 0 "mythology=off"`. The switches are `invasions`, `mythology` and `marketEvents`, each `=on` or `=off`. A wrong name stops the game with a readable message.
 
 **In the game.** The lab panel sits at the top left.
 - Click it, or press F8 (fn+F8 on a Mac keyboard), to switch between compact, expanded and hidden.
@@ -88,7 +88,7 @@ A0 is about enjoyment and A1 about the mechanics behind it. Their impressions ar
 
 Repeat the session for phases 1, 2 and 3, each time from the same `LAB-A-start` save, one run per launch.
 
-Each run writes `lab/logs/phase-N-<time>.csv` with the columns `phase, year, month, day, kind, id, label, population, drachmas`:
+Each run writes `ZeusLab/logs/phase-N-<time>.csv` with the columns `phase, year, month, day, kind, id, label, population, drachmas`:
 
 | `kind` | Meaning |
 |---|---|

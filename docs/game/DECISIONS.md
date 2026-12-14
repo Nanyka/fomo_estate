@@ -6,6 +6,16 @@ Roles (agreed 14 Dec 2026): the owner has final authority and playtests. ChatGPT
 
 ---
 
+## DEC-007: ZeusLab is a standalone project
+
+- **Date:** 14 Dec 2026
+- **Decided by:** the owner
+- **Decision:** the lab lives in `~/Desktop/Projects/ZeusLab`, its own git repository, outside fomo_estate.
+  - It has a self-contained runnable `Game/` folder: the eZeus runtime and program with all libraries bundled, plus the owner's GOG files. It doesn't need the eZeus source or Homebrew.
+  - Our engine changes are kept as `patches/` on upstream eZeus 4a52021. `build.sh` recreates the source from those when needed.
+  - Game files, the source checkout and raw logs are never committed.
+- **Reason:** keep fomo_estate small (it shrank from 3.4 GB to 109 MB) and free of GPL code and licensed game files. It also means the lab keeps running if the eZeus source is deleted.
+
 ## DEC-006: Keep the simulation's underlying dependencies
 
 - **Date:** 14 Dec 2026

@@ -1,6 +1,6 @@
 # Gameplay findings from the Zeus lab
 
-Cleaned-up findings from owner playtests, following [LAB_PROTOCOL.md](LAB_PROTOCOL.md). Raw logs, saves and local notes stay in `lab/` (`lab/LABLOG.md`).
+Cleaned-up findings from owner playtests, following [LAB_PROTOCOL.md](LAB_PROTOCOL.md). Raw logs, saves and local notes stay in ZeusLab (`~/Desktop/Projects/ZeusLab`, `LABLOG.md`).
 
 Each finding records: the date, the scenario and save, the experiment configuration and CSV file, what was observed, the owner's interpretation, the owner's ratings, and the design implication for Sold Out.
 

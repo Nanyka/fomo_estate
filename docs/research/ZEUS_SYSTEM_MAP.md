@@ -1,10 +1,10 @@
 # eZeus gameplay system map (for cutting Zeus down and adding property development)
 
-Source: `lab/eZeus` on branch `lab`, working tree as of 14 December 2026. The base commit is `0b074b6`. Uncommitted lab instrumentation is in `engine/egameboard.cpp`, `gameEvents/egameevent.cpp`, `main.cpp` and `widgets/egamewidget*.cpp`.
+Source: the eZeus fork in ZeusLab (`ZeusLab/source`, branch `lab`), as of 14 December 2026. The base is commit `0b074b6`. The lab instrumentation, since committed as ZeusLab `patches/0002`, is in `engine/egameboard.cpp`, `gameEvents/egameevent.cpp`, `main.cpp` and `widgets/egamewidget*.cpp`.
 
-All paths are relative to `lab/eZeus/`. Line numbers refer to that working tree, and they shift if the lab patch changes. `build/` was ignored. The document describes eZeus (GPL v3) code but reproduces none of it: only identifiers and file:line pointers appear. "Not found" means a targeted grep or read found nothing. "Unclear" means the code was not traced far enough to be sure.
+All paths are relative to `ZeusLab/source/`. Line numbers refer to that working tree, and they shift if the lab patch changes. `build/` was ignored. The document describes eZeus (GPL v3) code but reproduces none of it: only identifiers and file:line pointers appear. "Not found" means a targeted grep or read found nothing. "Unclear" means the code was not traced far enough to be sure.
 
-Corrections to `lab/CODEMAP.md` (it is at `lab/eZeus/lab/CODEMAP.md`):
+Corrections to `lab/CODEMAP.md` (it is at `ZeusLab/source/lab/CODEMAP.md`):
 - `eGameEvent::handleNewDate` is at `gameEvents/egameevent.cpp:303`. The lab filter is at :309-321.
 - `eGameBoard::incTime` is at `engine/egameboard.cpp:2247`, and the goal check is at :2458-2473 (not 2453).
 - The AI attack block is at `engine/eboardcity.cpp:536-590`.
