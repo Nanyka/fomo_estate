@@ -1,0 +1,52 @@
+:root {
+  --surface: #ffffff; --surface-2: #f6f6f4; --line: #e4e4e4; --text: #191919; --text-2: #666666;
+  --blue: #257de0; --aqua: #00b894; --orange: #f47230; --yellow: #f2a600; --grey: #9c9c9c; --violet: #6a4ce2;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-2); height: 100vh; display: flex; flex-direction: column; }
+button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; }
+button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+button.primary:disabled { background: #b6d5f8; border-color: #b6d5f8; cursor: not-allowed; }
+button.ghost { background: transparent; }
+#topbar { display: flex; align-items: center; gap: 22px; padding: 10px 18px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { font-weight: 700; font-size: 18px; }
+.tag { font-weight: 500; font-size: 11px; color: var(--text-2); border: 1px solid var(--line); border-radius: 10px; padding: 1px 7px; margin-left: 6px; }
+.stat { display: flex; flex-direction: column; }
+.stat .k { font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.stat .v { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.spacer { flex: 1; }
+main { flex: 1; display: flex; min-height: 0; }
+#stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; min-width: 0; }
+#map { background: var(--surface); border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+#legend { display: flex; gap: 16px; margin-top: 8px; font-size: 12px; color: var(--text-2); flex-wrap: wrap; justify-content: center; }
+#legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+#panel { width: 340px; background: var(--surface); border-left: 1px solid var(--line); padding: 16px 18px; overflow-y: auto; }
+#panel h2 { font-size: 16px; margin: 0 0 4px; }
+#panel h3 { font-size: 13px; margin: 18px 0 6px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+#panel p { margin: 6px 0; font-size: 14px; line-height: 1.45; }
+#panel .muted { color: var(--text-2); font-size: 13px; }
+#panel .err { color: #b3261e; font-size: 13px; }
+#panel label { display: block; font-size: 13px; margin: 12px 0 4px; font-weight: 600; }
+#panel select, #panel input[type=number] { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; }
+#panel input[type=range] { width: 100%; }
+.seg { display: flex; gap: 6px; }
+.seg button { flex: 1; }
+.seg button.on { border-color: var(--blue); color: var(--blue); font-weight: 600; background: #eef5fe; }
+table.kv { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.kv td { padding: 4px 0; border-bottom: 1px solid var(--line); }
+table.kv td:last-child { text-align: right; font-weight: 600; }
+.actions { display: flex; gap: 8px; margin-top: 16px; }
+.actions button { flex: 1; }
+#bottom { background: var(--surface); border-top: 1px solid var(--line); padding: 10px 18px 14px; }
+#progress-row { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+#progress-text { flex: 1; font-size: 14px; }
+#speed button { padding: 4px 10px; font-size: 13px; }
+#speed button.on { border-color: var(--blue); color: var(--blue); font-weight: 600; }
+#bar { position: relative; height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+#bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--blue); border-radius: 5px; transition: width .1s linear; }
+#bar-cap { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text); display: none; }
+#research { position: fixed; right: 360px; top: 70px; width: 470px; max-height: calc(100vh - 160px); overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: 14px 16px; font-size: 13px; }
+#research h3 { margin: 4px 0 8px; font-size: 14px; }
+#research canvas { width: 100%; height: 180px; display: block; margin: 6px 0 10px; }
+#research .note { color: var(--text-2); font-size: 12px; }

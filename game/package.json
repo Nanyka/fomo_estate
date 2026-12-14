@@ -1,0 +1,26 @@
+{
+  "name": "fomo-estate-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FOMO Estate / Sold Out: browser game and economic kernel (model v0.3)",
+  "scripts": {
+    "fixtures": "python3 tools/make_fixtures.py",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "fe013": "tsx tools/fe013.ts && python3 tools/plot_fe013.py"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@stdlib/math-base-special-erfc": "^0.2.5"
+  }
+}

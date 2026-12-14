@@ -1,0 +1,9 @@
+{
+  "id": "research_reference_visible",
+  "family": "research_reference",
+  "description": "Model v0.3 worked example (Section 3.10), live application count visible (a = omega*J = 1.5). Expected: equilibria 0.088 (stable), 0.4806 (unstable), 0.912 (stable).",
+  "N": 100, "T": 5, "n0": 0, "seed": 1,
+  "behaviour": { "beta": 2, "J": 1.5, "omega": 1, "c0": 0, "avail": "ration", "signal": "apps" },
+  "contract": { "deposit": null, "commitCost": 0, "spotPremium": 0, "chi": 0 },
+  "research": { "K": 60, "distribution": { "kind": "discrete", "values": [2, -2.6], "probs": [0.5, 0.5] } }
+}

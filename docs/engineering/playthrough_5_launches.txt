@@ -1,0 +1,18 @@
+Develop: central standard at plot 2,4, 20 homes, cost €2,200,000
+launch | released | price | applications | lottery losers | withdrawals | launch sales | later sales | revenue | profit | cash after
+#1 | 4 | €150,000 | 87 | 83 | 62 | 4 | 0 | €600,000 | €160,000 | €1,400,000
+#2 | 4 | €145,000 | 89 | 85 | 36 | 4 | 0 | €580,000 | €140,000 | €1,980,000
+#3 | 4 | €140,000 | 88 | 84 | 31 | 4 | 0 | €560,000 | €120,000 | €2,540,000
+#4 | 4 | €135,000 | 88 | 84 | 32 | 4 | 0 | €540,000 | €100,000 | €3,080,000
+#5 | 4 | €130,000 | 94 | 90 | 34 | 4 | 0 | €520,000 | €80,000 | €3,600,000
+Totals: cash €3,600,000, revenue €2,800,000, realised profit €600,000, inventory at cost €0, sold 20/20; reconcile OK
+
+Ledger:
+opening      dev - launch - units 0 cash €3,000,000 costOfSales €0
+land         dev 0 launch - units 20 cash €-500,000 costOfSales €0
+construction dev 0 launch - units 20 cash €-1,700,000 costOfSales €0
+sale_launch  dev 0 launch 1 units 4 cash €600,000 costOfSales €440,000
+sale_launch  dev 0 launch 2 units 4 cash €580,000 costOfSales €440,000
+sale_launch  dev 0 launch 3 units 4 cash €560,000 costOfSales €440,000
+sale_launch  dev 0 launch 4 units 4 cash €540,000 costOfSales €440,000
+sale_launch  dev 0 launch 5 units 4 cash €520,000 costOfSales €440,000

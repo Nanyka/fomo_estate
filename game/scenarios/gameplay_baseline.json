@@ -1,0 +1,36 @@
+{
+  "id": "gameplay_baseline",
+  "family": "gameplay_baseline",
+  "description": "M1 provisional gameplay calibration (product decisions A-E, Sprint 1B). Binding contract, normal valuations, 100 fresh buyers per launch.",
+  "N": 100, "T": 5, "n0": 0, "seed": 7,
+  "behaviour": { "beta": 2, "J": 1.5, "omega": 1, "c0": 0, "avail": "ration", "signal": "apps" },
+  "contract": { "deposit": null, "commitCost": 0, "spotPremium": 0, "chi": 0 },
+  "market": {
+    "modelUnitEur": 10000,
+    "V0": 10,
+    "locations": {
+      "peripheral": { "valuePremium": 0, "landCostPerUnit": 1.0 },
+      "central":    { "valuePremium": 2, "landCostPerUnit": 2.5 },
+      "waterfront": { "valuePremium": 4, "landCostPerUnit": 4.5 }
+    },
+    "qualities": {
+      "basic":    { "valuePremium": 0, "buildCostPerUnit": 7.0 },
+      "standard": { "valuePremium": 2, "buildCostPerUnit": 8.5 },
+      "premium":  { "valuePremium": 4, "buildCostPerUnit": 10.5 }
+    },
+    "sigma": 1.0,
+    "unitsPerDevelopment": 20,
+    "openingCashEur": 3000000,
+    "priceStepEur": 1000,
+    "map": [
+      "PPP.PPP.PP",
+      "PPP.PPP.PP",
+      "..........",
+      "CCC.CCS.CC",
+      "CCC.CCC.CC",
+      "..........",
+      "WWW.WWW.WW",
+      "~~~~~~~~~~"
+    ]
+  }
+}
