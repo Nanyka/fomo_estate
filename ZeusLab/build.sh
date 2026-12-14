@@ -12,18 +12,7 @@ LAB="$(cd "$(dirname "$0")" && pwd)"
 SRC="$LAB/source"
 BUILD="$SRC/build"
 BIN="$LAB/Game/eZeus/Bin"
-UPSTREAM=https://github.com/MaurycyLiebner/eZeus.git
-BASE=4a520211138e59215c1bfde768a80faa9f37e49b   # upstream commit the patches apply to
-
-if [ ! -d "$SRC/.git" ]; then
-  echo "source/ missing: cloning upstream eZeus at ${BASE:0:7} and applying patches/"
-  git clone -q "$UPSTREAM" "$SRC"
-  git -C "$SRC" checkout -q -b lab "$BASE"
-  git -C "$SRC" -c user.name="ZeusLab" -c user.email="zeuslab@localhost" am -q "$LAB"/patches/*.patch
-else
-  rm -f "$LAB"/patches/*.patch
-  git -C "$SRC" format-patch -q -o "$LAB/patches" "$BASE..lab"
-fi
+bash "$LAB/prepare-source.sh"   # clone upstream + patches, or refresh patches/
 
 cmake -S "$SRC" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES=arm64 \
   -DSDL2MIXER_OPUS=OFF -DSDL2MIXER_MOD=OFF -DSDL2MIXER_FLAC=OFF -DSDL2MIXER_WAVPACK=OFF \

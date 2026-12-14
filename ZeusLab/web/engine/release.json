@@ -1,0 +1,38 @@
+{
+ "zeuslabVersion": "web-2026.12.14",
+ "upstream": {
+  "repository": "https://github.com/MaurycyLiebner/eZeus",
+  "revision": "4a520211138e59215c1bfde768a80faa9f37e49b"
+ },
+ "patches": [
+  {
+   "file": "0001-Add-lab-code-map-for-subsystem-flags.patch",
+   "sha256": "5d55cbcb6cf7aef6478077dfa3f7b0ebc6b206f2aa1e6dad99a98c5257835562"
+  },
+  {
+   "file": "0002-Add-research-lab-event-filters-CSV-logging-and-in-ga.patch",
+   "sha256": "e9dc95e8f62141d4aafa13f9eb6fc625027a16b3d633e5e072a0d80453d40e9b"
+  },
+  {
+   "file": "0003-ZeusLab-EZEUS_HOME-runtime-folder-and-absolute-zeus_.patch",
+   "sha256": "35bdc122b5040397a60e039547311e2252537dcdb1199922d0fbd42c0db0b950"
+  },
+  {
+   "file": "0004-ZeusLab-web-WebAssembly-Emscripten-support.patch",
+   "sha256": "5af1751d0842c942f9aac2031e045cab67cce571983b7e3d3c35a1dfdc16ba19"
+  },
+  {
+   "file": "0005-ZeusLab-WEB-010-frame-timing-A-B-scheduler-EZEUS_SCH.patch",
+   "sha256": "128682a2f1ec443a8bdbe44ea6e50a16f12ed150a1c3c6377eabedd44b7a944f"
+  }
+ ],
+ "sourceLabCommit": "907baac55d246f5241a6fe3549ab8194145612fc",
+ "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 7.0.5-git",
+ "wasmSha256": "ba8ee92e77190f2342497610d1d5017bd9e3fd19a9371a8abc5ed4b63a7c85b5",
+ "jsSha256": "2dc2716e308badb67a9c718939ba28fd66bd99cdf5e429da789ae9fdce0a9f51",
+ "buildDate": "2026-12-14T18:46:52",
+ "resourceSchemaVersion": 1,
+ "saveFormatVersion": 3,
+ "reproduce": "bash prepare-source.sh && bash build-web.sh all  (produces the same wasmSha256)",
+ "license": "GPL-3.0 (eZeus); source = upstream revision + patches/ in this repository"
+}

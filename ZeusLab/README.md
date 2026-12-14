@@ -2,6 +2,20 @@
 
 The research lab for FOMO Estate / Sold Out. It is a modified build of eZeus (an open-source version of *Zeus: Master of Olympus*), used to cut Zeus down step by step and prototype Sold Out mechanics inside it. It sits inside the fomo_estate repository but stands on its own: `Game/` runs without the eZeus source, and nothing here goes into the production game (`game/`).
 
+## Teammates: play in your browser (Mac or Windows)
+
+1. Get the repository (`git clone` / `git pull`). No compiler or other install is needed: the engine is prebuilt in `web/engine/`.
+2. Double-click **`Play ZeusLab.command`** (Mac) or **`Play ZeusLab.bat`** (Windows). Your browser opens ZeusLab. Keep the small window open while you play.
+3. First time only: click **Select your Zeus + Poseidon folder** and choose your own game folder. If it does not contain the eZeus runtime (`interface.e`, `i30.e`, ...), the page asks for that folder too. The files are copied into your browser's storage on this computer and never sent anywhere.
+4. Choose **Play Zeus** or a **Research Lab** phase and press **Start**. Next time it starts straight away.
+
+- Saves stay in your browser. **Export saves** / **Import saves** move them between browsers or computers.
+- Use the same browser each time. The launcher always uses the same address, so your saves and prepared files are kept.
+- Still needed: your own Zeus + Poseidon (GOG), plus the eZeus runtime folder until ZeusLab can generate it from the game itself (WEB-003B, in progress).
+- Mac: the first `git` use installs Apple's command line tools, which include `python3`. Windows: uses built-in PowerShell only (not yet tested on a Windows machine).
+
+Developers: `bash build-web.sh all` (needs `brew install emscripten`; works on a fresh checkout), then `bash build-release.sh` (verifies the clean website package) and `bash publish-engine.sh` (updates `web/engine/` for teammates). The same patches give a byte-identical engine (see `web/engine/release.json`).
+
 ## Folders
 
 | Path | What it holds | In git? |

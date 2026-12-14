@@ -7,6 +7,7 @@ LAB="$(cd "$(dirname "$0")" && pwd)"
 SRC="$LAB/source"; OUT="$LAB/web/build"; OBJ="$OUT/obj"
 STEP="${1:-all}"
 command -v em++ >/dev/null || { echo "Emscripten not found (brew install emscripten)"; exit 1; }
+bash "$LAB/prepare-source.sh"   # fresh checkout: clone upstream + apply patches
 mkdir -p "$OBJ"
 
 PORTS=(-sUSE_SDL=2 -sUSE_SDL_IMAGE=2 "-sSDL2_IMAGE_FORMATS=[\"png\",\"jpg\"]" -sUSE_SDL_TTF=2 -sUSE_SDL_MIXER=2)
