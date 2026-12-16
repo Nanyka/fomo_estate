@@ -1,0 +1,1 @@
+const MINOTAUR={"name":"Minotaur","rubble":"Rubble","description":"This building, once a fine and beautiful structure, has been reduced to dust.","aggression":0,"rangeByLevel":[3,5,5,6,8],"legs":[[19656,19657,19886,20115,20344,20573,20802],[20802,20801,20800,20799,20798,20797,20796,21023]],"attack":50,"health":{"civilian":10,"herd":15,"actor":100,"goat":6}};

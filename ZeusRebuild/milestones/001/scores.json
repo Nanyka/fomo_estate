@@ -1,0 +1,92 @@
+[
+  {
+    "id": "entry",
+    "region": [
+      0,
+      60,
+      838,
+      678
+    ],
+    "close": 464474,
+    "exact": 1710,
+    "pixels": 568164,
+    "avg": 7.714,
+    "money": 15000,
+    "price": 0
+  },
+  {
+    "id": "ghost",
+    "region": [
+      560,
+      374,
+      270,
+      182
+    ],
+    "close": 37244,
+    "exact": 2,
+    "pixels": 49140,
+    "avg": 8.712,
+    "money": 15000,
+    "price": 15
+  },
+  {
+    "id": "drag",
+    "region": [
+      154,
+      360,
+      684,
+      378
+    ],
+    "close": 195171,
+    "exact": 54,
+    "pixels": 258552,
+    "avg": 9.984,
+    "money": 15000,
+    "price": 150
+  },
+  {
+    "id": "row",
+    "region": [
+      154,
+      360,
+      684,
+      378
+    ],
+    "close": 195128,
+    "exact": 64,
+    "pixels": 258552,
+    "avg": 9.912,
+    "money": 14850,
+    "price": 0
+  },
+  {
+    "id": "rows",
+    "region": [
+      154,
+      360,
+      684,
+      378
+    ],
+    "close": 181605,
+    "exact": 64,
+    "pixels": 258552,
+    "avg": 12.454,
+    "money": 14700,
+    "price": 0
+  },
+  {
+    "id": "trade",
+    "region": [
+      160,
+      220,
+      640,
+      240
+    ],
+    "close": 98793,
+    "exact": 3,
+    "pixels": 153600,
+    "avg": 12.656,
+    "money": 14784,
+    "price": 0
+  }
+]

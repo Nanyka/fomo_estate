@@ -1,0 +1,50 @@
+"""Generate an offline index. No local server or fetch calls are needed."""
+import json, hashlib, re, sys, os
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+from html import escape
+def read(path):return json.loads(path.read_text())
+def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+original=read(root/'reference/origin.json')
+for key,entry in original['frames'].items():
+ if digest(root/'reference'/(key+'.png'))!=entry['sha256']:
+  raise ValueError(f'The original {key} image changed')
+extra=read(root/'reference/arrivals.json')['frames']
+for key,entry in extra.items():
+ if digest(root/'reference'/entry['file'])!=entry['sha256']:
+  raise ValueError(f'The original {key} image changed')
+builds=[]
+for folder in sorted((root/'milestones').iterdir()):
+ if not folder.is_dir() or not re.fullmatch('[0-9]{3}',folder.name):continue
+ notes=read(folder/'notes.json')
+ scores=read(folder/'scores.json')
+ for key in ('title','date','notes'):notes[key]=escape(notes[key])
+ for record in scores:
+  key=record['id']
+  if key not in original['frames'] and key not in extra:raise ValueError(key)
+  record['hash']=digest(folder/(key+'.png'))
+  if not 0<=record['exact']<=record['close']<=record['pixels']:raise ValueError(record)
+ manifest=folder/'files.json'
+ files={p.relative_to(folder).as_posix():digest(p) for p in sorted(folder.rglob('*')) if p.is_file() and p!=manifest and not p.name.startswith('.') and '__pycache__' not in p.parts}
+ files['@original']=digest(root/'reference/origin.json')
+ if any(s['id'] in extra for s in scores):
+  files['@arrivals']=digest(root/'reference/arrivals.json')
+ if manifest.exists() and read(manifest)!=files:raise ValueError('Frozen checkpoint changed in '+folder.name)
+ if not manifest.exists() and '--check' in sys.argv:raise ValueError('Missing manifest for '+folder.name)
+ if not manifest.exists():manifest.write_text(json.dumps(files,indent=2)+'\n')
+ builds.append(dict(id=folder.name,**notes,results={s['id']:s for s in scores}))
+scenes=read(root/'reference/checkpoints.json')
+if set(s['id'] for s in scenes)!=set(original['frames']):raise ValueError('Review the list of screenshots')
+where=next(i for i,s in enumerate(scenes) if s['id']=='trade')
+for i,(key,f) in enumerate(extra.items()):
+ scenes.insert(where+i,dict(id=key,kind='Population',label=f['label'],hint=f"{f['seconds']} s · "+f['hint'],file=f['file']))
+payload={'builds':builds,'scenes':scenes}
+output=root/'milestones/history.js'
+body='const HISTORY='+json.dumps(payload,separators=(',',':'))+';\n'
+if '--check' in sys.argv:
+ if not output.exists() or output.read_text()!=body:raise ValueError('History index is out of date')
+elif not output.exists() or output.read_text()!=body:
+ dest=output.with_suffix('.tmp')
+ dest.write_text(body)
+ os.replace(dest,output)
+print(f"{len(builds)} builds, {len(scenes)} reference screens, {sum(len(b['results']) for b in builds)} measured comparisons")

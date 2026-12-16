@@ -1,0 +1,62 @@
+[
+  {
+    "id": "title",
+    "kind": "Front end",
+    "label": "Main menu",
+    "hint": "Game selection and leader registration."
+  },
+  {
+    "id": "campaign",
+    "kind": "Front end",
+    "label": "Adventure list",
+    "hint": "Athens through the Ages selected in the campaign list."
+  },
+  {
+    "id": "briefing",
+    "kind": "Front end",
+    "label": "Episode briefing",
+    "hint": "Unlikely Beginnings, the first Athens episode."
+  },
+  {
+    "id": "entry",
+    "kind": "Athens",
+    "label": "Opening terrain",
+    "hint": "The initial camera, terrain, elevation and road, below the pause banner."
+  },
+  {
+    "id": "ghost",
+    "kind": "Housing",
+    "label": "Housing preview",
+    "hint": "Hover beside the road. The green stakes show a valid two-by-two site."
+  },
+  {
+    "id": "drag",
+    "kind": "Housing",
+    "label": "Drag ten plots",
+    "hint": "Ten lots are in the preview. The treasury stays unchanged until release."
+  },
+  {
+    "id": "row",
+    "kind": "Housing",
+    "label": "Release to build",
+    "hint": "The first row costs 150 Dr. The red site is already occupied."
+  },
+  {
+    "id": "rows",
+    "kind": "Housing",
+    "label": "Two rows",
+    "hint": "Twenty vacant lots line the road. The second row costs another 150 Dr."
+  },
+  {
+    "id": "trade",
+    "kind": "Distribution",
+    "label": "Market district",
+    "hint": "A Food Vendor occupies the middle space. The Trading Post has fifteen empty bays. Nearby foundations are absent from this isolated test."
+  },
+  {
+    "id": "orders",
+    "kind": "Distribution",
+    "label": "Trade orders",
+    "hint": "The original Trading Post order panel with fleece available."
+  }
+]

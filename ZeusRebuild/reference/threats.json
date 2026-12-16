@@ -1,0 +1,41 @@
+{
+  "game": {
+    "Save/Kleon/autosave_history.sav": "8b5602568af050179a0225f3646f7a71d524619569c16ebd5c1231261785469d",
+    "Save/Kleon/A12may799.sav": "b25be02e8bcd5472580b59bb9a9fe47094b1122dc1c7eeb285356c45d667ce2a",
+    "Adventures/@Athens through the Ages.pak": "4aca1287bc399f24a0b724ff73b42d4fb21ec3aa4c6851e129833ef390b580da",
+    "Zeus_Text.eng": "ef75469a05947c367c46a4d195c849779987f6f0f70bbf70a3a1d2744d3b9339",
+    "Zeus.exe": "382bcd286192a06eb8fdc45f5c37390a19999f5db9c940c3ce2dfcd775e90a57",
+    "Model/Figure_model_easy.txt": "f11c6b47495aaa9a3c62b5c486868d07a4b9490f0d4554b312549932b2727409",
+    "DATA/destruction.sg3": "692a60c091ef977fd13beefd5a44c4cf96d3453579dd10dd3cdd0a16660d6cff",
+    "DATA/destruction.555": "3cfb9b327109938eec3d51005b0a9cbf365458b6c616d716db7e969753b420be",
+    "DATA/zeus_minotaur.sg3": "cee2067744c7dca26a95397de104a4232d27c437ae1ad71021a0b09f247d606f",
+    "DATA/zeus_minotaur.555": "6b5fcd3e51d26e8d244cf9f3808c17579063d5e9378dd3061523b46cd6f8d6f8",
+    "Model/monster_behavior_Easy.txt": "230b566e0e7f3c0267c16cc08e29dee94cca698c3dd3f0b4eaa55782ebcef3ef",
+    "Model/monster_behavior_Hard.txt": "1eabf3e53c3868852a77a8df68b531dbeecd4e0966310498fb6af805de17fe1b",
+    "Model/monster_behavior_Normal.txt": "2bb7019245b14588500d4edcfd7cc98e214567743faba5d088aaaed8d181c9f6",
+    "Model/monster_behavior_VeryHard.txt": "b30a2a88b2ffc40dabea27cc3ec30da462d684d616646091abcbc97a00ba3011",
+    "Model/monster_behavior_Veryeasy.txt": "da1042c73e248acd7269d662ba5f9ef46962da0b61489d221f82e0ee65aef56d",
+    "Audio/Wavs/collapse.wav": "9040e60faee42e56fd1a4e7b0fc8ca06795d44a65a2d811c639f3cc33cf6cbca",
+    "Audio/Wavs/M_minotaur_atk1.wav": "f7c3b4a0a423cf77664a19d97525476150c391502a4ff9c728c3adac59baeb08",
+    "Audio/Wavs/M_minotaur_atk2.wav": "9416d91020cff39f1dc22feb29a16a1d63b23546ef3c50ec8bfdbb32564e35bc",
+    "Audio/Wavs/M_minotaur_atk3.wav": "82a49597421af8920da2bb4b5f51f0f10ce05e214542bb3006dc7f10178f343f",
+    "Audio/Wavs/M_minotaur_atk4.wav": "9a60469984dd5e89758142483a0d98f306ab0eefbd0db0d1a996b35f13ecccbb"
+  },
+  "terrain": {
+    "111-minotaur-site.png": "bc39f98e59ac62eda557ff1e41fa614355049cb52c8bdaefdaecca6b7c5aa6d9"
+  },
+  "frames": {
+    "patrol": {
+      "original": "112-tab342.png",
+      "sha256": "bf79366ecbd658f601b4dff758c5bc826ad203c6113070a27ac7fc7a5a77d9e0",
+      "label": "Minotaur patrol",
+      "hint": "The paused creature in September. Grass placement is calibrated from the earlier empty meadow. Press P in the playable view to resume."
+    },
+    "rubble": {
+      "original": "116-rubble-info.png",
+      "sha256": "533fcaee853a361e8ab758c7db7ba40b7214c99e22f41eef9fc7850d43f94416",
+      "label": "Inspect the ruins",
+      "hint": "The original College collapsed before the Minotaur arrived. This compares the same inspection panel used for new ruins."
+    }
+  }
+}

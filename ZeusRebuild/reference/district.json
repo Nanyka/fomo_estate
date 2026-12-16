@@ -1,0 +1,27 @@
+{
+  "game": {
+    "Save/Kleon/autosave_history.sav": "8b5602568af050179a0225f3646f7a71d524619569c16ebd5c1231261785469d",
+    "Save/Kleon/A12may799.sav": "b25be02e8bcd5472580b59bb9a9fe47094b1122dc1c7eeb285356c45d667ce2a",
+    "Model/Zeus_Model_Easy.txt": "4bc165c8c826ca43f594322df792e1ef40d190a62719b544fd7385385a0e1434"
+  },
+  "frames": {
+    "fountains": {
+      "original": "050-fountains.png",
+      "sha256": "f231603e2fb857dbcc62e47be4284afad61f6f0f30151df66945c110dbb8e5b1",
+      "label": "Fountains",
+      "hint": "Two fountains beside the new 25-tile road, before residents arrive."
+    },
+    "granary": {
+      "original": "058-agora-list.png",
+      "sha256": "26bff9482ed51deff8e7c06b70841582129bfccd21a58eb7a27aa17d1fe440c6",
+      "label": "Granary and maintenance",
+      "hint": "A Granary and Maintenance Office now face the same street."
+    },
+    "pasture": {
+      "original": "078-goats.png",
+      "sha256": "833e9d303e3334b2979c45cc1c711f32e4f41a85ec5d9fbbfe3ccc80214ec9aa",
+      "label": "Western meadow",
+      "hint": "The western Dairy before placing goats. The other district buildings are outside this isolated test."
+    }
+  }
+}

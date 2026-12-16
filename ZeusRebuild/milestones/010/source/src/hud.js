@@ -1,0 +1,256 @@
+'use strict';
+// Positions in the 1024 x 768 city window. The same hit rectangles drive the
+// live page and the full-screen comparisons. No captured screen is drawn here.
+const CityView=(()=>{
+ const tabs=['Population','Husbandry','Industry','Distribution','Hygiene/Safety','Administration',
+   'Culture','Mythology','Military','Aesthetics','Overview'];
+ const icons=[1323,1327,1331,1335,1339,1343,1347,1351,1355,1359,1319];
+ const names={...Services.names,rubble:'Rubble',house:'Common Housing',road:'Road',block:'Roadblock',clear:'Clear Land',
+   undo:'Undo',philosophy:'Philosophy',plays:'Drama',herds:'Herding',markets:'Agoras',trading:'Trade',
+   store:'Storehouse',infirmary:'Infirmary',watch:'Watchpost',wine:'Wine Vendor',messages:'Messages',
+   briefing:'Episode Goals',rotate:'Rotate',world:'World map',radar:'Radar',summary:'Overview',lens:'View city'};
+ const groups={philosophy:['college','podium'],plays:['drama','theater'],herds:['dairy','goat'],
+   markets:['agora','food','wine'],trading:['post']};
+ const builds={0:[[1504,'house']],1:[,,[1516,'herds']],3:[[1531,'granary'],[1534,'store'],[1537,'markets'],[1540,'trading']],
+   4:[[1546,'fountain'],[1552,'infirmary'],[1543,'maintenance'],[1549,'watch']],
+   6:[[1567,'philosophy'],,[1573,'plays']]};
+ const views=[
+   [['Supplies','food']],[['husbandry','food']],[['industry']],[['Distribution','food']],
+   [['water','water'],['hygiene'],['hazards','maintenance'],['unrest']],[['taxes']],
+   [['philosophers','philosopher'],['athletes'],['actors','actor'],['competitors'],['all culture','culture']],
+   [['immortals']],[['security']],[],[]
+ ];
+ const menus={
+   file:[['Opening terrain','entry'],['First arrivals','arrivals'],['Food delivery','delivery'],['Culture district','culture'],
+         ['Philosophy menu','philosophy'],['Building lab','lab'],['Compare screens','compare'],['Main menu','main'],['Trade orders','orders'],['Homesteads','homesteads']],
+   options:[['Pause / resume','pause'],['Normal speed','1'],['Double speed','2'],['Four times speed','4'],['Center view','center'],['Toggle sound (M)','sound']],
+   help:[['Controls','controls'],['Culture and housing','guide'],['City census','census'],['Episode Goals (G)','goals'],['Distribution (D)','distribution']]
+ };
+ const buttons=[[887,435,1275,'road'],[922,435,1279,'block'],[954,435,1283,'clear'],[986,435,1287,'undo'],
+   [984,478,1291,'messages'],[849,565,1267,'briefing'],[883,565,1235,'rotate'],[953,565,1271,'world'],
+   [995,280,1295,'lens'],[889,0,1493,'summary'],[951,0,1497,'radar']];
+ function state(id,city){
+   const replay=id==='philosophy'||id==='venues';
+   const supply=id==='store'||id==='agoras';
+   return {id,supply,fleece:id!=='athens'&&!supply,post:id==='orders'?Trade.sites(city)[0]:null,undoLimit:id==='orders'||supply?city.orders.length-Number(supply):0,partner:null,partners:[],
+     tradeNews:id==='orders',tab:replay||id==='culture'?6:id==='delivery'||id==='homesteads'||supply?3:0,menu:id==='agoras'?'markets':id==='philosophy'?'philosophy':null,
+     paused:replay||supply||id==='roofs'||id==='street',speed:1,tool:id==='store'?'store':id==='venues'?'podium':null,hover:id==='agoras'?'markets':id==='orders'?'toggle:fleece':null,pressed:null,info:null,radar:id!=='athens',letters:[],letter:null,message:id==='store'?'Build Agoras to distribute food.':'',time:id==='store'?2600:0};
+ }
+ function items(ui){
+   const hits=[];
+   const box=(key,x,y,w,h,frame,label)=>hits.push({key,x,y,w,h,frame,label});
+   box('file',0,0,49,26);box('options',49,0,76,26);box('help',125,0,52,26);
+   box('pause',713,0,125,26);
+   for(const [x,y,f,k] of buttons)box(k,x,y,...INTERFACE.rects[f].slice(2),f);
+   icons.forEach((f,i)=>box('tab'+i,844,22+i*41,44,40,f,tabs[i]));
+   views[ui.tab].forEach(([name],i)=>box('see'+i,888,50+20*i,128,18,1367,'See '+name));
+   if(ui.radar)box('mini',888,165,128,110);
+   (builds[ui.tab]||[]).forEach(([f,k],i)=>{
+     if(k!=='trading'||ui.letters.length||['orders','homesteads','delivery','culture','supply','dairy'].includes(ui.id))
+       box(k,888+(i%2)*70,i>1?379:324,58,42,f);
+   });
+   if(ui.menu==='messages')ui.letters.forEach((v,i)=>box('read:'+i,481,430+24*i,352,20,237,v.title));
+   if(ui.menu==='trading')ui.partners.forEach((v,i)=>box('post:'+v.id,481,480-32*ui.partners.length+24*i,352,20,237,'Trading Post: '+v.name));
+   const group=ui.menu==='trading'?null:ui.menu==='markets'&&ui.fleece?['agora','food','fleece','wine']:groups[ui.menu];
+   if(group)group.forEach((k,i)=>box('pick:'+k,481,480-32*group.length+24*i,352,20,237,names[k]));
+   if(menus[ui.menu])menus[ui.menu].forEach(([label,k],i)=>box('act:'+k,{file:4,options:48,help:123}[ui.menu],30+i*22,240,20,237,label));
+   return hits;
+ }
+ function hit(ui,x,y){
+   if(ui.dialog||ui.advisor)return Advisors.hit(ui,x,y);
+   if(ui.letter){
+     if(x>=17&&x<50&&y>=720&&y<761)return 'letterHelp';
+     return 'closeLetter';
+   }
+   if(ui.info)return 'dismiss';
+   if(ui.post)return OrdersPanel.hit(x,y,ui.orders)||'close';
+   const rects=items(ui);
+   for(let i=rects.length-1;i>=0;i--){
+     const r=rects[i];
+     if(x>=r.x&&y>=r.y&&x<r.x+r.w&&y<r.y+r.h)return r.key;
+   }
+   if(x>=0&&y>=30&&x<838&&y<768)return 'map';
+   return null;
+ }
+ const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+ const radarOrigin=cam=>[clamp(Math.round(cam[0])-50,18,116),clamp(Math.round(cam[1])-30,116,232)];
+ const camera=(x,y)=>[clamp(x,18,216),clamp(y,116,291)];
+ function renderer(render,newCanvas,sheet,letters){
+   const map=newCanvas(838,738),mc=map.getContext('2d');
+   const ground=newCanvas(262,456),g=ground.getContext('2d');
+   // The radar uses a two-pixel palette per cell. Select the pair with
+   // the variation field used by the Athens map, including the coast flags.
+   const colors={
+     grass:['ceaa5aceaa52','efc38cceaa7b','d6aa63d6aa73','e7c363c6aa52'],
+     scrub:['c6aa52c6a24a','9c8a39b59a4a'],
+     grove:['3951216b9231','4a69215a822a','6b9a42394921','426918395921'],
+     cliffs:['a5b2c65a718c','7b92a58ca2b5','a5b2c67b92a5','6b829c94a2b5'],
+     stone:['a5aaad7b8a8c','8c9a9c94a2a5','a5b2b58c9a9c','8492949ca2a5'],
+     deep:['18696b0f5963','1869730f595a','0f596318696b','18696b0f5963'],
+     coast:['317984316973','317984316973','317984316973','316973317984']
+   };
+   g.fillStyle='#135974';g.fillRect(0,0,262,456);
+   for(let i=0;i<ATHENS.tiles.length;i++){
+     const tile=ATHENS.tiles[i],flags=ATHENS.flags[i];
+     if(!tile)continue;
+     const v=ATHENS.variation[i]%8;
+     const color=flags&64?'decbbdcec3b5':flags&4?(flags&67108864?colors.deep:colors.coast)[v%4]:
+       flags&1?colors.grove[v%4]:flags&2?colors.cliffs[v%4]:flags&512?colors.stone[v%4]:
+       flags&128?colors.scrub[v%2]:colors.grass[v>>1];
+     const x=Athens.X(i)-Athens.Y(i)+131,y=Athens.X(i)+Athens.Y(i)+1;
+     g.fillStyle='#'+color.slice(0,6);g.fillRect(x,y,1,1);
+     g.fillStyle='#'+color.slice(6);g.fillRect(x+1,y,1,1);
+   }
+   function minimap(ctx,city){
+     const [a,b]=radarOrigin(city.cam);
+     ctx.drawImage(ground,a,b,128,110,888,165,128,110);
+     for(const order of city.orders)for(const obj of order.items){
+       ctx.fillStyle=obj.kind==='house'?(city.overlay==='distribution'?'#6b00ce':obj.residents?'#c60000':'#e58654'):obj.kind==='road'?'#decbbd':
+         ['college','podium','drama','theater'].includes(obj.kind)?'#6b00ce':'#100800';
+       for(const i of obj.cells){
+         const x=Athens.X(i)-Athens.Y(i)+131-a,y=Athens.X(i)+Athens.Y(i)+1-b;
+         if(x>=0&&x<127&&y>=0&&y<110)ctx.fillRect(888+x,165+y,2,1);
+       }
+     }
+     ctx.strokeStyle='#e12215';ctx.lineWidth=1;
+     ctx.strokeRect(888.5+Math.round(city.cam[0])-a,165.5+Math.round(city.cam[1])-b,27,49);
+   }
+   return function draw(ctx,city,ui){
+     const {tick,houses,services}=city.settlement;
+     const status=Settlement.status(city),report=Services.report(city);
+     const shortage=ui.supply&&!tick?0:(services?.sites||[]).reduce((n,o)=>n+Services.demand(o)-(o.staff||0),0);
+     function sprite(k,x,y,target=ctx){
+       const [u,v,w,h]=INTERFACE.rects[k];
+       target.drawImage(sheet,u,v,w,h,x,y,w,h);
+     }
+     const row=(frames,x,y)=>frames.forEach((id,j)=>sprite(id,x+16*j,y));
+     const text=(s,x,y,style,align)=>Lettering.draw(ctx,letters,s,x,y,style,align);
+     const center=(s,x,y,style='bar')=>text(s,x,y,style,'center');
+     const stripe=(f,n,x,y)=>row([f,...Array(n-2).fill(f+1),f+2],x,y);
+     function panel(x,y,w,h){
+       for(let r=0;r<h;r++){
+         const base=r===0?340:r===h-1?472:352+12*((r-1)%10);
+         row([base,...Array.from({length:w-2},(_,j)=>base+1+j%10),base+11],x,y+16*r);
+       }
+     }
+     render(mc,city);
+     if(city.overlay&&city.overlay!=='distribution')for(const home of houses){
+       const [x,y]=Athens.project(home.origin,city.cam);
+       const supplied=city.overlay==='culture'?Services.culture(home,tick)>0:
+         city.overlay==='food'?home.food>0:home[city.overlay+'Until']>tick;
+       sprite(627,x-50,y-8,mc);
+       if(supplied){
+         for(let j=0;j<6;j++)sprite(626,x-42,y-15-j*10,mc);
+         sprite(625,x-54,y-98,mc);
+       }
+     }
+     ctx.drawImage(map,0,30);
+     ctx.fillStyle='#000';ctx.fillRect(0,765,838,3);
+     sprite(1231,0,0);sprite(1232,838,0);sprite('cash',381,0);sprite('population',525,0);
+     text('File',10,3);text('Options',55,3);text('Help',130,3);text(city.money,403,2);
+     text(status.population,547,2);text(status.date.replaceAll(' ','  '),728,2);
+     center(tabs[ui.tab],953,27,'title');
+     if(ui.radar)minimap(ctx,city);
+     else if(ui.tab===0){
+       FrontPanels.panel(ctx,sheet,888,76,128,224,true);
+       for(const y of [144,212])row([604,605,605,605,605,605,605,606],888,y);
+       center('Housing for',953,85,'advisor');
+       center(status.spaces,956,95,'largeWhite');
+       center('More people',953,117,'advisor');
+       const arrival=status.walking?[status.walking+' people','on the way','to the city.']:
+         ['People wish to','come to the','city.'];
+       arrival.forEach((s,i)=>center(s,i?956:953,149+16*i,'white'));
+       const reason=!status.spaces?['lack of housing','vacancies']:
+         status.disconnected?['lack of road','access']:null;
+       if(reason){
+         center('Immigration',953,217,'white');
+         center('Limited By',956,233,'white');
+         center(reason[0],953,249,'gold');
+         center(reason[1],956,265,'gold');
+       }else{
+         center('Population',953,217,'white');
+         center(status.population,956,233,'largeWhite');
+       }
+     }
+     else{
+       const lines=['Population '+status.population,'Vacancies '+status.spaces,'Homes '+houses.length,'Shacks '+report.shacks,
+         'Hovels '+report.hovels,'Culture '+report.culture,'Water '+report.water,'Food '+report.food];
+       lines.forEach((v,i)=>center(v,953,155+16*i,'white'));
+     }
+     row([484,485,486,487,488,489,485,490],888,302);
+     row([526,527,528,529,530,531,527,532],888,304);
+     const caption=ui.post?'':names[ui.menu]||names[ui.hover]||(ui.tool||ui.id==='athens'&&!ui.hover?'':tabs[ui.tab]);
+     center(caption,953,groups[ui.menu]?305:307,Lettering.width(caption,'white')>124?'small':'white');
+     if(report.homesteads){
+       text(report.homesteads+' Homesteads',851,514,'small');
+       text(report.qualifying+' of 500 qualify',851,528,'small');
+       text('G   Episode Goals',851,542,'small');
+     }else if(ui.tradeNews){
+       const lines=TRADE.news.text.split(' sell ');
+       text(lines[0],851,514,'small');text('sell '+lines[1],855,526,'small');
+       sprite(576,1000,514);sprite(578,1000,544);
+     }else if(shortage){text('The city needs more',851,514,'small');text('workers.',855,526,'small')}
+     else if(houses.length&&!ui.supply){
+       text(report.hovels+' hovels, '+report.shacks+' shacks',851,514,'small');
+       text(report.culture+' homes have culture.',851,528,'small');
+       text(report.water+' homes have water.',851,542,'small');
+     }
+     if(ui.paused&&!ui.menu&&!ui.post&&!ui.advisor){
+       panel(196,40,28,3);center("Game paused ('P' key continues)",420,55,'title');
+     }
+     const warning=ui.message||(shortage?'Your city needs more workers':'');
+     if(warning&&!ui.menu&&!ui.post&&!ui.advisor&&!(city.preview&&!ui.message)){
+       stripe(234,25,223,100);sprite(543,224,102);sprite(543,589,102);
+       center(warning,423,101,Lettering.width(warning,'largeWhite')>330?'white':'largeWhite');
+     }
+     if(city.preview?.total&&ui.pointer&&ui.hover==='map'&&(city.preview.dragging||ui.tool==='road')){
+       const [x,y]=ui.pointer;
+       text(city.preview.total,clamp(x+50,0,792),clamp(y-34,30,742),'gold');
+     }
+     for(const {key:k,x,y,w,frame:f,label} of items(ui)){
+       if(!f)continue;
+       const hot=ui.hover===k,down=ui.pressed===k&&hot;
+       if(f===237){
+         stripe(hot?234:237,w/16,x,y);
+         if(k.startsWith('pick:')||k.startsWith('post:')){
+           center(label,k.startsWith('post:')?617:577,y);
+           const price=city.prices[k.startsWith('post:')?'post':k.slice(5)];
+           if(price){sprite('price',756,y-2);text(price,778,y+1)}
+           else text('-',779,y+1);
+         }else center(label,x+w/2,y+1);
+         continue;
+       }
+       const active=k==='tab'+ui.tab||ui.menu===k||k==='summary'&&!ui.radar||k==='radar'&&ui.radar||
+         (k.startsWith('see')&&city.overlay&&views[ui.tab][Number(k.slice(3))][1]===city.overlay);
+       const selected=ui.tool===k&&k!=='store'||groups[k]?.includes(ui.tool)||k==='markets'&&ui.tool==='fleece';
+       const disabled=k==='undo'&&city.orders.length<=(ui.undoLimit||0);
+       sprite(f+(disabled?3:active||down?2:hot||selected?1:0),x,y);
+       if(f===1367)center(label,953,y+5,'button');
+       if(f>=1504&&hot&&city.prices[k]){sprite('price',x,y+38);text(city.prices[k],x+24,y+40,'white')}
+     }
+     if(ui.letter){
+       const letter=ui.letter;
+       FrontPanels.panel(ctx,sheet,3,574,832,192);
+       FrontPanels.panel(ctx,sheet,19,621,800,96,true);
+       center(letter.title,420,583,'display');
+       text(letter.date,29,625,'largeWhite');text('To '+city.leader,174,625,'largeWhite');
+       Opening.wrap(letter.body,782).forEach((line,i)=>text(line,29,678+i*16,'largeWhite'));
+       sprite(533+(ui.hover==='letterHelp'?1:0),18,726);
+       sprite(537+(ui.hover==='closeLetter'&&ui.pointer?.[0]>787?1:0),796,726);
+     }
+     if(ui.post){
+       ui.orders=Trade.model(city,ui.post);
+       OrdersPanel.draw(ctx,sheet,letters,ui.orders,ui.hover,ui.pressed);
+     }
+     if(ui.advisor||ui.dialog)Advisors.draw(ctx,sheet,letters,city,ui);
+     if(ui.info){
+       const [title,...lines]=ui.info;
+       const h=Math.max(7,Math.ceil((lines.length*25+84)/16)),y=375-8*h;
+       panel(148,y,34,h);center(title,420,y+18,'title');
+       lines.forEach((v,i)=>center(v,420,y+48+25*i,'white'));
+       center('Click to close',420,y+16*h-30,'button');
+     }
+   };
+ }
+ return {items,hit,state,renderer,views,menus,tabs,names,groups,radarOrigin,camera};
+})();

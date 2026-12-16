@@ -1,0 +1,40 @@
+{
+  "game": {
+    "Model/Zeus_Model_VeryEasy.txt": "7d6d9c8fbebb3fd697617f6f91c7796c67c278b7c5f5ec62580a355c8fc166b8",
+    "Model/Zeus_Model_Easy.txt": "4bc165c8c826ca43f594322df792e1ef40d190a62719b544fd7385385a0e1434",
+    "Model/Zeus_Model_Normal.txt": "200b4887f91ef1c89a1da4a197305668dcd557d764cf5cd6428ef225c3c32518",
+    "Model/Zeus_Model_Hard.txt": "f0aa2185bad429ae4d164194899bb5f3dd2b1fbc44c376648b05274dc14bbcfb",
+    "Model/Zeus_Model_Impossible.txt": "c374b4d43ac657bf1eb4bcf37e2b84b708370c36f4ca02332e0964c923bf9440",
+    "Audio/Wavs/button.wav": "0c0a649f889f8590505041a7fb407257528e367a3c854f6606549ba4755b8f0d",
+    "Audio/Voice/Campaign/C5_E1_i.mp3": "472f90610637ceccb7b1bee4c77c205f975ff7cec2c4a955ce72212c39283d41",
+    "Zeus_MM.eng": "80b5b5471a99943a1c3ef5707f943f91e3fdd2d29b359171a164a43af30e7c3b",
+    "Zeus_Text.eng": "ef75469a05947c367c46a4d195c849779987f6f0f70bbf70a3a1d2744d3b9339",
+    "Adventures/@Athens through the Ages.pak": "4aca1287bc399f24a0b724ff73b42d4fb21ec3aa4c6851e129833ef390b580da",
+    "DATA/CampaignIllustrations.555": "18bfa38ba172ec90a36923eccf4f78af3730c633a40fbb9caaee1573170f6548",
+    "DATA/PoseidonImps.sg3": "9998347d720439bdc2b612eccff3440dbe9c9b1b852f8ab106a161a439cc0464",
+    "DATA/PoseidonImps.555": "fdd62dcef858b9ef911b90505c8babe1fef4a1af1cf10f0daec48ab3c4200b53",
+    "DATA/Zeus_Interface.sg3": "0c78426cbe8cf3a26f4058b6f9fcaed2f4c12e379258b550b2d99e73c523c545",
+    "Model/Zeus eventmsg.txt": "5a4e92b9cab2c7b53b314139687f36ec25bc7ac3638178eb4ecea0e41d5c3307",
+    "Save/Kleon/A12entry.sav": "262c6c697780b071081546af60193c3f8a286c3fa6f24a58c5d33deee54a27b9",
+    "Save/Kleon/A12aug.sav": "575550a09af17ca1504f99a8a954ae9f2030328cdcf5f9dee6e8d98bc568957a",
+    "DATA/Poseidon_FE_MainMenu.JPG": "7d916cdd2001d0334edd2db41d1c2e2b14d84af4c18bce207a9a33984a34c077",
+    "DATA/Zeus_FE_Registry.jpg": "7a9e414f902837711ba8e966adc2ddb6805f7ba59819e6eb2e61f6f8fbb9c1e7",
+    "DATA/Zeus_FE_ChooseGame.jpg": "a734da8afea0f7fcfa4d4cfc0724fc97b704d7fabbe4214323f3740a88582814",
+    "DATA/Zeus_FE_CampaignSelection.JPG": "53fb07da6740103ddb461659ed76e44ec9977827b298f78dcf6a67e80491029b",
+    "DATA/Zeus_FE_MissionIntroduction.jpg": "47054688437bcef6a978c3bfb4a3c8f4f9bce1034a8ebf27bb9fbfb062943c9d"
+  },
+  "frames": {
+    "leader": {
+      "original": "011-name-typed.png",
+      "sha256": "02c0ac2818bbffad00dff0862a039dd2ad0bc78b40e173e467d8c00d97fd83f8",
+      "label": "Leader registration",
+      "hint": "Kleon entered in the leader name field. Choose a name or enter your own."
+    },
+    "menu": {
+      "original": "012-after-continue.png",
+      "sha256": "d90d6ec214755aacc54875a9cf78b2f3de18c8b08ccac5434e2437bd37fe0b9f",
+      "label": "Adventure menu",
+      "hint": "The chosen leader appears over the Adventures, Custom Adventures, Tutorials and Return to Roster buttons."
+    }
+  }
+}

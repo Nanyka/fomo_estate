@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zeus Rebuild · Athens map</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+  <style>
+  .game{max-width:1120px;padding-top:18px}
+  .game .heading{padding:0 0 15px}
+  .game h1{font-size:clamp(23px,3vw,34px)}
+  .layout{display:grid;grid-template-columns:minmax(0,838px) minmax(210px,1fr);align-items:start;gap:18px}
+  .scene{position:relative;background:#1a2930;outline:1px solid #536159}
+  #map{touch-action:none;cursor:crosshair}
+  #map.hand{cursor:grab}#map.hand:active{cursor:grabbing}
+  .info{color:var(--hint);font-size:12px;padding:8px 0;gap:10px}
+  .tools{padding:16px;background:var(--bar);border:1px solid var(--rim);border-radius:4px}
+  #palette{display:grid;gap:6px;margin:12px 0 14px}
+  #palette button{display:flex;align-items:center;text-align:left;gap:9px;padding:6px 8px;line-height:1.28;font-size:13px}
+  #choose-pan{width:100%;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:14px}
+  #choose-pan small{margin-left:auto;color:var(--hint)}
+  #choose-pan[aria-pressed=true],#palette button[aria-pressed=true]{border-color:var(--gold);background:#303734;color:var(--gold)}
+  #palette canvas{background:none;max-width:44px;image-rendering:auto}
+  #palette small{display:block;color:var(--hint);margin-top:3px}
+  .cash{display:flex;flex-direction:column;align-items:end;line-height:1.1}
+  .totals{display:flex;gap:clamp(12px,3vw,34px)}
+  .transport{display:flex;align-items:center;gap:7px;padding:8px 10px;background:var(--bar);outline:1px solid var(--rim);font-size:13px}
+  .transport button{padding:6px 10px;white-space:nowrap;font-size:13px}
+  #clock{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--paper);min-width:80px}
+  #motion{color:var(--jade);flex:1;text-align:right}
+  #follow[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+  #pause{min-width:78px}
+  #speed{min-width:44px}
+  #coins,#population{font:26px Georgia,serif;color:var(--gold);white-space:nowrap}
+  #population{color:var(--jade)}
+  #quote{font-variant-numeric:tabular-nums;font-size:14px;min-height:23px}
+  #hint{font-size:14px;margin:13px 0;color:#cbdbde;min-height:61px}
+  .tools .line{gap:8px;margin:12px 0}
+  .tools .line button{flex:1}
+  #scene{width:100%;margin-bottom:9px}
+  #toast{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#10232ded;padding:8px 14px;border:1px solid #8e825e;border-radius:4px;font-size:13px;pointer-events:none;max-width:95%}
+  @media(min-width:751px) and (max-height:975px){
+    .game{max-width:clamp(870px,calc(113.55svh + 60px),1120px);padding-top:10px}
+    .game .heading{padding-bottom:10px}
+    .game h1{font-size:27px;margin-top:3px}
+    .mast .wrap{min-height:54px}
+    .layout{grid-template-columns:minmax(0,838px) 236px}
+    .tools{padding:10px}
+    #palette button{padding:4px 7px}
+    #palette canvas{max-width:38px}
+    #choose-pan{margin-bottom:10px}
+    #palette{margin:8px 0}
+  }
+  @media(max-width:750px){.layout{grid-template-columns:1fr;gap:4px}.tools{padding:10px}#palette{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:4px}#hint{min-height:0}#scene{margin-bottom:9px}.game .heading{display:flex;flex-wrap:nowrap}#coins,#population{font-size:20px}.mast .wrap{padding-bottom:10px}.gold{font-size:12px}}
+  @media(max-width:940px){.transport{flex-wrap:wrap}#motion{flex:1 0 100%;order:1;text-align:left}#follow{margin-left:auto}}
+  @media(max-width:520px){.game .heading{flex-wrap:wrap;gap:9px}.cash{align-items:start}.totals{gap:25px}.transport{padding:6px;gap:5px}.transport button{padding:6px}#pause{min-width:65px}.mast .wrap{gap:10px}}
+  </style>
+</head>
+<body>
+  <header class="mast"><div class="wrap line">
+   <a class="brand" href="index.html"><img src="mark.svg" width="34" height="34" alt=""><b>Zeus</b> Rebuild</a>
+   <a id="back" class="button gold" href="index.html">← Compare</a>
+  </div></header>
+  <main class="wrap game">
+    <div class="heading line"><div><div class="overline">Athens &nbsp; / &nbsp; Episode 1</div><h1>Unlikely Beginnings</h1></div>
+      <div class="totals">
+        <div class="cash"><small>Population</small><span id="population">0</span></div>
+        <div class="cash"><small>Treasury</small><span id="coins">15,000 Dr</span></div>
+      </div>
+    </div>
+    <div class="layout">
+      <section>
+        <div class="transport">
+          <span id="clock">Feb 800 BC</span>
+          <button id="pause" aria-keyshortcuts="Space" title="Pause or resume the city (Space)">Pause</button>
+          <button id="speed" title="Change simulation speed" aria-label="Change simulation speed">1×</button>
+          <span id="motion"></span>
+          <button id="follow" aria-pressed="false" title="Follow families on their way to the city">Follow</button>
+        </div>
+        <div class="scene"><canvas width="838" height="738" id="map" tabindex="0" aria-label="Athens construction map. Use the arrow keys to pan."></canvas><div id="toast" role="status">Reading terrain…</div></div>
+        <div class="line info"><span id="coords">Choose a site</span><span id="plots"></span></div>
+      </section>
+      <section class="tools">
+        <label for="scene" class="overline">Starting view</label>
+        <select id="scene"><option value="arrivals">First arrivals</option><option value="huts">Occupied huts</option><option value="empty">Empty street</option><option value="entry">Opening terrain</option><option value="ghost">Housing preview</option><option value="drag">Drag ten plots</option><option value="row">First row placed</option><option value="rows">Two rows placed</option><option value="trade">Market district</option></select>
+        <button id="choose-pan" aria-pressed="false" aria-keyshortcuts="P">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4"/>
+          </svg>Pan map<small>Drag to move</small>
+        </button>
+        <div class="overline">Build tools</div><div id="palette"></div>
+        <div id="quote" aria-live="polite"></div>
+        <div class="line"><button id="undo">Undo</button><button id="reset">Reset</button></div>
+        <p id="hint"></p>
+        <details open><summary>Map controls</summary><p>Space pauses or resumes time. Press P to pan, R for roads or H for housing. Arrow keys move the map with any tool. Esc or right-click cancels a drag. Z undoes the last build.</p><p>Select First arrivals to watch three plots fill. Follow tracks a family. Dragging the map stops tracking.</p><p>Switching the starting view restores that test. Edits last until you reset, change views, reload or close the page.</p></details>
+      </section>
+    </div>
+    <footer class="line">This build simulates construction and the first families moving into huts.<a href="index.html#progress">Build history ↗</a></footer>
+  </main>
+  <script src="data/terrain.js"></script><script src="data/prices.js"></script><script src="data/atlas.js"></script>
+  <script src="data/arrival.js"></script><script src="data/walkers.js"></script>
+  <script src="src/athens.js"></script><script src="src/settlement.js"></script><script src="src/checkpoints.js"></script><script src="src/play.js"></script>
+</body></html>

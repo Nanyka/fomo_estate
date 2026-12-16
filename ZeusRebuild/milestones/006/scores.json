@@ -1,0 +1,215 @@
+[
+  {
+    "id": "entry",
+    "region": [
+      0,
+      60,
+      838,
+      678
+    ],
+    "close": 563281,
+    "exact": 562131,
+    "pixels": 568164,
+    "avg": 0.754,
+    "money": 15000,
+    "price": 0
+  },
+  {
+    "id": "ghost",
+    "region": [
+      560,
+      374,
+      270,
+      182
+    ],
+    "close": 49140,
+    "exact": 49140,
+    "pixels": 49140,
+    "avg": 0,
+    "money": 15000,
+    "price": 15
+  },
+  {
+    "id": "drag",
+    "region": [
+      154,
+      360,
+      684,
+      378
+    ],
+    "close": 253710,
+    "exact": 252547,
+    "pixels": 258552,
+    "avg": 1.504,
+    "money": 15000,
+    "price": 150
+  },
+  {
+    "id": "row",
+    "region": [
+      154,
+      360,
+      684,
+      378
+    ],
+    "close": 254001,
+    "exact": 252820,
+    "pixels": 258552,
+    "avg": 1.43,
+    "money": 14850,
+    "price": 0
+  },
+  {
+    "id": "rows",
+    "region": [
+      154,
+      360,
+      684,
+      378
+    ],
+    "close": 253910,
+    "exact": 252647,
+    "pixels": 258552,
+    "avg": 1.435,
+    "money": 14700,
+    "price": 0
+  },
+  {
+    "id": "arrivals",
+    "region": [
+      411,
+      293,
+      386,
+      185
+    ],
+    "close": 67359,
+    "exact": 1898,
+    "pixels": 71410,
+    "avg": 3.458,
+    "money": 14955,
+    "price": 0,
+    "referenceRegion": [
+      126,
+      248,
+      386,
+      185
+    ],
+    "population": 0,
+    "time": 11.2
+  },
+  {
+    "id": "huts",
+    "region": [
+      569,
+      294,
+      258,
+      150
+    ],
+    "close": 37101,
+    "exact": 1051,
+    "pixels": 38700,
+    "avg": 3.08,
+    "money": 14955,
+    "price": 0,
+    "referenceRegion": [
+      284,
+      249,
+      258,
+      150
+    ],
+    "population": 12,
+    "time": 14.9
+  },
+  {
+    "id": "fountains",
+    "region": [
+      225,
+      338,
+      400,
+      248
+    ],
+    "close": 99062,
+    "exact": 98991,
+    "pixels": 99200,
+    "avg": 0.056,
+    "money": 14590,
+    "price": 0
+  },
+  {
+    "id": "granary",
+    "region": [
+      354,
+      215,
+      409,
+      305
+    ],
+    "close": 124389,
+    "exact": 124251,
+    "pixels": 124745,
+    "avg": 0.127,
+    "money": 14494,
+    "price": 0
+  },
+  {
+    "id": "pasture",
+    "region": [
+      541,
+      427,
+      264,
+      210
+    ],
+    "close": 55416,
+    "exact": 55416,
+    "pixels": 55440,
+    "avg": 0.026,
+    "money": 14970,
+    "price": 0
+  },
+  {
+    "id": "trade",
+    "region": [
+      160,
+      220,
+      640,
+      240
+    ],
+    "close": 145771,
+    "exact": 144297,
+    "pixels": 153600,
+    "avg": 2.591,
+    "money": 14784,
+    "price": 0
+  },
+  {
+    "id": "philosophy",
+    "region": [
+      0,
+      0,
+      1024,
+      768
+    ],
+    "close": 740755,
+    "exact": 721942,
+    "pixels": 786432,
+    "avg": 1.565,
+    "money": 14288,
+    "price": 0,
+    "hud": true
+  },
+  {
+    "id": "venues",
+    "region": [
+      0,
+      0,
+      1024,
+      768
+    ],
+    "close": 743808,
+    "exact": 726800,
+    "pixels": 786432,
+    "avg": 1.538,
+    "money": 14214,
+    "price": 0,
+    "hud": true
+  }
+]

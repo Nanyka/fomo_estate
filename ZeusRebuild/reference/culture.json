@@ -1,0 +1,31 @@
+{
+  "game": {
+    "DATA/Zeus_Interface.sg3": "0c78426cbe8cf3a26f4058b6f9fcaed2f4c12e379258b550b2d99e73c523c545",
+    "DATA/Zeus_Interface.555": "c2e48dc54db42a50bba3765c138c6cf9b58fa55a6f5fd36b43e4c08d6f90eafd",
+    "DATA/Zeus_General.sg3": "ab37ed247f5fa347240b10125aada37680831ac98734583ef790c0828f85cbf4",
+    "DATA/Zeus_General.555": "afb5d8f3d2fed16b1f7d2dc3f1c4b265b89943ade27f9aa87c1498c93cef3b74",
+    "DATA/Zeus_Terrain.sg3": "ee2a930b74f16a723e1b15610cc51c1d277dc84bf0563a5d8e9d49ac3433a914",
+    "DATA/Zeus_Terrain.555": "866044a428fc68938705bd38823d33fe13d3cabe7b660b5519275797380c5c11",
+    "DATA/SprMain.sg3": "43ead974ba4b4fd7a868585c61492deaf77d2063f8bc70ad34d55380c7746f7a",
+    "DATA/SprMain.555": "ba7465ff8b5f065bb5d6a05f9a06d8867c589ccba28a65b8fa365d0e4801d83d",
+    "DATA/SprAmbient.sg3": "579d6d694a41e6e1fa4c5fb3e10fae5b9454ce4151f36b4db226c3abc717fc13",
+    "DATA/SprAmbient.555": "70efad72847b8a841f8430382f408b8a9598f77cc85ea9ca2f0fe9938fe2b6ed",
+    "DATA/Zeus_Fonts.sg3": "a43a608634abf354fe16df72b723522b8116a0711a4e13a6c78d8db1373f18aa",
+    "DATA/zeus_Fonts.555": "9530c2d54e395ed7f68b6b337aab1be16f13059defe829329290f3d8a2134a11",
+    "Model/Zeus_Model_Easy.txt": "4bc165c8c826ca43f594322df792e1ef40d190a62719b544fd7385385a0e1434"
+  },
+  "frames": {
+    "philosophy": {
+      "original": "089-philosophy.png",
+      "sha256": "cb0bd09d40e3dc7866926067425f2684939e473f41be8bc1f6bebadb3628193f",
+      "label": "Philosophy menu",
+      "hint": "March 800 BC. The city is paused with the Philosophy menu open. The College costs 50 Dr and the Podium costs 24 Dr."
+    },
+    "venues": {
+      "original": "093-culture-placed.png",
+      "sha256": "4cb3442225ccf48569d398e2b9464031ab2007cbd59efd922aedd0310d044949",
+      "label": "College and Podium",
+      "hint": "Both buildings are in place. The treasury has fallen by 74 Dr. The full window includes the radar and the Culture overlay."
+    }
+  }
+}

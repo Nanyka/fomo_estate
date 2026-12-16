@@ -1,0 +1,53 @@
+{
+  "game": {
+    "Zeus.exe": "382bcd286192a06eb8fdc45f5c37390a19999f5db9c940c3ce2dfcd775e90a57",
+    "Adventures/@Athens through the Ages.pak": "4aca1287bc399f24a0b724ff73b42d4fb21ec3aa4c6851e129833ef390b580da",
+    "Model/Zeus_Model_Easy.txt": "4bc165c8c826ca43f594322df792e1ef40d190a62719b544fd7385385a0e1434",
+    "DATA/Zeus_General.555": "afb5d8f3d2fed16b1f7d2dc3f1c4b265b89943ade27f9aa87c1498c93cef3b74",
+    "DATA/Zeus_General.sg3": "ab37ed247f5fa347240b10125aada37680831ac98734583ef790c0828f85cbf4",
+    "DATA/Zeus_Terrain.555": "866044a428fc68938705bd38823d33fe13d3cabe7b660b5519275797380c5c11",
+    "DATA/Zeus_Terrain.sg3": "ee2a930b74f16a723e1b15610cc51c1d277dc84bf0563a5d8e9d49ac3433a914"
+  },
+  "frames": {
+    "title": {
+      "original": "001-main-menu-fresh.png",
+      "sha256": "bc68db81e8d036704f6da1f5eded943af30aa815f72179f9d1fefe2844f0ed0c"
+    },
+    "campaign": {
+      "original": "015-athens-selected.png",
+      "sha256": "fe0e81ffabf6206e08800169acbe35dc0e35fa6dbb566de149daa61b23dda932"
+    },
+    "briefing": {
+      "original": "016b-briefing-full.png",
+      "sha256": "2dab49a5eef836290269e950dbd7ad7ef0e4829ae11b298df674440f2f87b9e6"
+    },
+    "entry": {
+      "original": "021-entry-native.png",
+      "sha256": "d2fd8ab0fcc8213de7a028c255aa6647d655ab15af03c5f4a6b761f5530a9d9e"
+    },
+    "ghost": {
+      "original": "031-house-ghost.png",
+      "sha256": "2e8cd61b096dab99e4977d4e9a99b5a45f63a02b1eec4b5a232bbb84f77bf01e"
+    },
+    "drag": {
+      "original": "032-house-drag-mid.png",
+      "sha256": "d3bb28ed9ef4485bb7943fe16d574abea7359fcb66da1ee5d6c6150038015de3"
+    },
+    "row": {
+      "original": "033-houses-placed.png",
+      "sha256": "b88bc88a64355cf79d9f0e292019d30a7ee5d75c5419316aaa6c5a67e31ff09a"
+    },
+    "rows": {
+      "original": "035-two-rows.png",
+      "sha256": "47ee2278576f7d23389260bb066b0a25ebc74ef35c5b02f8ce29e525d84272c0"
+    },
+    "trade": {
+      "original": "104-closed.png",
+      "sha256": "83d81908d59433168e3f8c60fe6ef6bc8d3c78b2e7d680d0ae1a3c8b722edd98"
+    },
+    "orders": {
+      "original": "122-tp-fleece.png",
+      "sha256": "1d8c0456159ef0a2ffa3f0904c2a11c7fb7a69caffe512a525275378791ea585"
+    }
+  }
+}

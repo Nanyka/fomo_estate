@@ -1,0 +1,19 @@
+{
+  "drag.png": "59c03f00d2e1d3f66e89f03d504dc0e43f5cc9346a7b28a708c86a29938f7f2b",
+  "entry.png": "9517c6cb271bbb9ff20ce210c44e14544204b9d8457d1ad996279a52fac0adeb",
+  "ghost.png": "ea755cbc16d488e766c119835872cddb09790c59806e60377a30a34ad4f5fd8c",
+  "notes.json": "6461dd585159031ab347e3145595e3ceffc10d4f77349c3df365ae20f5d29292",
+  "row.png": "ff4984992ece4d2e683cf95ba5f367d30994ce4f282a94a9c1accb522ed61e7c",
+  "rows.png": "c2be0bd86ed3d0fb49158ca9fbe689d618037c959360e4e89cad5ac3454be234",
+  "scores.json": "cffbf46d110b0ad814a9e54a9f65373e0f97d61628eaabe26a91c53d913237ad",
+  "source/src/athens.js": "790bbd2c58e22d252e93024afe83a0bf88cd1a6cccab57b0fa7c00be2bb63b73",
+  "source/src/checkpoints.js": "6cde05d1ea0960d9577231cc4f570d62bb9c484c88478eb6a1e859fc551539a5",
+  "source/tests/canvas.cjs": "8d53ac3430623fd235a57f72c0112603ed1ebcf01f5d9e4a2e484f438f0d2951",
+  "source/tools/atlas.py": "e12f1f51f809ed5a9de395508627330d47c8408ece833a21949ef592383fc2ad",
+  "source/tools/cameras.py": "0467f7be6631b03f4bce5428226e872e024856106448f24e47a2940bb207f021",
+  "source/tools/inputs.py": "d674978ac8b8cad4d7056ef60d4bed14c851b5abe6f200c34e177a26e6519e75",
+  "source/tools/measure.cjs": "158d15619247c5e8ddba7a46d14940ac63ee5b0ad26d1cd4b48154657fd89a3d",
+  "source/tools/terrain.py": "1ec3df6adadc3f74a66ee8dc3b6b72b546cfaa089d27161390deb71ee80fa55b",
+  "trade.png": "d08f3d1cb0688f0bf136c7832be4915f7e7744734dfdd985bb7b2d83362474d3",
+  "@original": "c5eadf9a548013200eec8c38c0433c8afcb3b3cf352fddaf226faeef890a2094"
+}

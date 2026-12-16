@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Extract the common immigrant cart and companion from the supplied SprMain pair."""
+import argparse
+import base64
+import json
+from pathlib import Path
+import struct
+import zlib
+
+import atlas
+
+
+# SprMain.sg3 has a 300-entry sequence table and 72-byte sprite records.
+# Groups are indexed from zero. Each walking pose contains eight facings.
+GROUPS = (("Immigrant", 26, 1793), ("Immigrant_2", 73, 3637))
+FACINGS = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+SHADOW = atlas.RGB[0x7C00]
+
+
+def record(index, number):
+    # Pixel offset and length, relative mirror reference, cropped size,
+    # animation length, facings, and the original frame's registration point.
+    return struct.unpack_from("<II8xiHH6xHHhh", index, 40680 + number * 72)
+
+
+def decode(index, pixels, number):
+    offset, length, mirror, width, height, _, _, ax, ay = record(index, number)
+    if mirror:
+        # Mirrored frames carry their own anchor. Only borrow the source pixels.
+        if mirror >= 0 or number + mirror < 1:
+            raise ValueError(f"Bad mirror reference in frame {number}")
+        offset, length, ref, w, h, *_ = record(index, number + mirror)
+        if ref or (width, height) != (w, h):
+            raise ValueError(f"Mismatched mirror source for frame {number}")
+    if not (0 < width <= 256 and 0 < height <= 256 and 0 < length <= len(pixels) - offset):
+        raise ValueError(f"Bad sprite bounds in frame {number}")
+    data = pixels[offset:offset + length]
+    out = bytearray(atlas.TRANSPARENT * width * height)
+    x = y = pos = 0
+    while pos < length:
+        count = data[pos]
+        pos += 1
+        skip = count == 255
+        if skip:
+            if pos == length:
+                raise ValueError(f"Missing skip length in frame {number}")
+            count = data[pos]
+            pos += 1
+        if x + count > width or y >= height:
+            raise ValueError(f"Run outside frame {number}")
+        if not skip:
+            end = pos + 2 * count
+            if end > length:
+                raise ValueError(f"Truncated pixels in frame {number}")
+            for j, (word,) in enumerate(struct.iter_unpack("<H", data[pos:end])):
+                col = width - 1 - x - j if mirror else x + j
+                start = 3 * (y * width + col)
+                out[start:start + 3] = atlas.RGB[word & 0x7FFF]
+            pos = end
+        x += count
+        if x == width:
+            x = 0
+            y += 1
+    if y != height or x:
+        raise ValueError(f"Incomplete frame {number}")
+    return width, height, ax, ay, bytes(out)
+
+
+def rgba_png(width, height, rows):
+    """Preserve transparent runs and map the pure red shadow mask to translucent black."""
+    raw = bytearray()
+    for y in range(height):
+        raw.append(0)
+        start = (1 + width * 3) * y + 1
+        for offset in range(start, start + width * 3, 3):
+            pixel = rows[offset:offset + 3]
+            if pixel == atlas.TRANSPARENT:
+                raw.extend(b"\0\0\0\0")
+            elif pixel == SHADOW:
+                raw.extend(b"\0\0\0\x80")
+            else:
+                raw.extend(pixel)
+                raw.append(255)
+
+    def chunk(tag, data):
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+
+    return b"".join((
+        b"\x89PNG\r\n\x1a\n",
+        chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)),
+        chunk(b"IDAT", zlib.compress(raw, 9)),
+        chunk(b"IEND", b""),
+    ))
+
+
+def extract(folder):
+    index = (folder / "SprMain.sg3").read_bytes()
+    pixels = memoryview((folder / "SprMain.555").read_bytes())
+    starts = struct.unpack_from("<300H", index, 80)
+    sprites, anchors, cycles = [], {}, []
+    for variant, (name, group, expected) in enumerate(GROUPS):
+        first = starts[group]
+        if first != expected or name.encode() + b"\0" not in index[680:40680]:
+            raise ValueError(f"Unexpected SprMain version for {name}")
+        frames, directions = record(index, first)[5:7]
+        if (frames, directions) != (12, 8) or starts[group + 1] - first != frames * directions:
+            raise ValueError(f"Unexpected walk cycle for {name}")
+        cycles.append(frames)
+        for frame in range(frames):
+            for direction in range(directions):
+                # Screen order clockwise from north. SprMain starts at northeast.
+                number = first + frame * directions + (direction - 1) % directions
+                w, h, ax, ay, rgb = decode(index, pixels, number)
+                key = f"{variant}:{direction}:{frame}"
+                sprites.append((key, w, h, rgb))
+                anchors[key] = (ax, ay)
+    width, height, rows, rects = atlas.pack(sprites)
+    encoded = base64.b64encode(rgba_png(width, height, rows)).decode("ascii")
+    return {
+        "src": "data:image/png;base64," + encoded,
+        "cycles": cycles,
+        "directions": FACINGS,
+        "rects": {k: rect + anchors[k] for k, rect in rects.items()},
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("game", type=Path, help="directory containing the supplied DATA folder")
+    args = parser.parse_args()
+    walkers = extract(args.game / "DATA")
+    atlas.OUTPUT.mkdir(parents=True, exist_ok=True)
+    file = atlas.OUTPUT / "walkers.js"
+    file.write_text("const WALKERS=" + json.dumps(walkers, separators=(",", ":")) + ";\n", encoding="ascii")
+    print(f"{file.name}: {len(walkers['rects'])} frames, {file.stat().st_size:,} bytes")
+
+
+if __name__ == "__main__":
+    main()

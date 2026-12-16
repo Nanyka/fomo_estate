@@ -1,0 +1,165 @@
+'use strict';
+// Coordinates are in the parent map. Scenes are built with the same commands as the workbench.
+const CHECKPOINTS = [
+  ...['title','leader','menu','campaign','briefing'].map((id,i)=>({
+    id,label:['Main menu','Leader registration','Adventure menu','Adventure list','Episode briefing'][i],
+    kind:'Front end',opening:true,hud:true,region:[0,0,1024,768]
+  })),
+  {id:'athens',label:'Enter Athens',kind:'Athens',camera:ATHENS.camera,source:'entry',hud:true,region:[0,0,1024,768]},
+  {id:'entry',label:'Opening terrain',kind:'Athens',camera:ATHENS.camera,region:[0,60,838,678],hint:'The initial camera, terrain, elevation and road, below the pause banner.'},
+  {id:'ghost',label:'Housing preview',kind:'Housing',camera:[106,284],region:[560,374,270,182],hint:'Hover beside the road. The green stakes show a valid two-by-two site.'},
+  {id:'drag',label:'Drag ten plots',kind:'Housing',camera:[106,284],region:[154,360,684,378],hint:'Ten lots are in the preview. The treasury stays unchanged until release.'},
+  {id:'row',label:'Release to build',kind:'Housing',camera:[106,284],region:[154,360,684,378],hint:'The first row costs 150 Dr. The red site is already occupied.'},
+  {id:'rows',label:'Two rows',kind:'Housing',camera:[106,284],region:[154,360,684,378],hint:'Twenty vacant lots line the road. The second row costs another 150 Dr.'},
+  {id:'arrivals',label:'First arrivals',kind:'Population',camera:[110.5,291],region:[411,293,386,185],referenceRegion:[126,248,386,185],run:true},
+  {id:'huts',label:'Occupied huts',kind:'Population',camera:[110.5,291],region:[569,294,258,150],referenceRegion:[284,249,258,150],run:true},
+  {id:'fountains',label:'Fountains',kind:'Distribution',camera:[108,284],region:[225,338,400,248]},
+  {id:'granary',label:'Granary and maintenance',kind:'Distribution',camera:[108,284],region:[354,215,409,305]},
+  ...['store','agoras'].map((id,i)=>({id,label:i?'Agoras menu':'Storehouse preview',
+    kind:'Distribution',camera:[108,284],region:[0,0,1024,768],hud:true})),
+  {id:'pasture',label:'Western meadow',kind:'Distribution',camera:[42,126],region:[541,427,264,210]},
+  {id:'trade',label:'Market district',kind:'Distribution',camera:[130,278],region:[160,220,640,240],hint:'A Food Vendor occupies the middle space. The Trading Post has fifteen empty bays. Nearby foundations are absent from this isolated test.'},
+  ...['philosophy','venues'].map((id,i)=>({id,label:['Philosophy menu','College and Podium'][i],
+    kind:'Culture',hud:true,camera:[130,278],region:[0,0,1024,768]})),
+  {id:'orders',label:'Trade orders',kind:'Distribution',camera:[132,270],region:[0,0,1024,768],hud:true,hint:'The original Trading Post order panel with fleece available.'}
+];
+function scene(id,live=false){
+  if(id==='athens'){
+    const city=Athens.create();
+    city.money=STORY.episode.treasury;
+    city.leader='Kleon';city.level=1;city.prices=LEVELS[1];
+    Settlement.create(city);
+    Trade.enable(city);Goals.start(city);
+    return city;
+  }
+  if(id==='homesteads'){
+    // A playable late-episode exercise. Start from the same district commands,
+    // with an explicit census and initial inventory. No scripted upgrades.
+    const city=scene('culture');
+    city.cam=[120,280];city.overlay=null;
+    place(city,'store',[154,142]);
+    place(city,'fleece',[155,145]);
+    place(city,'post',[159,139]);
+    city.orders.at(-1).items[0].partner=TRADE.partners[0].id;
+    place(city,'road',[158,139]);
+    Settlement.create(city,12*800+72);
+    Trade.enable(city);Goals.start(city);
+    Trade.change(city,Trade.sites(city)[0],'toggle:fleece');
+    const find=k=>city.settlement.services.sites.find(o=>o.kind===k);
+    for(const h of city.settlement.houses){
+      h.residents=24;h.level=3;h.food=48;h.waterUntil=1600;h.philosopherUntil=1600;
+    }
+    Settlement.sync(city);
+    const granary=find('granary');
+    granary.stock=2000;
+    Supplies.add(granary,'fish',1200);
+    Supplies.add(find('store'),'fleece',1500);
+    return city;
+  }
+  if(id==='orders'){
+    // Feb 799 BC, native post separated from the highway by one cell.
+    const city=district('supply');
+    city.cam=[132,270];
+    place(city,'podium',[158,150]);
+    place(city,'post',[159,139]);
+    city.orders.at(-1).items[0].partner=TRADE.partners[0].id;
+    const rubble=TRADE.rubble.map(origin=>({kind:'rubble',origin,cells:[origin]}));
+    for(const o of rubble)city.occupied.add(o.origin);
+    city.orders.push({items:rubble,cost:0});
+    Settlement.create(city,12*800+72);
+    Trade.enable(city);
+    city.money=13343;
+    city.overlay='distribution';
+    const post=Trade.sites(city)[0];
+    for(const kind of ['fish','fleece'])Trade.change(city,post,'toggle:'+kind);
+    return city;
+  }
+  if(id==='culture'){
+    const city=district('delivery');
+    place(city,'college',[154,134]);
+    place(city,'podium',[158,150]);
+    city.cam=[127,278];
+    return city;
+  }
+  if(id==='philosophy'||id==='venues'){
+    const city=Athens.create([130,278]);
+    buildStreet(city,'granary');
+    for(const kind of ['agora','food','dairy'])for(const xy of DISTRICT.sites[kind])place(city,kind,xy);
+    for(const xy of DISTRICT.goats)place(city,'goat',xy);
+    // March census and cash are visible in the capture. The split between
+    // individual households is estimated, as the save is from a later month.
+    city.orders.flatMap(o=>o.items).filter(o=>o.kind==='house').forEach((h,i)=>h.residents=i<14?4:3);
+    city.money=14288;
+    if(id==='venues'){
+      place(city,'college',[154,134]);
+      place(city,'podium',[158,150]);
+    }
+    Settlement.create(city,800);
+    city.overlay='philosopher';
+    return city;
+  }
+  if(['supply','dairy','delivery'].includes(id))return district(id);
+  const step=CHECKPOINTS.find(v=>v.id===id);
+  if(!step?.camera)throw Error('No current implementation for '+id);
+  const city=Athens.create(step.camera);
+  const plan=(tool,x,y,end=y,drag=false)=>Athens.preview(city,tool,Athens.cell(x,y),Athens.cell(x,end),drag);
+  if(id==='store'||id==='agoras'){
+    buildStreet(city,'granary');
+    if(id==='store')city.preview=plan('store',151,169);
+    else place(city,'store',[151,169]);
+    Settlement.create(city);
+    return city;
+  }
+  if(step.run){
+    const first=ARRIVAL.plots[0],last=ARRIVAL.plots.at(-1);
+    Athens.commit(city,plan('house',first[0],first[1],last[1],true));
+    // Run01.sav begins on the 10th day of February, tick 7.
+    Settlement.create(city,10*50+7);
+    if(!live||id==='huts')Settlement.advance(city,ARRIVAL.times[id]);
+  }
+  if(id==='ghost')city.preview=plan('house',155,159);
+  if(id==='drag')city.preview=plan('house',155,155,174,true);
+  if(id==='row'||id==='rows'){
+    Athens.commit(city,plan('house',155,155,174,true));
+    if(id==='row')city.preview=plan('house',155,173);
+    else Athens.commit(city,plan('house',158,156,175,true));
+  }
+  if(id==='fountains'||id==='granary')buildStreet(city,id);
+  if(id==='pasture')place(city,'dairy',DISTRICT.sites.dairy[1]);
+  if(id==='trade'){
+    Athens.commit(city,plan('agora',155,145));
+    Athens.commit(city,plan('food',155,147));
+    Athens.commit(city,plan('post',159,139));
+  }
+  return city;
+}
+
+// The replay uses the ordinary build commands. It imports the occupied homes
+// and stored cheese once, then advances the same simulation used in free play.
+function place(city,tool,from,to=from){
+  const first=Athens.cell(...from),last=Athens.cell(...to);
+  if(!Athens.commit(city,Athens.preview(city,tool,first,last,first!==last)))
+    throw Error('Could not place '+tool+' at '+from.join(', '));
+}
+function buildStreet(city,id){
+  const sites=DISTRICT.sites;
+  for(const first of [0,10])place(city,'house',sites.house[first],sites.house[first+9]);
+  place(city,'road',[154,153],[154,175]);
+  place(city,'road',[154,175],[157,175]);
+  for(const xy of sites.fountain)place(city,'fountain',xy);
+  if(id==='fountains')return;
+  for(const kind of ['maintenance','granary'])place(city,kind,sites[kind][0]);
+}
+function district(id){
+  const city=Athens.create(id==='dairy'?[50,138]:id==='supply'?[107,284]:[115,286]);
+  buildStreet(city,'granary');
+  for(const kind of ['agora','food','dairy'])for(const xy of DISTRICT.sites[kind])place(city,kind,xy);
+  for(const xy of DISTRICT.goats)place(city,'goat',xy);
+  const items=city.orders.flatMap(o=>o.items);
+  items.filter(o=>o.kind==='house').forEach((home,i)=>home.residents=DISTRICT.residents[i]);
+  items.find(o=>o.kind==='granary').stock=DISTRICT.stock;
+  Settlement.create(city,11*800);
+  Services.resumeBuyer(city);
+  if(id==='delivery')Settlement.advance(city,25);
+  return city;
+}

@@ -1,0 +1,26 @@
+{
+  "game": {
+    "Save/Reften/Run01.sav": "5b900b4a752ae449c9953b624ab4c308c01969d48a6c01586cdc95bc94d5437b",
+    "Model/Zeus_Model_Easy.txt": "4bc165c8c826ca43f594322df792e1ef40d190a62719b544fd7385385a0e1434",
+    "DATA/SprMain.sg3": "43ead974ba4b4fd7a868585c61492deaf77d2063f8bc70ad34d55380c7746f7a",
+    "DATA/SprMain.555": "ba7465ff8b5f065bb5d6a05f9a06d8867c589ccba28a65b8fa365d0e4801d83d"
+  },
+  "frames": {
+    "arrivals": {
+      "file": "arrivals.jpg",
+      "original": "reference10/original/run2/f0012.jpg",
+      "sha256": "6603d082c06d00f7c0284e927d07e9d162c676e0a7e5beb8bc0d209887b9c972",
+      "seconds": 11.2,
+      "label": "First arrivals",
+      "hint": "Three families approach the plots. No one has moved in yet."
+    },
+    "huts": {
+      "file": "huts.jpg",
+      "original": "reference10/original/run2/f0016.jpg",
+      "sha256": "1c493d36c45781fa5d0037ae5f8232b239ad4af4b902abf1e5b3ea5f2f53f8a8",
+      "seconds": 14.9,
+      "label": "Occupied huts",
+      "hint": "Three huts house twelve people. One more family can move into each hut."
+    }
+  }
+}

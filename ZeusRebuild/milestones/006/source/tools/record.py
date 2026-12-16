@@ -1,0 +1,42 @@
+"""Record a new numerical checkpoint, refusing to replace past builds."""
+import argparse, datetime, json, shutil, subprocess, tempfile, os
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+stages=root/'milestones'
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('title')
+parser.add_argument('summary')
+args=parser.parse_args()
+existing=[int(f.name) for f in stages.iterdir() if f.is_dir() and len(f.name)==3 and f.name.isdigit()]
+index=max(existing,default=0)+1
+if index>999:parser.error('Build number is outside the three-digit naming scheme')
+dest=stages/f'{index:03d}'
+def run(*args):subprocess.run(args,cwd=root,check=True)
+cache=Path.home()/'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules'
+if (cache/'@napi-rs/canvas').is_dir():
+    os.environ['NODE_PATH']=os.pathsep.join(filter(None,(os.getenv('NODE_PATH'),str(cache))))
+run('python3','tools/history.py','--check')
+run('node','tests/check.cjs')
+run('node','tests/settlement.cjs')
+run('node','tests/services.cjs')
+run('node','tests/culture.cjs')
+run('node','tests/interaction.cjs')
+with tempfile.TemporaryDirectory(dir=root) as tmp:
+    folder=Path(tmp)/'checkpoint'
+    run('node','tools/measure.cjs',str(folder))
+    notes=dict(date=str(datetime.date.today()),title=args.title,notes=args.summary)
+    (folder/'notes.json').write_text(json.dumps(notes,indent=2)+'\n')
+    for section,pattern in (('src','*.js'),('tools','*.py'),('tools','*.cjs'),('tools','*.sh'),('tests','*.cjs')):
+        for f in (root/section).glob(pattern):
+            path=folder/'source'/section/f.name
+            path.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(f,path)
+    for name in ('play.html','city.html','style.css','mark.svg','index.html'):
+        shutil.copyfile(root/name,folder/'source'/name)
+    if dest.exists():raise FileExistsError(dest)
+    folder.rename(dest)
+    try:run('python3','tools/history.py')
+    except BaseException:
+        dest.rename(folder)
+        raise
+print('Recorded',dest)

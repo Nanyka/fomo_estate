@@ -1,0 +1,40 @@
+{
+  "game": {
+    "DATA/Zeus_Interface.sg3": "0c78426cbe8cf3a26f4058b6f9fcaed2f4c12e379258b550b2d99e73c523c545",
+    "DATA/Zeus_Interface.555": "c2e48dc54db42a50bba3765c138c6cf9b58fa55a6f5fd36b43e4c08d6f90eafd",
+    "DATA/Zeus_General.sg3": "ab37ed247f5fa347240b10125aada37680831ac98734583ef790c0828f85cbf4",
+    "DATA/Zeus_General.555": "afb5d8f3d2fed16b1f7d2dc3f1c4b265b89943ade27f9aa87c1498c93cef3b74",
+    "DATA/Zeus_Terrain.sg3": "ee2a930b74f16a723e1b15610cc51c1d277dc84bf0563a5d8e9d49ac3433a914",
+    "DATA/Zeus_Terrain.555": "866044a428fc68938705bd38823d33fe13d3cabe7b660b5519275797380c5c11",
+    "DATA/SprMain.sg3": "43ead974ba4b4fd7a868585c61492deaf77d2063f8bc70ad34d55380c7746f7a",
+    "DATA/SprMain.555": "ba7465ff8b5f065bb5d6a05f9a06d8867c589ccba28a65b8fa365d0e4801d83d",
+    "DATA/SprAmbient.sg3": "579d6d694a41e6e1fa4c5fb3e10fae5b9454ce4151f36b4db226c3abc717fc13",
+    "DATA/SprAmbient.555": "70efad72847b8a841f8430382f408b8a9598f77cc85ea9ca2f0fe9938fe2b6ed",
+    "DATA/Zeus_Fonts.sg3": "a43a608634abf354fe16df72b723522b8116a0711a4e13a6c78d8db1373f18aa",
+    "DATA/zeus_Fonts.555": "9530c2d54e395ed7f68b6b337aab1be16f13059defe829329290f3d8a2134a11",
+    "Model/Zeus_Model_Easy.txt": "4bc165c8c826ca43f594322df792e1ef40d190a62719b544fd7385385a0e1434",
+    "Adventures/tutorial09.sav": "1e11536f9c6ff120732f17532c692a59b2cbb8a3b8af4dddf64443aa4f8b1c87",
+    "Adventures/@Athens through the Ages.pak": "4aca1287bc399f24a0b724ff73b42d4fb21ec3aa4c6851e129833ef390b580da",
+    "Zeus_Text.eng": "ef75469a05947c367c46a4d195c849779987f6f0f70bbf70a3a1d2744d3b9339",
+    "Zeus_MM.eng": "80b5b5471a99943a1c3ef5707f943f91e3fdd2d29b359171a164a43af30e7c3b",
+    "Audio/Voice/Campaign/C5_E1_v.mp3": "52be7024c17a12c6545cb657b745dd0be25363de0359e8db8092c4a134d49e25",
+    "Model/Zeus_Model_Hard.txt": "f0aa2185bad429ae4d164194899bb5f3dd2b1fbc44c376648b05274dc14bbcfb",
+    "Model/Zeus_Model_Impossible.txt": "c374b4d43ac657bf1eb4bcf37e2b84b708370c36f4ca02332e0964c923bf9440",
+    "Model/Zeus_Model_Normal.txt": "200b4887f91ef1c89a1da4a197305668dcd557d764cf5cd6428ef225c3c32518",
+    "Model/Zeus_Model_VeryEasy.txt": "7d6d9c8fbebb3fd697617f6f91c7796c67c278b7c5f5ec62580a355c8fc166b8"
+  },
+  "frames": {
+    "store": {
+      "original": "059-store-ghost.png",
+      "sha256": "e60d7dd07068a427764df2c5e9ee44afb170a1a6defba22b833e7e3e34bddfbf",
+      "label": "Storehouse preview",
+      "hint": "February 800 BC. A valid Storehouse site beside the road. The green building has a three by three foundation."
+    },
+    "agoras": {
+      "original": "060-third-list.png",
+      "sha256": "e110f3bca9976d8f3b2809749df5c51b41711734bd2ea4d01621ba40e2043f5b",
+      "label": "Agoras menu",
+      "hint": "Storehouse placed for 40 Dr. The early Agoras menu offers Common Agora, Food Vendor and Wine Vendor."
+    }
+  }
+}

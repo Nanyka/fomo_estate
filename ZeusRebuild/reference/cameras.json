@@ -1,0 +1,88 @@
+{
+  "saves": [
+    {
+      "path": "Save/Kleon/A12entry.sav",
+      "sha256": "262c6c697780b071081546af60193c3f8a286c3fa6f24a58c5d33deee54a27b9",
+      "camera": {
+        "x": 98,
+        "y": 282
+      },
+      "time": {
+        "year": -800,
+        "month": 1,
+        "day": 1,
+        "tick": 22
+      }
+    },
+    {
+      "path": "Save/Kleon/A12entryA12setup.sav",
+      "sha256": "701fd51c379cb3d3a34afc9c9e8e07436c13329b56afc5df24b64338c61bb685",
+      "camera": {
+        "x": 70,
+        "y": 126
+      },
+      "time": {
+        "year": -800,
+        "month": 1,
+        "day": 11,
+        "tick": 17
+      }
+    },
+    {
+      "path": "Save/Reften/Run01.sav",
+      "sha256": "5b900b4a752ae449c9953b624ab4c308c01969d48a6c01586cdc95bc94d5437b",
+      "camera": {
+        "x": 109,
+        "y": 294
+      },
+      "time": {
+        "year": -800,
+        "month": 1,
+        "day": 10,
+        "tick": 7
+      }
+    },
+    {
+      "path": "Save/Reften/Wheat11town.sav",
+      "sha256": "754945756a8851da5420e2238fe829cad75451b2242d7c1280105524e16806e3",
+      "camera": {
+        "x": 82,
+        "y": 148
+      },
+      "time": {
+        "year": -1150,
+        "month": 5,
+        "day": 9,
+        "tick": 7
+      }
+    },
+    {
+      "path": "Save/Kleon/A12aug.sav",
+      "sha256": "575550a09af17ca1504f99a8a954ae9f2030328cdcf5f9dee6e8d98bc568957a",
+      "camera": {
+        "x": 114,
+        "y": 278
+      },
+      "time": {
+        "year": -800,
+        "month": 7,
+        "day": 4,
+        "tick": 27
+      }
+    },
+    {
+      "path": "Save/Kleon/A12may799.sav",
+      "sha256": "b25be02e8bcd5472580b59bb9a9fe47094b1122dc1c7eeb285356c45d667ce2a",
+      "camera": {
+        "x": 115,
+        "y": 270
+      },
+      "time": {
+        "year": -799,
+        "month": 4,
+        "day": 4,
+        "tick": 17
+      }
+    }
+  ]
+}

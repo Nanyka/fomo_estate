@@ -1,0 +1,5 @@
+{
+  "date": "2026-12-16",
+  "title": "Road construction and panning",
+  "notes": "Drag with Pan map to move the camera. Click or drag with Road to spend 2 Dr per new tile. New roads connect to existing streets and support Agora placement. Undo refunds the entire drag."
+}

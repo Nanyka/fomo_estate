@@ -1,0 +1,39 @@
+{
+  "game": {
+    "Zeus_Text.eng": "ef75469a05947c367c46a4d195c849779987f6f0f70bbf70a3a1d2744d3b9339",
+    "Model/Zeus eventmsg.txt": "5a4e92b9cab2c7b53b314139687f36ec25bc7ac3638178eb4ecea0e41d5c3307",
+    "Save/Kleon/A12may799.sav": "b25be02e8bcd5472580b59bb9a9fe47094b1122dc1c7eeb285356c45d667ce2a",
+    "Adventures/@Athens through the Ages.pak": "4aca1287bc399f24a0b724ff73b42d4fb21ec3aa4c6851e129833ef390b580da",
+    "DATA/zeus_minotaur.sg3": "cee2067744c7dca26a95397de104a4232d27c437ae1ad71021a0b09f247d606f",
+    "DATA/zeus_minotaur.555": "6b5fcd3e51d26e8d244cf9f3808c17579063d5e9378dd3061523b46cd6f8d6f8"
+  },
+  "frames": {
+    "knossos": {
+      "original": "094-bribe-hover.png",
+      "sha256": "bb15bf393a561d979c6c2edc1b8f0cbced895a07a04773047a5c0f51258281e0",
+      "label": "Knossos demands payment",
+      "hint": "The July letter appears as August begins. Compare the three choices and the 525-drachma price."
+    },
+    "minotaur": {
+      "original": "events/006-minotaur-aug800.png",
+      "sha256": "1048bf67ea5f889d367971f923f258e0f47c7447fbf7e247d5e1b677db968fd2",
+      "label": "Minotaur in city",
+      "hint": "The August letter includes the locator. Open the live screen to jump to the beast."
+    }
+  },
+  "letters": {
+    "000-pop100-mar800.jpg": "f51756f843a0bab6ddb31c70522ee8ff324e021cc03baaa33366c93fe24bddb3",
+    "001-thermopylai-apr800.jpg": "d35035e45bc1f5818b6442bfcf0372a6c8ce97f329e338b7213014be2e89413b",
+    "002-knossos-warning-jun800.jpg": "e7f9764fcc62b2b3e7eb3c01e5a37eacd00b7866cd64c7d875bf3cb089415e7d",
+    "003-knossos-invasion-jul800.jpg": "0c6dccef5a12727fb0a16749fab1a3bddb05b84e7ae56376d06fd4b9a10dc2b2",
+    "004-marathon-jul800.png": "45c504a50955e849f8abbfc7bea1a2a99ebd20e52d8e47d58e326ec263c0caaf",
+    "005-invaders-paid-aug800.png": "495e06aa8a30af17e149bdab469a6694f6f65f7098e8a1da7701eab0ba828cd7",
+    "006-minotaur-aug800.png": "1048bf67ea5f889d367971f923f258e0f47c7447fbf7e247d5e1b677db968fd2",
+    "007-fire-agora-oct800.jpg": "e5054dff96a80f912383c6b5e84bcfa2d2bc821e5f3ba8fbc984d93e2ac61630",
+    "008-knossos-hostile-nov800.jpg": "d7dc4e9c7d6a78c3ee51680b5f5424991995f4466e85a003c95a6b79947ad495",
+    "009-thermopylai-fleece-nov800.jpg": "c280c68ffb058299dcbfc15c5f5c40089583e1d64c2aaa9156993c86497cd2f2",
+    "010-knossos-invasion2-apr799.png": "21772fdfdb48fb2d3a44eb9245c274aa9b5c3efd10c7824dcb42fa378fc9cd18",
+    "010a-knossos-warning2-mar799.jpg": "49a1a82250bb70a8c8c8bb92723fefbe353ebd7a4af057f656e13f765e89ddfb",
+    "011-invaders-paid2-may799.png": "eef05e2941df94e65b6977214ae1f44ce24b01d3fca08a961471abe3f45b3e9f"
+  }
+}

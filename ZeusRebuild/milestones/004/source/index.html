@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zeus Rebuild · Comparison lab</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="mast"><div class="wrap line">
+    <a class="brand" href="index.html"><img src="mark.svg" alt="" width="34" height="34"><b>Zeus</b> Rebuild</a>
+    <nav><a href="#compare" id="compareTab">Compare</a><a href="#progress" id="progressTab">Progress</a><a href="play.html#arrivals">First arrivals ↗</a></nav>
+    <a id="open" class="button gold" href="play.html">Open map <span>↗</span></a>
+  </div></header>
+  <main class="wrap">
+    <div class="heading line">
+      <div><div class="overline">Athens through the Ages &nbsp; / &nbsp; Episode 1</div>
+      <h1 id="title">Unlikely Beginnings</h1></div>
+      <label id="buildControl" class="label">Browser build <select id="build" aria-label="Browser build"></select></label>
+    </div>
+    <div id="compare" class="work">
+      <aside><div class="line"><strong>Checkpoints</strong><small id="count"></small></div>
+        <div id="steps"></div>
+      </aside>
+      <section id="workspace">
+        <div class="line sub"><h2 id="sceneName"></h2>
+          <div class="switch" id="modes" role="group" aria-label="Comparison view">
+            <button data-mode="pair">Side by side</button>
+            <button data-mode="split">Wipe</button>
+            <button data-mode="diff">Difference</button>
+          </div>
+        </div>
+        <p id="context"></p>
+        <div id="frames">
+          <figure id="a"><figcaption class="line"><strong>Original Zeus</strong><a id="ref" target="_blank" rel="noopener">Full frame ↗</a></figcaption><canvas id="original" aria-label="Original Windows recording"></canvas></figure>
+          <figure id="b"><figcaption class="line"><strong id="version"></strong><a id="snapshot" target="_blank" rel="noopener">Full map ↗</a></figcaption><canvas id="candidate" aria-label="Browser build"></canvas></figure>
+          <figure id="single" hidden><figcaption class="line"><strong id="singleTitle"></strong><a id="ref2" target="_blank" rel="noopener">Full original ↗</a></figcaption>
+            <div class="slider"><canvas id="mix" aria-label="Comparison image"></canvas><input id="wipe" aria-label="Wipe position" type="range" min="0" max="100" step="0.1" value="50"><span id="grip" aria-hidden="true">‹ ›</span></div>
+          </figure>
+        </div>
+        <div id="stats">
+          <div class="line summary"><div><strong id="percent"></strong> <span>within tolerance</span></div><b id="gain"></b></div>
+          <div class="meter"><div id="fill"></div></div>
+          <div class="line sizes"><span id="pixels"></span><span id="region"></span></div>
+          <details><summary>How the comparison works</summary><p>The two images show the same region at the same scale. The full-frame links show the rest of the scene. The difference view is black where colors agree. Each brighter pixel shows a color difference.</p><p>We add the absolute red, green and blue differences for each pixel. A total of 30 or less falls within tolerance. This measures a selected map area. It says nothing about simulation accuracy, menus or overall completion.</p><p id="detail"></p></details>
+        </div>
+        <div id="pending" hidden><strong>Original reference only</strong><p>This screen has no browser counterpart yet. It stays in the list so missing work is visible.</p></div>
+        <div class="line arrows"><button id="prev">← Previous</button><small id="position"></small><button id="next">Next →</button></div>
+        <p id="error" role="alert"></p>
+      </section>
+    </div>
+    <section id="progress" hidden>
+      <p class="lead" id="coverage"></p>
+      <div id="buildList"></div>
+      <div class="scroll"><table><thead id="tableHead"></thead><tbody id="tableRows"></tbody></table></div>
+      <p class="note">Select a percentage to inspect that build. The percentages describe visual similarity in the measured regions. A dash means the screen has no browser version in that build.</p>
+      <h2>Still to build</h2>
+      <p class="lead">The original menus, episode flow, city panels, population, moving characters, production, trade orders, combat and campaign progression are outside these placement tests.</p>
+    </section>
+    <footer class="line"><span>Stage 0 &nbsp; · &nbsp; Athens map and placement tests</span><a href="reference/origin.json" target="_blank" rel="noopener">Reference files &amp; hashes ↗</a></footer>
+  </main>
+  <script src="milestones/history.js"></script><script src="src/compare.js"></script>
+</body></html>
