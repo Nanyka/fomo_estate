@@ -25,15 +25,15 @@ const Civic=(()=>{
    const objects=origins.map(origin=>({kind,origin,cells:bounds(origin,...(sizes[kind]||[]))}));
    const message=!s.myth?'Unavailable':
      unique&&list.some(o=>o.kind===kind)?'Already built':
-     kind==='gate'&&(!road(s,from)||s.myth.barriers.has(from)||s.blocks.has(from)||s.occupied.has(from))?'Select an open road':
-     kind!=='gate'&&objects.some(o=>o.cells.some(i=>!ground(i)||road(s,i)||s.occupied.has(i)||Athens.occupiedByFigure(s,i)))?'Site unavailable':
+     kind==='gate'&&(!road(s,from)||s.myth.barriers.has(from)||s.blocks.has(from)||Athens.reserved(s,from))?'Select an open road':
+     kind!=='gate'&&objects.some(o=>o.cells.some(i=>!ground(i)||road(s,i)||Athens.reserved(s,i)||Athens.occupiedByFigure(s,i)))?'Site unavailable':
      cost*objects.length>s.money?'Not enough drachmas':'';
    for(const o of objects)o.ok=!message;
    return {objects,total:message?0:cost*objects.length,message,free:!message&&!cost,civic:true};
  }
  function sync(s,network){
    const m=s.myth,items=all(s);
-   m.barriers=new Set(items.filter(o=>o.kind==='gate'||o.kind==='wall').map(o=>o.origin));
+   m.barriers=new Set(items.filter(o=>['gate','wall','tower'].includes(o.kind)).flatMap(o=>o.cells));
    m.palace=items.find(o=>o.kind==='palace');
    const hall=items.find(o=>o.kind==='hall');
    if(m.hall!==hall){
@@ -49,6 +49,7 @@ const Civic=(()=>{
    m.near=!!m.palace?.cells.some(i=>inside(X(i)-ox)&&inside(Y(i)-oy));
    m.protected=m.access!=null&&enclosed(s,m.access,m.barriers);
    // Sum the model's appeal and falloff at the most attractive Hall tile.
+   if(s.residential){m.appeal=Residential.appeal(s,hall.cells);return}
    const models=CIVIC.levels[s.level];
    const sources=items.filter(o=>o!==hall&&models[o.kind]?.[1]);
    const coast=hall.cells.some(i=>sides.some(d=>ATHENS.flags[i+d]&4))?10:0;

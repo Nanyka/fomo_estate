@@ -1,0 +1,564 @@
+'use strict';
+(()=>{
+ const canvas=document.getElementById('city'),ctx=canvas.getContext('2d');
+ const A=Athens,V=CityView,S=Settlement;
+ const pad=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+ let city,ui,draw,drawMap,drag,last,changed,initialCam,front;
+ const keys=new Set();
+ const at=([x,y])=>x>=0&&x<A.W&&y>=30&&y<768?A.locate(x,y-30,city.cam):-1;
+ function point(event){
+   const b=canvas.getBoundingClientRect();
+   return [(event.clientX-b.left)*1024/b.width,(event.clientY-b.top)*768/b.height];
+ }
+ function sandboxTip(){
+   const k=ui.tool;
+   if(ui.menu==='trading')return 'Choose a trading partner.';
+   if(A.vendor(k))return 'Select a free Agora stall.';
+   if(['wheat','onion','carrot'].includes(k))return 'Place 3 x 3 fields on meadow.';
+   if(['vine','olive'].includes(k))return 'Drag on meadow near a Growers’ Lodge.';
+   if(k==='sheep')return 'Up to 8 per Carding Shed on meadow.';
+   if(k==='fishery'||k==='urchin')return 'Choose a straight shore. Connect a road.';
+   if(k==='hunter')return 'Place on a road near wild boar.';
+   if(k==='goat')return 'Choose meadow near a Dairy.';
+   if(k==='gate'||k==='block')return 'Select an open road tile.';
+   if(k==='agora')return 'Place beside six straight road tiles.';
+   return (V.names[k]||'Building sandbox')+(ui.paused?'. Press P to run.':'. Press P to pause.');
+ }
+ function refresh(){
+   const m=city.myth;
+   if(city.farms){
+     const hints={farms:'Vegetables in April. Wheat in July.',orchards:'Grapes in October. Olives in January.',
+       fishing:'Watch the boat and urchin gatherer.',flocks:'Shepherds take wool to the shed.',hunting:'Hunters bring meat to the lodge.'};
+     ui.bulletin=ui.tool||ui.id==='sandbox'?sandboxTip():(ui.paused?'P to run. ':'')+hints[ui.id];
+   }
+   if(['safety','fire','plague','unrest'].includes(ui.id))
+     ui.bulletin=ui.paused?'Press P to run. Inspect a patrol or a building.':'Press G for a safety report.';
+   if(m&&m.phase==='waiting'){
+     const ready=m.hall&&Hero.checklist(city).ready;
+     if(ready&&!ui.worthy&&ui.worthy!==undefined){
+       ui.bulletin=THESEUS.labels.call;notify(THESEUS.labels.worthy);
+     }
+     ui.worthy=!!ready;
+   }
+   draw(ctx,city,ui);
+   const report=Services.report(city),status=S.status(city);
+   canvas.setAttribute('aria-label',(city.leader?city.leader+', '+STORY.difficulties[city.level]+', ':'')+'Athens, '+status.date+', '+status.population+' people, '+city.money+' drachmas, '+
+     (report.homesteads?report.qualifying+' in Homesteads. ':'')+report.hovels+' hovels. Room for '+status.spaces+' more people. '+(ui.paused?'Paused. ':'')+(V.names[ui.tool]||V.tabs[ui.tab])+'. Open Help for controls.');
+   if(ui.tab===4){
+     const layer=city.overlay?SAFETY.text.views[city.overlay]||'See water':'';
+     canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+' '+layer+' '+Safety.news(city));
+   }
+   if(city.beast){
+     const b=city.beast;
+     canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+' Minotaur '+b.action+'. '+(b.news?.label||''));
+   }
+   if(city.myth){
+     const m=city.myth;
+     canvas.setAttribute('aria-label',canvas.getAttribute('aria-label')+' Theseus '+m.phase+'. '+(m.won?THESEUS.slain.summary:''));
+   }
+   if(ui.letter)canvas.setAttribute('aria-label',ui.letter.title+'. '+ui.letter.date+'. '+[ui.letter.body,ui.letter.result,ui.letter.site?EVENTS.locate:'',ui.letter.options?.join('. '),ui.letter.ending?'Restart episode or Main menu':''].filter(Boolean).join(' '));
+   if(ui.menu==='trading')canvas.setAttribute('aria-label','Trading posts. '+ui.partners.map(o=>o.name).join(', ')+'. '+city.prices.post+' drachmas each.');
+   if(ui.post){
+     const m=ui.orders;
+     const rows=m.rows.map(r=>r.label+' '+(r.enabled?'':'not ')+(r.export?'selling':'buying')+', '+r.stock+' stored, limit '+r.limit+', '+r.traded+' of '+r.yearly+' traded').join('. ');
+     canvas.setAttribute('aria-label','Trading Post '+m.name+'. '+(m.road?'Connected. ':'Needs a road. ')+m.staff+' of '+m.needed+' workers. '+rows);
+   }
+   if(ui.advisor||ui.dialog)canvas.setAttribute('aria-label',Advisors.describe(city,ui));
+   if(ui.info)canvas.setAttribute('aria-label',ui.info.join('. '));
+   canvas.style.cursor=ui.hover==='map'?ui.tool?'crosshair':drag?'grabbing':'grab':ui.hover?'pointer':'default';
+   changed=false;
+ }
+ function notify(text){ui.message=text;ui.time=2600;changed=true}
+ function cancel(){
+   if(ui.advisor?.page==='victory')front.silence();
+   ui.advisor=null;ui.dialog=null;ui.controls=[];
+   if(ui.post&&ui.id==='orders'&&city.overlay==='distribution'){city.overlay=null;ui.lastOverlay='food'}
+   drag=null;ui.pressed=null;ui.menu=null;ui.tool=null;ui.info=null;ui.letter=null;ui.post=null;ui.partner=null;city.preview=null;
+   ui.message='';ui.time=0;changed=true;
+ }
+ function reset(){
+   front.silence();
+   const hash=location.hash.slice(1)||'title';
+   drag=null;keys.clear();last=null;
+   if(front.open(hash))return;
+   if(hash==='athens')return enter('Kleon',0);
+   if(hash.split('/')[0]==='sandbox'){
+     city=scene('sandbox');
+     const tool=hash.split('/')[1];
+     if(['fishery','urchin'].includes(tool))city.cam=[185,282];
+     if(tool==='hunter')city.cam=[72,146];
+     prepare('sandbox');
+     if(!tool)return;
+     // Inventory links select a real city tool. Placement, costs and
+     // simulation use the same code as a manually selected tool.
+     const tabs=[['house','road','block'],['dairy','goat',...Object.keys(HUSBANDRY.names)],[],
+       ['granary','store','agora','food','fleece','wine','post'],
+       ['maintenance','fountain','infirmary','watch'],['palace'],['college','podium','drama','theater'],
+       ['hall'],['wall','gate'],['park','column','flowers']];
+     const tab=tabs.findIndex(items=>items.includes(tool));
+     if(tab<0)return;
+     ui.tab=tab;ui.lastOverlay=V.views[tab][0]?.[1];
+     if(tool==='post')activate('trading');else select(tool);
+     refresh();return;
+   }
+   const id=['culture','philosophy','venues','entry','arrivals','delivery','rows','supply','dairy','orders','homesteads','store','agoras','roofs','street','knossos','minotaur','patrol','encounter','rubble','hall','theseus','duel','safety','fire','plague','unrest','farms','orchards','flocks','fishing','hunting'].includes(hash)?hash:'culture';
+   city=scene(id,true);if(!city.settlement)S.create(city);
+   prepare(id);
+ }
+ function enter(leader,level){
+   city=scene('athens',true);
+   city.leader=leader;city.level=level;city.prices=LEVELS[level];prepare('athens');
+ }
+ function prepare(id){
+   initialCam=[...city.cam];ui=V.state(id,city);ui.bookmarks={};ui.lastOverlay=city.overlay||V.views[ui.tab][0]?.[1];
+   ui.undoLimit=city.orders.length-(id==='venues'?2:id==='philosophy'||ui.supply?1:0);
+   if(id==='homesteads')Advisors.show(ui,'goals');
+   if(id==='theseus')Advisors.show(ui,'hall');
+   if(id==='hall')ui.letter=ui.letters.at(-1);
+   keys.clear();drag=null;last=null;refresh();
+ }
+ function deliverNews(){
+   if(drag||ui.letter)return;
+   if(city.episode?.pending){
+     city.episode.pending=false;
+     cancel();keys.clear();Advisors.show(ui,'victory');front.victory();return;
+   }
+   if(!city.chronicle)return;
+   const month=Trade.month(city);
+   if(!city.myth&&!ui.tradeNews&&month>=TRADE.news.month){ui.tradeNews=true;ui.fleece=true;notify(TRADE.news.text)}
+   const event=Chronicle.next(city);
+   if(!event)return;
+   ui.letter=event;ui.beast=!!city.beast;
+   if(event.kind==='arrives'&&city.myth?.fighter){ui.follow=true;Hero.follow(city)}
+   if(event.kind==='slain'){ui.follow=false;Hero.center(city,event.site)}
+   if(event.kind==='warning')ui.warning=event;
+   if(event.kind==='invasion')ui.warning=null;
+   ui.bulletin=event.summary;
+   city.preview=null;keys.clear();changed=true;
+ }
+ function respond(key){
+   if(!Chronicle.resolve(city,key)){
+     ui.dialog={title:'Not enough drachmas',text:'Choose another response. The city cannot afford this payment.'};
+     return;
+   }
+   ui.letter=null;deliverNews();
+ }
+ function preview(){
+   city.preview=null;
+   if(ui.advisor||ui.post||!ui.pointer||ui.hover!=='map'||!ui.tool||ui.menu||ui.info||ui.letter||drag?.pan)return;
+   const hit=at(ui.pointer);
+   if(hit<0)return;
+   const multiple=drag?.key==='map'&&['house','road','wall','vine','olive','carrot','onion','wheat','sheep'].includes(ui.tool);
+   city.preview=A.preview(city,ui.tool,multiple?drag.tile:hit,hit,multiple&&hit!==drag.tile);
+   if(ui.tool==='post'&&city.preview)city.preview.objects[0].partner=ui.partner;
+ }
+ function select(tool){
+   cancel();
+   if(tool in city.prices||tool==='clear'||tool==='block'){ui.follow=false;ui.tool=tool;preview()}
+   else notify('Unavailable in this build');
+ }
+ function undo(){
+   cancel();
+   if(A.canUndo(city,ui.undoLimit))A.undo(city);
+   else notify('Nothing to undo');
+ }
+ function census(){
+   const s=S.status(city),r=Services.report(city);
+   ui.info=['Athens',s.population+' people, '+s.spaces+' spaces, '+s.walking+' arriving',
+     r.shacks+' shacks, '+r.hovels+' hovels, '+r.homesteads+' Homesteads',r.water+' homes have water, '+r.culture+' have culture',
+     r.granary+' food in granaries, '+r.market+' at the Agora',r.food+' food in homes, '+r.cargo+' in transit'];
+ }
+ function inspect(p){
+   const tile=at(p);
+   if(city.myth&&(drawMap.hitHero(p[0],p[1]-30)||drawMap.hitHall(p[0],p[1]-30)||city.myth.hall?.cells.includes(tile))){
+     keys.clear();Advisors.show(ui,'hall');return;
+   }
+   const b=city.beast;
+   if(b&&(tile===b.from||tile===b.to||drawMap.hitMonster(p[0],p[1]-30))){
+     const lost=b.lost;
+     ui.info=[MINOTAUR.name,b.action==='duel'?'Fighting Theseus.':b.action==='walk'?(b.target?'Pursuing a target.':'Patrolling the meadow.'):'Attacking.',
+       lost.buildings+' buildings destroyed, '+lost.displaced+' displaced.',
+       lost.goats+' goats and '+lost.walkers+' groups of travelers lost.'];
+     return;
+   }
+   const patrol=drawMap.hitPatrol(p[0],p[1]-30);
+   if(city.farms&&patrol&&Object.hasOwn(FARMWALK.roles,patrol.role)){ui.info=Husbandry.info(city,patrol.ref);return}
+   if(patrol){ui.info=Safety.speaker(city,patrol);return}
+   const o=city.orders.flatMap(order=>order.items).reverse().find(item=>item.cells.includes(tile));
+   if(!o)return;
+   const {tick,services}=city.settlement;
+   if(o.burning){
+     ui.info=[SAFETY.text.burning[0],Safety.name(o),...Opening.wrap(SAFETY.text.burning[1],464)];return;
+   }
+   if(city.farms&&Object.hasOwn(HUSBANDRY.names,o.kind)){ui.info=Husbandry.info(city,o);return}
+   if(Safety.roles[o.kind]){keys.clear();Advisors.show(ui,'protection',o);return}
+   if(city.myth&&Civic.names[o.kind]){ui.info=[V.names[o.kind],o.kind==='gate'?'Friendly travelers can pass through this gate.':
+     o.kind==='wall'?'Protects the Hall from invasion.':o.kind==='palace'?'Build the Hall near the Palace.':'Improves local appeal.'];return}
+   if(o.kind==='house'){
+     const culture=Services.culture(o,tick),water=o.waterUntil>tick;
+     ui.info=[Housing.name(o),o.residents+' of '+S.capacityFor(o)+' residents',
+       o.food+' food, '+(o.fleece||0)+' fleece, '+(water?'clean water':'no water'),
+       [o.philosopherUntil>tick?'Philosophy':'',o.actorUntil>tick?'Drama':''].filter(Boolean).join(' and ')||'No culture',
+       ...Housing.lines(o,tick,culture),...Safety.diagnosis(city,o)];
+   }else if(A.vendor(o.kind)||Supplies.types[o.kind]){
+     keys.clear();Advisors.show(ui,A.vendor(o.kind)?'vendor':'storage',o);
+   }else if(o.kind==='rubble')ui.info=[MINOTAUR.rubble,V.names[o.former]||'Building'];
+   else if(o.partner){
+     keys.clear();ui.post=o;city.preview=null;
+   }else if(o.kind in DISTRICT.staff){
+     const jobs=services.jobs.filter(j=>j.owner===o||j.target===o);
+     const lines=[V.names[o.kind],o.staff+' of '+DISTRICT.staff[o.kind]+' workers'];
+     if(o.access==null)lines.push('Connect to the entrance road.');
+     else if(!o.staff)lines.push('Waiting for workers.');
+     else if(['podium','theater'].includes(o.kind))lines.push(o.showUntil>tick?'Performance in progress.':
+       o.kind==='podium'?'Needs a philosopher from a College.':'Needs an actor from a Drama School.');
+     else if(o.kind==='college'||o.kind==='drama')lines.push(o.kind==='college'?'Trains philosophers for a Podium.':'Trains actors for a Theater.');
+     else if(o.kind==='dairy')lines.push(o.stock+' cheese in storage.');
+     if(o.kind==='dairy')lines.push(o.herd.length+' of '+city.dairyLimit+' goats.');
+     lines.push(Safety.hazard(o));
+     for(const job of jobs.slice(0,3))lines.push(Services.roles[job.kind]+(job.returning?' returning.':' on the road.'));
+     ui.info=lines;
+   }else ui.info=[V.names[o.kind],({agora:'Place a Food Vendor on a paved stall.',
+     block:'Stops roaming walkers on this road.',goat:o.route?'Within reach of a Dairy.':'Needs a nearby Dairy.',road:'Connects homes and workplaces.'})[o.kind]];
+ }
+ function action(k){
+   cancel();
+   if(['entry','culture','delivery','arrivals','philosophy','orders','homesteads','knossos','minotaur','encounter','hall','theseus','duel','sandbox','safety','fire','plague','unrest','farms','orchards','flocks','fishing','hunting'].includes(k)){
+     if(location.hash==='#'+k)reset();else location.hash='#'+k;
+   }else if(k==='main'){if(location.hash==='#title')reset();else location.hash='#title'}
+   else if(k==='sound')notify(front.toggleSound()?'Sound off':'Sound on');
+   else if(k==='inventory')window.open('buildings.html','_blank','noopener');
+   else if(k==='lab'){
+     const views={farms:'pasture',flocks:'pasture',hunting:'pasture',orchards:'pasture',fishing:'entry',sandbox:'entry',hall:'pasture',theseus:'pasture',duel:'pasture',encounter:'pasture',patrol:'pasture',minotaur:'pasture',knossos:'culture',rubble:'trade',orders:'trade',athens:'entry',homesteads:'culture',store:'granary',agoras:'granary',roofs:'dairy',street:'delivery'};
+     location.href='play.html#'+(ui.tab===6?'culture':views[ui.id]||ui.id);
+   }else if(k==='compare'){
+     const views={hall:'patrol',theseus:'patrol',duel:'patrol',encounter:'patrol',patrol:'patrol',rubble:'rubble',knossos:'knossos',minotaur:'minotaur',roofs:'pasture',street:'granary',homesteads:'agoras',store:'store',agoras:'agoras',orders:'orders',athens:'athens'};
+     const fallback=ui.tab===6?(ui.id==='philosophy'?'philosophy':'venues'):'entry';
+     location.href='index.html#compare/latest/'+(views[ui.id]||fallback);
+   }
+   else if(k==='pause')ui.paused=!ui.paused;
+   else if(k==='center'){ui.follow=false;city.cam=[...initialCam]}
+   else if(['1','2','4'].includes(k)){ui.speed=Number(k);notify(k+'x speed')}
+   else if(k==='controls')ui.info=['Controls','Drag to pan. Use the radar or arrow keys to move.',
+     'H selects housing. R selects roads. Drag to build.',
+     'Right click to cancel a tool or inspect a site.','P pauses. Z undoes. Escape closes panels.',
+     'G opens goals. D opens Distribution.', 'File starts a fresh scene. Options changes speed.'];
+   else if(k==='guide')ui.info=['Culture and housing','A peddler takes food from the Agora to homes.',
+     'A fountain supplies water. Food creates shacks.','Build a College and a Podium along the road.',
+     'Or build a Drama School and a Theater.','Performers visit homes so shacks can grow.',
+     'Add a Fleece Vendor to reach Homesteads.'];
+   else if(k==='messages'&&city.chronicle){
+     if(ui.letters.length)ui.menu='messages';else notify('No messages yet');
+   }else if(k==='census'||k==='messages')census();
+   else if(k==='safetyReport'||(['safety','fire','plague','unrest'].includes(ui.id)&&(k==='goals'||k==='briefing'))){
+     keys.clear();Advisors.show(ui,'safety');
+   }
+   else if(city.farms&&ui.id!=='sandbox'&&(k==='goals'||k==='briefing')){
+     ui.info=['Husbandry','Build crops and plant orchards on meadow.',
+       'One Carding Shed supports up to eight sheep.',
+       'Use roads to connect farms and lodges to storage.',
+       'Food goes to a Granary. Fleece, olives and grapes',
+       'go to a Storehouse. Press D to check supplies.',
+       'File opens other practice districts.'];
+   }
+   else if(ui.id==='sandbox'&&(k==='goals'||k==='briefing')){
+     ui.info=['Building sandbox','All implemented building tools are available.',
+       'Both trading partners are open. Press P to run.', 'There are no campaign events or victory conditions.',
+       'File opens the building inventory in another tab.'];
+   }
+   else if(city.myth&&(k==='goals'||k==='briefing')){
+     if(city.myth.hall)Advisors.show(ui,'hall');else notify('Build a Hero’s Hall on the Mythology tab.');
+   }
+   else if(k==='goals'||k==='briefing'||k==='distribution'){
+     keys.clear();
+     if(!city.episode&&k!=='distribution')front.open('briefing',city);
+     else Advisors.show(ui,k==='distribution'?'distribution':'goals');
+   }
+   else notify('Unavailable in this build');
+ }
+ function activate(k){
+   const menu=ui.menu;
+   if(ui.advisor||ui.dialog){
+     if(ui.advisor?.page==='victory'&&(k==='goals'||k==='distribution'))front.silence();
+     const decision=ui.dialog?.decision;
+     const result=Advisors.act(city,ui,k||'panel');
+     if(decision&&k==='yes')respond(decision);
+     if(result==='overlay'){
+       const overlay=k.slice(8);
+       cancel();ui.tab=4;city.overlay=ui.lastOverlay=overlay;return;
+     }
+     if(result==='summoned'){
+       cancel();ui.paused=false;ui.bulletin=THESEUS.travel;last=null;
+     }
+     if(result==='close')cancel();
+     if(result==='briefing'){cancel();keys.clear();front.open('briefing',city)}
+     return;
+   }
+   if(ui.letter?.ending){
+     if(k==='restart'){
+       try{window.history?.replaceState(null,'','#athens')}catch{}
+       enter(city.leader,city.level);
+     }
+     else if(k==='main')action('main');
+     return;
+   }
+   if(ui.letter?.options){
+     if(k==='bribe')respond(k);
+     if(k==='fight'||k==='surrender'){
+       const required=ui.letter.strength,defense=Chronicle.defense(city);
+       const outcome=ui.letter.lastChance?'Athens will fall and the episode will end.':'Knossos will take control of Athens.';
+       ui.dialog={decision:k,title:k==='fight'?'Defend Athens?':'Surrender to Knossos?',
+         text:k==='surrender'?outcome:'Estimated defense '+defense+' against '+required+'. '+(defense>=required?'Athens will hold.':outcome)};
+     }
+     return;
+   }
+   if(ui.post){
+     if(ui.info){ui.info=null;return}
+     if(k==='close')cancel();
+     else if(k==='help')ui.info=['Trade orders','Connect the tower to the entrance road.','Click Buying or Selling to change an order.',
+       'The arrows change the stock limit.','Each partner has an annual quota.'];
+     else if(k){
+       const swap=Trade.conflict(city,ui.post,k);
+       if(swap)Advisors.conflict(ui,k,swap);else Trade.change(city,ui.post,k);
+     }
+     return;
+   }
+   if(k==='trading'){
+     cancel();if(menu===k)return;
+     if(!city.trade)Trade.enable(city);
+     ui.partners=Trade.options(city);
+     if(!ui.partners.length)return notify('No other trading partners available');
+     ui.menu=k;return;
+   }
+   if(k?.startsWith('post:')){
+     cancel();ui.partner=Number(k.slice(5));ui.tool='post';return;
+   }
+   if(k==='warning'){cancel();ui.letter=ui.warning;return}
+   if(k==='site'||k==='beast'||k==='locateBeast'||k==='locateHero'){
+     const event=k==='site'?ui.letter:null;
+     cancel();city.overlay=null;ui.follow=false;
+     if(city.myth&&(k==='locateHero'||event?.kind==='arrives')){
+       if(city.myth.fighter){ui.follow=true;Hero.follow(city)}
+       else if(city.myth.hall){Hero.center(city,city.myth.hall.origin);Advisors.show(ui,'hall')}
+     }else if(event?.kind==='slain')Hero.center(city,event.site);
+     else if(city.beast)Chronicle.focus(city);
+     else if(city.myth?.won)notify(THESEUS.slain.summary);
+     return;
+   }
+   if(k==='closeLetter'){ui.letter=null;deliverNews();return}
+   if(k==='letterHelp'){
+     const letter=ui.letter;ui.letter=null;
+     ui.info=[letter.title,letter.site?'Go to site centers the view on this event.':'The date is when the message was sent.','Open the message scroll to read the letter again.'];return;
+   }
+   if(k?.startsWith('read:')){cancel();ui.letter=ui.letters[Number(k.slice(5))];return}
+   if(k==='ruinHelp'){
+     ui.info=['Clear Land','Select Clear Land, then click each tile of rubble.',
+       'Once the ground is clear, you can build again.'];return;
+   }
+   if(city.farms&&['findShore','findMeadow','findBoar'].includes(k)){
+     ui.follow=false;ui.menu=null;city.preview=null;
+     city.cam=k==='findShore'?[185,282]:k==='findBoar'?[72,146]:[50,142];
+     return;
+   }
+   if(k==='dismiss'){cancel();return}
+   if(k?.startsWith('pick:'))return select(k.slice(5));
+   if(k?.startsWith('act:'))return action(k.slice(4));
+   if(k==='undo')return undo();
+   cancel();
+   if(!k)return;
+   if(V.groups[k]||V.menus[k]){ui.menu=menu===k?null:k;return}
+   if(k.startsWith('tab')){
+     ui.tab=Number(k.slice(3));city.overlay=null;ui.lastOverlay=V.views[ui.tab][0]?.[1];
+     if(!V.views[ui.tab].length&&!(ui.tab===9&&ui.myth))notify('No buildings available here');
+   }else if(k.startsWith('see')&&ui.tab===3){keys.clear();Advisors.show(ui,'distribution')
+   }else if(k.startsWith('see')){
+     const layer=V.views[ui.tab][Number(k.slice(3))][1];
+     if(!layer)notify('Unavailable in this build');
+     else {city.overlay=city.overlay===layer?null:layer;ui.lastOverlay=layer}
+   }else if(k==='lens'&&ui.tab===4)action('safetyReport');
+   else if(k==='incident'&&ui.incident){ui.follow=false;Hero.center(city,ui.incident.site);notify(ui.incident.label)}
+   else if(k==='lens'||k==='summary'||k==='radar')ui.radar=k==='lens'?!ui.radar:k==='radar';
+   else if(k in city.prices||k==='block'||k==='clear')select(k);
+   else action(k);
+ }
+ function radar(p){
+   ui.follow=false;
+   const [a,b]=drag.origin;
+   city.cam=V.camera(Math.round(a+p[0]-888-14),Math.round(b+p[1]-165-25));
+ }
+ function hover(p){
+   ui.pointer=p;ui.hover=V.hit(ui,...p);changed=true;
+   if(drag?.pan){
+     const dx=drag.p[0]-p[0],dy=drag.p[1]-p[1];
+     if(Math.hypot(dx,dy)>3){drag.moved=true;ui.follow=false}
+     if(drag.moved)city.cam=V.camera(drag.cam[0]+dx/30,drag.cam[1]+dy/15);
+   }else if(drag?.key==='mini')radar(p);
+   preview();
+ }
+ function down(e){
+   if(e.button===2||drag)return;
+   const p=point(e);hover(p);
+   canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);
+   if(ui.menu&&!ui.hover?.includes(':')&&(ui.hover==='map'||!ui.hover)){cancel();refresh();return}
+   const key=ui.pressed=ui.hover;
+   drag={key,p,id:e.pointerId,tile:at(p),cam:city.cam,pan:key==='map'&&(!ui.tool||e.button===1),origin:V.radarOrigin(city.cam)};
+   if(key==='mini')radar(p);
+   refresh();
+ }
+ function up(e){
+   if(!drag||drag.id!==e.pointerId)return;
+   const p=point(e);hover(p);
+   const {key,moved,pan}=drag;
+   drag=null;ui.pressed=null;
+   if(key==='map'&&ui.hover==='map'){
+     const tile=at(p);
+     if(pan){if(!moved)inspect(p)}
+     else if(ui.tool==='clear'){if(!A.clear(city,tile))notify('Cannot clear this site')}
+     else if(ui.tool==='block'){if(!A.block(city,tile))notify('Choose an open road')}
+     else{
+       const plan=city.preview;
+       if(!A.commit(city,plan))notify(plan?.message||'Site unavailable');
+       else if(['post','palace','hall'].includes(ui.tool))cancel();
+       else if(ui.tool==='granary'&&!city.orders.some(group=>group.items.some(o=>o.kind==='agora')))
+         notify('Build Agoras to distribute food.');
+       else if(ui.tool==='agora')notify('Add vendors to distribute goods');
+     }
+   }else if(key===ui.hover&&key!=='mini')activate(key);
+   if(front.active)return;
+   if(!ui.info)hover(p);
+   refresh();
+ }
+ // Manual, appendix 2. Bookmarks persist until a different scene loads.
+ function keydown(e){
+   const k=e.key.toLowerCase(),bookmark=/^f[1-4]$/.test(k);
+   if(e.altKey||e.metaKey||e.ctrlKey&&!bookmark)return;
+   if(ui.advisor||ui.dialog){
+     if(k==='m')front.toggleSound();
+     if(!e.repeat&&['escape','enter',' ','g','d'].includes(k)){
+       e.preventDefault();
+       if(ui.dialog)activate(k==='enter'?'yes':'no');
+       else if(k==='g'&&city.episode&&ui.advisor.page!=='goals')activate('goals');
+       else if(k==='d'&&ui.advisor.page!=='distribution')activate('distribution');
+       else cancel();
+       refresh();
+     }
+     return;
+   }
+   if(ui.post){
+     if(['escape','enter',' '].includes(k)){
+       e.preventDefault();if(ui.info)ui.info=null;else cancel();refresh();
+     }
+     return;
+   }
+   if(ui.letter){
+     if(['escape','enter',' '].includes(k)){e.preventDefault();activate('closeLetter');refresh()}
+     return;
+   }
+   if(k==='g'||k==='d'){e.preventDefault();if(!e.repeat){action(k==='g'?'goals':'distribution');refresh()}return}
+   if(k==='m'){notify(front.toggleSound()?'Sound off':'Sound on');return}
+   if(k.startsWith('arrow')){ui.follow=false;keys.add(k);e.preventDefault();return}
+   const tab='1234567890-'.indexOf(k);
+   if(tab<0&&!bookmark&&!['escape','h','p',' ','r','z','tab'].includes(k))return;
+   e.preventDefault();if(e.repeat)return;
+   if(bookmark){
+     if(e.ctrlKey){ui.bookmarks[k]=[...city.cam];notify('View saved')}
+     else if(ui.bookmarks[k]){ui.follow=false;city.cam=[...ui.bookmarks[k]];preview()}
+     else notify('No view saved here');
+   }else if(tab>=0)activate('tab'+tab);
+   else if(k==='tab')ui.radar=!ui.radar;
+   else if(k===' '){
+     if(ui.lastOverlay)city.overlay=city.overlay?null:ui.lastOverlay;
+     else notify('No special view available');
+   }else if(k==='escape'){if(!ui.info&&!ui.menu&&!ui.tool)city.overlay=null;cancel()}
+   else if(k==='h'||k==='r')select(k==='h'?'house':'road');
+   else if(k==='z')undo();
+   else if(k==='p'){ui.paused=!ui.paused;ui.menu=null;ui.info=null}
+   refresh();
+ }
+ function loop(now){
+   const dt=last==null?0:Math.min(250,now-last);last=now;
+   if(front.active){if(!document.hidden)front.update(now)}
+   else if(!document.hidden){
+     if(!ui.advisor&&!ui.info&&!ui.menu&&!ui.letter&&!ui.post){
+       const edge=ui.hover==='map'&&!drag&&ui.pointer;
+       const dx=Number(keys.has('arrowright')||!!edge&&edge[0]>833)-Number(keys.has('arrowleft')||!!edge&&edge[0]<5);
+       const dy=Number(keys.has('arrowdown')||!!edge&&edge[1]>763)-Number(keys.has('arrowup')||!!edge&&edge[1]<35);
+       if((dx||dy)&&!drag){ui.follow=false;city.cam=V.camera(city.cam[0]+dx*dt*.016,city.cam[1]+dy*dt*.032);preview();changed=true}
+       if(!ui.paused&&dt){
+         const before=city.settlement.tick;
+         S.advance(city,dt*ui.speed/1000);
+         const b=city.beast,m=city.myth;
+         if(m){
+           ui.beast=!!b;
+           if(ui.follow&&!drag){
+             if(m.body)Hero.center(city,m.body.from);
+             else if(m.fighter)Hero.follow(city);
+             else if(m.phase!=='entering')ui.follow=false;
+           }
+           for(const cue of m.audio.splice(0)){
+             const [x,y]=A.project(m.fighter?.from??m.hall?.origin??0,city.cam);
+             if(cue.endsWith('.mp3')||(x>=-60&&x<898&&y>=-60&&y<820))front.effect(cue);
+           }
+           if(m.phase!==ui.phase){
+             ui.phase=m.phase;
+             if(m.phase==='duel'||m.phase==='hunt')ui.bulletin=THESEUS.fight;
+             if(m.phase==='rest')ui.bulletin=THESEUS.home;
+           }
+         }
+         if(b?.cue&&b.cue!==ui.cue){
+           ui.cue=b.cue;
+           const [x,y]=A.project(b.from,city.cam);
+           if(x>=-60&&x<898&&y>=-60&&y<820)front.effect(b.cue.file);
+         }
+         if(b?.news&&ui.damage!==b.news){
+           ui.damage=b.news;ui.bulletin=b.news.label;
+           if(!drag)preview();
+         }
+         deliverNews();if(before!==city.settlement.tick)changed=true;
+       }
+     }
+     if(ui.time>0&&(ui.time-=dt)<=0){ui.message='';changed=true}
+     if(changed)refresh();
+   }
+   window.requestAnimationFrame(loop);
+ }
+ async function start(){
+   async function decode(src){const image=new Image();image.src=src;await image.decode();return image}
+   const [atlas,walkers,sheet,font,heroes,safety,crops,farmwalk]=await Promise.all([ATLAS,WALKERS,INTERFACE,FONTS,HEROART,SAFETYART,CROPART,FARMWALK].map(bank=>decode(bank.src)));
+   drawMap=A.renderer(atlas,pad,walkers,heroes,safety,crops,farmwalk);
+   draw=V.renderer(drawMap,pad,sheet,font,heroes);
+   const opening=await Opening.renderer(pad,decode,sheet,font);
+   front=StartGame.bind(canvas,ctx,opening,enter,()=>{last=null;refresh()});
+   reset();
+   canvas.onpointerdown=e=>front.active?front.pointer(e,'down'):down(e);
+   canvas.onpointerup=e=>front.active?front.pointer(e,'up'):up(e);
+   canvas.onpointermove=e=>{
+     if(front.active)return front.pointer(e,'move');
+     if(!drag||drag.id===e.pointerId)hover(point(e));
+   };
+   canvas.onpointercancel=()=>{
+     if(front.active)return front.leave();
+     drag=null;ui.pressed=null;city.preview=null;changed=true;
+   };
+   canvas.onpointerleave=()=>{
+     if(front.active)return front.leave();
+     if(!drag){ui.hover=null;ui.pointer=null;city.preview=null;changed=true}
+   };
+   canvas.oncontextmenu=e=>{
+     e.preventDefault();
+     if(front.active)return front.back();
+     if(ui.dialog)ui.dialog=null;
+     else if(ui.letter)activate('closeLetter');
+     else if(!ui.advisor&&!ui.post&&!ui.letter&&!ui.menu&&!ui.info&&!ui.tool&&!drag)inspect(point(e));else cancel();
+     refresh();
+   };
+   document.addEventListener('paste',front.paste);
+   document.onkeydown=e=>front.active?front.keydown(e):keydown(e);
+   document.onkeyup=e=>keys.delete(e.key.toLowerCase());
+   document.addEventListener('visibilitychange',()=>{last=null;keys.clear();front.visibility()});
+   window.addEventListener('blur',()=>{keys.clear();canvas.onpointercancel();canvas.onpointerleave()});
+   window.addEventListener('hashchange',reset);
+   window.requestAnimationFrame(loop);
+ }
+ start().catch(error=>{document.getElementById('reason').textContent=error.message;document.getElementById('error').hidden=false});
+})();

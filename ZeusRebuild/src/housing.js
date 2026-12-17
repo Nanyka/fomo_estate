@@ -6,8 +6,8 @@ const Housing=(()=>{
   const {levels,messages,fleeceStock}=HOUSING;
   const month=800;
   const label=level=>levels[level]?.name||'Vacant plot';
-  const name=h=>label(h.residents?h.level:0);
-  const capacityFor=h=>levels[h.level||1].capacity;
+  const name=h=>h.rules?(h.residents||!h.level?h.rules[h.level].name:h.elite?'Vacant elite home':'Vacant plot'):label(h.residents?h.level:0);
+  const capacityFor=h=>(h.rules||levels)[h.level||1].capacity;
 
   // Eight units is the highest household stock in the tutorial. The
   // half-full refill threshold and one unit per month are estimates.
@@ -28,6 +28,7 @@ const Housing=(()=>{
     return '';
   }
   function reason(h,now,culture=0){
+    if(h.rules)return Residential.reason(h,now);
     if(h.route===null)return messages.road;
     if(!h.residents)return messages.vacant;
     const lapse=missing(h,now,culture,h.level);
@@ -59,6 +60,7 @@ const Housing=(()=>{
         h.consumption%=10;
       }
       if(h.fleece>0)h.fleece--;
+      if(h.oil>0)h.oil--;
     }
     const before=h.level;
     if(h.food)h.emptySince=null;

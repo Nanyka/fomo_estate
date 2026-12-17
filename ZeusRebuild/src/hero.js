@@ -1,15 +1,15 @@
 'use strict';
-// Theseus versus the resident Minotaur. Both are speed-7 figures. Matched
+// Heroes versus their matched opponents. Both are speed-7 figures. Matched
 // hero combat has a dedicated countdown, independent of civilian wounds.
 const Hero=(()=>{
  const {route,open,pass,facing,distance,offsets,stride,roll}=Minotaur;
  const {N,X,Y,road}=Athens;
- const T=THESEUS;
+ const profile=s=>s.myth?.champion?Champions.profile(s):THESEUS;
  function checklist(s){
-   const m=s.myth,l=T.labels;
+   const T=profile(s),m=s.myth,l=T.labels;
    const marble=Supplies.available(s,'marble'),wine=Supplies.available(s,'wine');
    const a=m.appeal;
-   const rows=[
+   const rows=m.champion?Champions.requirements(s):[
      [!!m.near,!m.palace?l.noPalace:m.near?l.near:l.far],
      [a>T.appeal,l.appeal[a<=0?0:a<26?1:a<=60?2:a<90?3:4]],
      [m.protected,m.protected?l.protected:l.unprotected],
@@ -18,14 +18,17 @@ const Hero=(()=>{
    ].map(([ok,value],i)=>({ok,value,label:T.requirements[i].label}));
    if(m.paid)for(const r of rows){r.ok=true;r.value=''}
    const ready=m.phase==='waiting'&&!!m.hall&&m.access!=null&&rows.every(r=>r.ok);
-   const status=m.phase==='arriving'&&m.blocked?T.blocked:m.phase==='waiting'?(!m.hall||m.access==null?T.road:ready?T.ready:T.unworthy):
+   const status=m.phase==='quest'?T.away:m.phase==='arriving'&&m.blocked?T.blocked:m.phase==='waiting'?(!m.hall||m.access==null?T.road:ready?T.ready:T.unworthy):
      m.phase==='called'?T.travel:m.phase==='rest'?T.rest:['hunt','duel'].includes(m.phase)?T.fight:T.home;
    return {rows,ready,status};
  }
  function send(s){
    const m=s.myth;
    if(!m||!checklist(s).ready)return false;
-   if(!m.paid){
+   if(!m.paid&&m.champion){
+     if(!Champions.pay(s))return false;
+   }else if(!m.paid){
+     const T=THESEUS;
      Supplies.withdraw(s,'marble',T.marble);
      Supplies.withdraw(s,'wine',T.wine);
      m.paid=true;
@@ -37,7 +40,7 @@ const Hero=(()=>{
  }
  function cue(m,file){if(file)m.audio.push(file)}
  function letter(s,kind,site){
-   s.myth.events.push({...T[kind],kind,site,month:Trade.month(s)});
+   s.myth.events.push({...profile(s)[kind],kind,site,month:Trade.month(s)});
  }
  function actor(i){
    return {from:i,to:i,elapsed:0,dir:5,age:0,path:[],refresh:0};
@@ -47,6 +50,7 @@ const Hero=(()=>{
    if(b&&['duel','closing'].includes(b.action)){
      b.action='walk';b.elapsed=0;b.to=b.from;b.route=[];b.scan=1;
    }
+   if(m.quest&&!m.quest.done)m.quest.due=null;
    m.phase='waiting';m.fighter=null;m.due=null;m.events=m.events.filter(e=>e.kind==='slain');
  }
  function pathOnRoad(s,from,to){
@@ -119,11 +123,13 @@ const Hero=(()=>{
  }
  function duel(s,h,b){
    const m=s.myth;
+   const T=profile(s);
    h.elapsed++;b.elapsed++;
    if(h.elapsed%HEROART.attack.length===0)cue(m,T.sounds.attack[roll(m,2)]);
-   if(b.elapsed%WALKERS.minotaurAttack.length===2)cue(m,'M_minotaur_atk'+(1+roll(m,4))+'.wav');
+   if(b.elapsed%WALKERS.minotaurAttack.length===2)cue(m,(T.sounds.monsterAttack||'M_minotaur_atk')+(1+roll(m,4))+'.wav');
    if(h.elapsed%24===0){cue(m,T.sounds.hit);cue(m,T.sounds.monsterHit)}
    if(--m.remaining>1)return;
+   if(s.games)Games.grant(s,'hero');
    m.won=true;m.phase='patrol';h.roamed=0;h.elapsed=0;
    m.body={from:b.from,to:b.from,dir:b.dir,start:s.settlement.tick};
    m.losses={...b.lost};s.beast=null;
@@ -162,11 +168,12 @@ const Hero=(()=>{
    m.emerge=s.settlement.tick+2*15*distance(m.access,m.hall.origin);
  }
  function tick(s){
-   const m=s.myth,now=s.settlement.tick;
+   const m=s.myth,now=s.settlement.tick,T=profile(s);
    if(m.body&&now-m.body.start>=128){
      cue(m,T.sounds.slain);letter(s,'slain',m.body.from);m.body=null;
    }
    if(!m.hall)return false;
+   if(m.phase==='quest')Champions.resolve(s);
    if(m.phase==='called'&&Trade.month(s)>=m.due){
      m.phase='arriving';m.fighter=actor(Settlement.entry);
      cue(m,T.sounds.arrive);letter(s,'arrives',Settlement.entry);

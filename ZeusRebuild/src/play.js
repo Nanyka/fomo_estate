@@ -13,7 +13,7 @@
    wine:['Wine Vendor','G451','Select a free Agora stall. Wine is stored for future use.'],
    granary:['Granary','G473','Place a 4 × 4 Granary beside a road. Cheese carts deliver here and Food Vendors collect it.'],
    fountain:['Fountain','G1055','Build next to a road. Water bearers visit occupied homes.'],
-   dairy:['Dairy','G565','Place beside a road near a meadow. Add up to four goats per Dairy.'],
+   dairy:['Dairy','G565','Place beside a road near a meadow. Choose meadow for the herd.'],
    goat:['Goat','goat','Choose a flowering meadow near your Dairy. Each goat costs 7 Dr.'],
    maintenance:['Maintenance','G1075','Build a Maintenance Office beside the road for a superintendent to patrol.'],
    college:['College','G332','Build beside a road connected to a Podium. Philosophers walk there from the College.'],
@@ -186,7 +186,7 @@
    }else if(Services.demand(o)){
      const jobs=state.services.jobs.filter(j=>j.owner===o);
      details=o.staff+'/'+Services.demand(o)+' workers';
-     if(o.kind==='dairy')details+=' · '+o.herd.length+'/4 goats';
+     if(o.kind==='dairy')details+=' · '+o.herd.length+'/'+city.dairyLimit+' goats';
      if(o.kind==='store')details+=' · '+o.stock/GOODS.load+' of '+GOODS.capacity+' loads';
      if(o.kind==='fleece'||o.kind==='wine')details+=' · '+o.stock+' '+o.kind;
      if(['dairy','food','granary'].includes(o.kind))details+=' · '+o.stock+' cheese';

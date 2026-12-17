@@ -2,6 +2,197 @@
 
 Open **[Play Zeus](city.html)** to start from the main menu. Use **[Compare the opening](index.html#compare/latest/title)** to put the browser screens beside your original Windows captures. The game runs locally from this folder. It uses new JavaScript and graphics, audio and campaign data decoded from your supplied game. It runs without Zeus.exe, eZeus, Wine, the old lab, a server or a network connection.
 
+## Build 021 · Military facilities, sanctuaries and heroes
+
+[Defend the Palace](city.html#siege) or [watch the one-minute preview](defense-021.mp4). Press **P** to run. The first attackers arrive after four seconds. Leave automatic defense on for the first attempt. Reload the exercise, turn off automatic defense and stand down the tower guards to see the walls breached. **G** opens the current report.
+
+These seven practice cities are available from **File**. Each starts paused. Changing exercises resets the city. The first Athens episode keeps its construction restrictions and scripted invasions.
+
+| Practice city | What to try |
+| --- | --- |
+| [Palace companies](city.html#army) | Click a flag or choose a company in **G → Military**. Click open ground to muster and move the company. Use **Shift** to select additional flags. Turn the ranks or change tactics. Right-click or press **Esc** to clear the selection. |
+| [Defend the city](city.html#siege) | Watch the tower guards and soldiers engage the attackers. A successful defense earns a Victory Monument. |
+| [Trireme Wharf](city.html#fleet) | Click the wharf. Two loads of wood and two of armor arrive from storage. With 100 workers the ship launches about a minute into this exercise. Try **Patrol**, click a water tile, or choose **Sea raid** and **Attack**. **Repair** recalls a damaged ship. |
+| [Build a sanctuary](city.html#temples) | Follow the artisans and ox carts building Hermes’ Refuge. Press **G** to see the current stage, materials still needed and any delay. |
+| [Prayers and patronage](city.html#blessings) | Inspect Ares’ Fortress or the Oracle of Apollo. Ask for a blessing. Look for priests collecting offerings and two companies of Sparti available at the Palace. |
+| [Heroes and monsters](city.html#champions) | Start with Achilles and Hector. **Choose duel** restarts the exercise with a different pair. Each match starts with a resident hero and an opponent near the Hall. |
+| [Quests of the gods](city.html#quest) | Send Jason to recover the Golden Fleece. Dismiss both messages when he returns. Press **0 → Monuments** and choose the Marble Statue. To start another example, close the Hall panel and choose a different hero or quest under Mythology. |
+
+### Build and command
+
+In the [sandbox](city.html#sandbox), **9** opens Military. A Palace supplies standards for up to twenty companies. Occupied homes supply recruits, with armor and horses determining the forces from elite housing. A company can have up to eight soldiers. Casualties can cost residents and equipment. Use **Ctrl + 1–5** to store a selection and **Alt + 1–5** to recall it. These shortcuts last for the current city.
+
+Drag Wall twice to make two adjacent rows. A [Tower](city.html#sandbox/tower) needs a 2 × 2 section of wall and a staffed road connection to the Palace. A [Gatehouse](city.html#sandbox/gate) has a central passage and a tower on each side. Press **R** or **T** to turn it. The [Wharf shortcut](city.html#sandbox/wharf) opens a supplied coastal district. Place it where the road meets the sea.
+
+**8** opens Mythology. Select a sanctuary, rotate with **R** and press **M** over the map to pin or release the footprint while scrolling. Inventory shortcuts such as [Zeus’ Stronghold](city.html#sandbox/zeus) supply marble for the platform. More materials and an Artisans’ Guild are needed to finish construction. Four sites are allowed in free play. Priests seek goats or sheep first, then food from a granary. Prolonged shortages suspend favor. The prayer panel shows when another request can be made.
+
+Select a hero before placing a Hall. Inspect the Hall for five requirements and the summons. Stored goods are deducted once. Heroes can return, patrol and leave for quests. The [Theseus exercise](city.html#theseus) starts with the required goods in storage, ready for you to issue the summons. The duel and quest exercises skip that preparation.
+
+### Evidence and limits
+
+The [figure importer](tools/forces.py) reads all five difficulty tables. The [military art](tools/warart.py), [sanctuary layouts](tools/shrineart.py), [deity poses](tools/godart.py), [Hall requirements, messages and combat poses](tools/champions.py) come from the supplied local game. The [military](tests/military.cjs), [sanctuary](tests/shrines.cjs), [hero](tests/champions.cjs) and [page](tests/defense.cjs) tests use the browser simulation and Canvas renderer. The preview is silent and speeds up several sequences. The 26 historical comparison screens cover earlier scenes. These seven exercises still need a side-by-side comparison with the running original.
+
+- Combat resolution, formation spacing, route choices, automatic mobilization and breach timing are approximations. Sea raids and land assaults are local exercises. Capturing the Palace ends an assault. Overseas expeditions, occupation and tribute remain open.
+- Construction stages, delivery quantities after the foundation, offerings, prayers and benefits use estimated rules. Divine combat, individual curses and some blessings remain open.
+- One active Hall is supported. Six Greek heroes and the expansion heroes Atalanta and Bellerophon have sixteen matched fights. Shared pursuit and combat use sampled animation frames. Individual monster attacks and aquatic movement remain open.
+- Twelve quest records are selectable. The off-map interval is two game months. Free play awards a bronze statue and the prepared exercise gives a marble statue. Campaign-specific quest assignments, gift selection and later campaign episodes remain open.
+
+## Build 020 · Culture, civic amenities, awards and decoration
+
+[Host the Olympian Games](city.html#games) or [watch the 54-second preview](culture-020.mp4). Press **P** to run at normal speed. The prepared city has already won the right to host. Watch the visitors arrive at the Stadium. After about 43 seconds, press **G → Messages** for the result. Choose **Monuments → Athlete** and place the prize in the open square just left of the Stadium. The test layout and starting random seed make this win repeatable. Removing the Stadium before the opening cancels the event.
+
+| Practice city | What to try |
+| --- | --- |
+| [Performers](city.html#performers) | Watch a College send a philosopher to a Podium and a Drama School send an actor to a Theater. Inspect a venue or walker. Press **G** and choose a venue to see its coverage. |
+| [Panhellenic Games](city.html#games) | Watch the procession, compare the four disciplines and read the announcements. **G** opens the Culture report. |
+| [Gardens and columns](city.html#gardens) | Press **0**. Drag different styles of columns together to make arches. Clear a single Park tile to see the gardens regroup. |
+| [Avenues and Boulevards](city.html#avenues) | Follow the philosopher and water carrier along the center of the road. Use **0 → See appeal** or **G → See appeal** to inspect the planted edges. |
+| [Commemorative gifts](city.html#awards) | This example has four monuments on the map and five gifts available. Press **G** to choose a gift. Place it for free and press **Z** to undo the placement. Demolishing a monument forfeits the gift permanently. |
+
+### Culture and civic services
+
+**7** opens Culture. Use the scroll for the College and Podium, the masks for Drama School and Theater, and the athletic buttons for the Gymnasium and Stadium. Press **R** or **T** to turn the Stadium before placing it. The Culture report counts the residents reached by each service. The four individual views show how recently a household received a visit. **See all culture** shows its combined culture score. **Space** toggles the last view.
+
+At full staffing, Colleges and Drama Schools train every nine game days. Gymnasiums send athletes out every five. A performer arriving at a staffed venue starts a 32-day performance. Destination walkers can pass roadblocks and provide culture on their way. Roaming walkers turn back at roadblocks. A visit covers homes within two tiles for 96 days. Fountain visits to occupied common homes now last the same six months. The earlier comparison scenes retain their recorded service rules.
+
+The Games run in the sandbox. The opening Athens scenario disables them. The executable schedules the Olympian Games in 800 BC, Isthmian in 799, Nemean in 798 and Pythian in 797, then repeats the cycle. This order follows the supplied executable where the manual reverses the last two. Philosophy, athletics and drama determine standings. Winning the Olympian Games gives the city a chance to host four years later with a working Stadium.
+
+### Construction and awards
+
+- **0 → Beautification** offers Parks, Doric, Ionic and Corinthian Columns, Avenues and Boulevards. Drag Parks to form larger gardens. An Avenue needs an existing road and one clear side. Press **R** or **T** to switch sides. A Boulevard needs two clear sides. Drag along the center road to lay multiple sections. Planted edges preserve access to the road for households and workplaces.
+- **0 → Recreational Areas** offers a Bench, Flower Garden, Gazebo, Hedge Maze and animated Fish Pond. The Athens opening has direct Park and Gazebo buttons. Prices and appeal use the selected difficulty.
+- **0 → Monuments** shows available and placed awards. The construction icon appears when a gift is available. The city earns Population Monuments at 1,000, 2,000, 5,000, 10,000, 15,000, 20,000 and 25,000 residents. Happiness requires more than 80 sentiment for 60 consecutive months. Games wins award Athlete or Scholar monuments. Saving Athens from an invasion awards Victory and defeating the Minotaur with Theseus awards a Heroic Figure.
+
+The [decoration importer](tools/festart.py) and [Games messages](tools/gamewords.py) use the supplied local game files. [Venue tests](tests/coverage.cjs) and [Games and construction tests](tests/festival.cjs) run the simulation, scaled page controls and Canvas renderer. The 26 historical comparison screens cover earlier scenes. The five new districts still need side-by-side checks against the running original. Walker turn choices, the separate contest random sequence, visitor speed, the morale effect of culture, some road junctions and report layouts are approximations. The simulation records standing gained from Games, but individual diplomatic relationships, founding colonies and conquest are still pending. The gifts exercise supplies examples for events outside the playable campaign.
+
+## Build 019 · Housing, appeal and taxes
+
+Open the [elite district](city.html#elite) or [watch the 51-second preview](housing-019.mp4). Press **P** to run. Follow the family moving in beside the Palace. Give the peddler about 20 seconds to bring the household its supplies, then right-click the home to inspect its level, culture, goods and tax registration.
+
+The five districts below start paused. They have residents, goods and services in place so you can test one change at a time. Open **File** to switch districts. Switching resets the current city.
+
+| District | Try this |
+| --- | --- |
+| [Common housing](city.html#housing) | Watch the roofs change as homes grow. Press **G** for counts by housing level. Right-click a home to see what it needs. |
+| [Appeal](city.html#appeal) | Open **0 → Beautification → Park** and drag a three-tile-wide strip behind the houses. Watch the paving and homes change. Press **Z** to undo and watch families leave as capacity falls. **Space** toggles the overlay. |
+| [Elite housing](city.html#elite) | Watch the Residence become a Mansion, Manor and Estate. Check the home for deliveries of armor, wine and horses. |
+| [Palace](city.html#palace) | Right-click the Palace or a Tax Office. Press **G** to change the rate and compare monthly income with taxes missed. |
+| [Tax collection](city.html#taxes) | Follow the clerks from three offices. Pillars show where registration is current. Watch the treasury at the turn of the month, about 18 seconds after starting at normal speed. |
+
+### How homes grow
+
+The [sandbox](city.html#sandbox) and playable Athens episode now use housing rules from all five supplied difficulty tables. In the opening episode, select **0** and drag Parks to help Hovels reach Homestead level. Elite housing, athletic buildings and Palace administration are available separately in the sandbox. The comparison scenes, including [Homesteads](city.html#homesteads), retain their earlier rules.
+
+Press **1** for Population, **6** for Administration and **7** for Culture. These are the minimum upgrade conditions on Mortal. Each row keeps the earlier requirements for its housing class.
+
+| Home | Capacity | Appeal | Culture | New requirement |
+| --- | ---: | ---: | ---: | --- |
+| Hut | 8 | — | 0 | Road access for settlers |
+| Shack | 16 | −10 | 0 | Food |
+| Hovel | 24 | 0 | 15 | Water |
+| Homestead | 32 | 10 | 15 | Fleece |
+| Tenement | 40 | 10 | 35 | More culture |
+| Apartment | 48 | 20 | 35 | Olive oil |
+| Townhouse | 60 | 30 | 45 | More culture |
+| Residence | 6 | 46 | 50 | Food, fleece and olive oil. Private water supply. |
+| Mansion | 10 | 56 | 60 | Armor |
+| Manor | 16 | 66 | 70 | Wine |
+| Estate | 20 | 76 | 80 | Horses and a visit from a Stadium competitor |
+
+- Nearby buildings affect appeal with distance. Each home uses its best tile and receives 10 more points if it borders water. Paving changes with appeal. If a home fails its current requirements for three daily checks, or ten for an elite home, it drops a level. Excess residents leave. An abandoned elite home can attract another family.
+- A [4 × 4 elite plot](city.html#sandbox/elite) costs 150 drachmas and takes 200 food, 100 fleece and 100 olive oil from storage on placement. Try the open site between the Agora and the row of columns. Elite residents pay taxes and contribute no workers. Households consume food monthly and required fleece, oil and wine twice a month.
+- A philosopher provides 15 culture, an athlete 20, an actor 25 and a competitor 20. An active Stadium adds 10 across the city. Place a [Gymnasium](city.html#sandbox/gym) to train athletes and supply the [Stadium](city.html#sandbox/stadium). Press **T** to turn the 5 × 10 Stadium before placing it. Only one Stadium can operate in a city.
+
+### How taxes reach the treasury
+
+Build one Palace and connect it to the entrance road. Place [Tax Offices](city.html#sandbox/tax) on roads near housing. Each needs eight workers. Clerks register households within two tiles for 50 game days. The report shows coverage and projected revenue. The seven rates are 0%, 3%, 7%, 9%, 11%, 15% and 20%. Normal is 9%.
+
+At month-end the city multiplies residents by the housing tax factor and the rate, rounding down common and elite receipts separately. On Mortal, common factors are 1 or 2 and the elite factor is 18. The household inspection includes an appeal bonus in its year-to-date estimate. The treasury uses the class totals without that bonus. Removing the Palace stops new collections.
+
+[Residential rules](tools/residential.py) and [art conversion](tools/homeart.py) read the supplied local game files. The [tests](tests/residential.cjs) exercise the simulation, scaled page controls and Canvas rendering. Historical comparisons cover 26 earlier screens. The new districts still need side-by-side checks of arrival timing, walker routes, sprite positions and panel layouts against the running original. Build 020 adds Games and commemorative awards. Military deployment remains open.
+
+## Build 018 · Distribution
+
+[Open the Grand Agora](city.html#market) or [watch the 48-second preview](distribution-018.mp4). Press **P** to run. Watch the vendors leave the Agora, collect goods and return with their assistants. Right-click any stall to see all six inventories. After about 25 seconds, inspect the large residence between the Agora and the ranch to see what the peddler delivered.
+
+Each practice district starts paused with residents, initial stock and connected workplaces. Choose **File** to start a fresh district. Switching discards the current city.
+
+| District | What to try |
+| --- | --- |
+| [Storage orders](city.html#storage) | The first Granary sends out onions. The other collects six loads of carrots. Watch the two Storehouses move timber and fleece. Change an order before the delivery arrives. |
+| [Grand Agora](city.html#market) | Stop purchases at one stall. Press **4** and choose **See Distribution**. Green icons show household supplies. Flashing red marks a shortage. |
+| [Land trade](city.html#caravans) | Check the two Trading Posts for deliveries of wheat and oil. After about a minute, caravans exchange them for cash and bring in fish and wine. Press **G** to see prices and visit a partner. |
+| [Harbor trade](city.html#harbor) | Follow the ship to the Pier. The first call brings wheat and marble from Odessos. Inspect the shore office for stock, orders and annual totals. |
+| [Horse Trainer](city.html#ranch) | Follow the trainer to the corral. Inspect the ranch for its herd and wheat. Hungry horses die and a shortage of staff reduces the herd the ranch can support. |
+
+### Give orders
+
+- Right-click a Granary or Storehouse. Click a good’s order to cycle through **Accept**, **Get**, **Empty** and **Don't Accept**. The arrows set the maximum number of loads. **Refuse all** stops incoming deliveries. Get and Empty require at least half the normal staff. A Get cart can cross clear land to shorten its trip. It leaves another building’s Get stock alone.
+- Press **D** to check local inventory and active imports and exports. Click a stockpiling button to reserve the good. This stops new vendor purchases, industrial use, construction deliveries and sales. Peddlers can still sell goods already at their stalls. Once a load reaches an export bay, it stays reserved for traders even if you stop selling.
+- Press **4** in the [sandbox](city.html#sandbox). Choose **Trade**, then select a partner. A [Trading Post](city.html#sandbox/post) needs road access. A [Pier](city.html#sandbox/pier) needs a straight shore with a clear shipping channel and space for a four-by-four office and bays beside a road. **Go to coast** moves the camera to the eastern shore. Right-click the post or Pier to enable individual orders and adjust limits. **Trade prices** shows 17 prices. Choose **More** to cycle through partners, then click a built facility’s city name to visit it.
+- Choose **4 → Agoras**. Leave six straight road tiles and two clear rows on one side for a Common Agora or both sides for a [Grand Agora](city.html#sandbox/great). Place vendors in separate stalls. Food comes from Granaries and imports. Fleece, oil, wine and armor come from Storehouses and imports. Horse Trainers go directly to a [Horse Ranch](city.html#sandbox/ranch) built from **9 → Military Workshops**. Supply it with wheat and leave space for the corral.
+
+### Evidence and limits
+
+The [trade importer](tools/distribution.py) reads costs, labor, prices, partner goods and annual quotas from the supplied model files and Kleon save. The game loads the converted graphics and records locally. The manual’s Distribution chapter and the supplied program’s rules informed storage, purchasing and cargo limits. In active cities each caravan can exchange up to eight loads each way and each ship up to twelve. Food vendors collect up to eight loads and other vendors up to four. A cargo assistant unloads one load at a time.
+
+The practice map unlocks four partners. Athens retains its dated offers and two land partners. Build 019 replaced the prepared elite customer in the market and ranch exercises with an occupied home that can change level. Timing, route choice, peddler coverage, household consumption, ship traffic and some sprite positions are approximations. Imports stop when the treasury cannot pay. The 26 historical screens cover earlier scenes. The [distribution tests](tests/distribution.cjs), [shipping tests](tests/sea.cjs) and preview use the game scripts with simulated page controls and Canvas. They do not establish frame accuracy against a native playthrough of these districts.
+
+## Build 017 · Industry
+
+[Play Wine and olive oil](city.html#industry) or [watch the 37-second preview](industry-017.mp4). Press **P** to run. The two workshops start partway through their first batches. Look for carts taking wine and oil to the Storehouse in the first ten seconds. Press **D** to check stocks.
+
+| District | What to try |
+| --- | --- |
+| [Wine and olive oil](city.html#industry) | Follow the growers as they harvest grapes and olives. A full crew turns one load of fruit into one load of wine or oil in two months. |
+| [Silver and copper](city.html#mining) | Inspect a miner or a deposit. The Mint credits the treasury with 100 drachmas per 200 units of silver. The Foundry supplies bronze. |
+| [Wood and marble](city.html#materials) | Watch a lumberjack fell a tree. An ox team brings a block from the quarry to the Masonry Shop. The shop cuts eight loads of marble from the block. |
+| [Armor and sculpture](city.html#workshops) | An Armory uses one load of bronze per load of armor. A Sculpture Studio needs four loads per piece. One sculpture occupies a full storage bay. |
+| [Artisans](city.html#artisans) | Follow the artisan to the Hermes platform. A Storehouse starts with the materials for eight construction stages. Hold back wood in Distribution to stop work after the first stage, then release it to resume. |
+
+**File** opens fresh districts. Switching scenes resets the city. Each exercise supplies a road, workers and workplaces. The fruit and bronze workshops have starting stock and partially completed batches. The preview shows the city canvas at normal speed with cuts between scenes and time skips for quarrying and construction.
+
+### Build a supply chain
+
+1. Open the [empty sandbox](city.html#sandbox). Place homes along the entrance road with **H**, then press **P** to let residents arrive. Provide a Maintenance Office and enough housing for the workers.
+2. Press **3** to open Industry. Choose **Raw Materials**, **Workshops** or the Artisans’ Guild. The map shortcuts keep the selected tool active. **See industry** highlights workplaces and warnings. Cancel a tool with **Escape** before inspecting a worker or building.
+3. For wine or oil, use **2** to plant vines or olive trees on meadow and build a Growers’ Lodge. Connect a Winery or Olive Press to the same road. Growers can deliver directly or use a Storehouse. The Foundry supplies bronze workshops in the same way.
+4. Use **4** to build a Storehouse. Inspect it to choose which goods to accept. Stockpiling through **D** reserves supplies from new workshop deliveries, vendors, exports and construction. Goods already in workshops can still be processed.
+5. Open **Workforce** from the Industry panel or press **G** in an Industry district. Click a priority to cycle through Normal, High and Low. Click **Shut down** to release an industry's workers. If the nearest Armory takes all the bronze, try suspending it until a sculpture is cast.
+
+### Evidence and limits
+
+The supplied model tables and graphics provide the nine building costs, staffing levels, footprints, animation sequences, resource icons and 1,744 figure and cart poses. The [industry importer](tools/industry.py) records the production thresholds from the supplied edition. The [regression tests](tests/industry.cjs) exercise placement, deliveries, worker shortages, capacity, recovery after interrupted trips and the city page controls. The 26 historical comparison views cover earlier gameplay. They do not measure these five districts against a native playthrough.
+
+The opening Athens campaign keeps its original restrictions. The sandbox adds mineral locations and a quarry layout taken from a supplied tutorial, and uses the existing Athens forest. The workforce panel, worker routes, harvesting and regrowth timing, delivery choices and some animation positions are approximations. The [Hermes exercise](city.html#artisans) uses the supplied plan on a prepared platform with a modeled construction sequence. Sanctuary placement and divine benefits remain open. Build 018 adds Oil and Arms Vendors. All nine additions are rated **Partial** in the [inventory](buildings.html).
+
+## Build 016 · Husbandry
+
+[Play the fields](city.html#farms) or [watch the 29-second gameplay preview](husbandry-016.mp4). Press **P** to run. **File** opens any of the five practice districts. Each starts with workers, a connected road and storage. Fields and orchards begin near harvest. The flock has a mix of wool levels and the boat is nearly complete. The preview uses the city page's canvas at normal speed with cuts between districts.
+
+| District | What to watch |
+| --- | --- |
+| [Wheat and vegetables](city.html#farms) | Carrots and onions come in during April. The wheat follows in July. Carts take food to the Granary. |
+| [Grapes and olives](city.html#orchards) | Growers prune plants and pick grapes from October and olives from January. Unpicked fruit expires after three months. |
+| [Sheep and fleece](city.html#flocks) | Shepherds shear sheep and carry wool to the Carding Shed. Carts deliver fleece to the Storehouse. |
+| [Fish and urchins](city.html#fishing) | Follow the newly built boat to the fishing grounds. The gatherer stays in the shallows, dives, then returns to the quay. |
+| [Boar hunting](city.html#hunting) | Hunters track boar, face charges and carry their catch back to the lodge. The herd replenishes over time. |
+
+### Build from scratch
+
+1. Open the [empty sandbox](city.html#sandbox). Press **2** for Husbandry. **Go to meadow**, **Go to shore** and **Go to boar** are sandbox navigation shortcuts. They keep the selected tool active. **H** selects housing and **R** selects roads.
+2. Build homes along the existing road. Connect workplaces, storage and a Maintenance Office to the same network. Press **P** to let residents arrive. Right-click a workplace to check staffing and production. Use **Options** to speed up the calendar.
+3. Place a [Wheat Farm](city.html#sandbox/wheat) on clear ground with purple flowers in its 3 × 3 footprint. A fully staffed field grows eight loads in a year. Planting late or employing fewer than ten workers lowers the yield. Drag to lay out multiple fields.
+4. Drag vines or olive trees over meadow near a Growers’ Lodge. Plants need no road. A Carding Shed makes room for up to eight sheep. New sheep start with 50% wool and gain nine percentage points a month. New cities also allow eight goats per Dairy. The older street replays retain their four-per-Dairy allocation to keep the recorded routes stable.
+5. Fisheries and Urchin Quays face the water automatically on a straight coast. The land side needs road access. Quays need a route through shallow water to an urchin bed. Hunting Lodges work best near the herd.
+6. Press **D** to check stocks. Use a Granary and Food Vendor for food, or a Storehouse and Fleece Vendor for fleece. Storehouses take grapes and olives. Enable wheat explicitly to deliver it to a Storehouse. An enabled export order at a connected post has priority over local storage unless you stockpile that good.
+
+### Evidence and limits
+
+The supplied model files, text and graphics provide prices, job counts, labels, buildings, growing stages and directed figures. The harvest calendar comes from the supplied executable at import time. The game page runs independently. The [tests](tests/husbandry.cjs) cover the eleven tools, both harvest and distribution, lost access, undo, storage limits and menu interaction.
+
+The opening Athens map has no boar, fishing or urchin points. The sandbox and five districts use added resource locations. Routing, grazing, breeding, combat decisions, worker scheduling and some animation anchors are approximations. The comparison history tracks the same 26 previously recorded views. It does not measure the new districts against a native playthrough. All eleven tools are marked **Partial**. Build 017 adds olive pressing and winemaking. Horse Ranch deliveries remain open.
+
 ## Build 015 · Hygiene and safety
 
 [Play the safety district](city.html#safety) or [watch the 18-second preview](safety-015.mp4). All four exercises start paused. Press **P** to run. Inspect a home, worker or service building with no tool selected. Press **G** in these exercises to see coverage, staffing and incidents. In the campaign, **G** still opens goals.
@@ -32,7 +223,7 @@ The five model files provide prices, staffing, fire and damage increments, crime
 - The original game visits a 5 × 5 area around each passing worker. Healer coverage starts at 96 service intervals and falls by one per interval. Superintendents reduce both hazards by 50 per affected footprint tile. Watchmen reduce crime by 50 per occupied home tile.
 - The scheduler maps 16 service intervals to each 800-tick month. The model checks damage before fire. Risk above 800 calls for attention. At 1,000, damage causes immediate collapse and fire starts a timed emergency.
 - Population, residents fed and healer access determine the hygiene target. The original population bonuses, plague probability bands, difficulty-dependent loss rates and crime thresholds are imported from the supplied tables. Plague removes residents and suspends new arrivals to affected homes for two months. Crime growth starts after the city reaches 350 people.
-- Routes, staff allocation, incident targeting, responder timing, fire spread direction, the random sequence, meal accounting and some panel layouts are approximations. Sentiment uses employment, food and debt. Wages, tax policy, military absence, elite homes, theft and vandalism against elite homes remain unfinished. The 26 older comparison screens do not measure the new exercises.
+- Routes, staff allocation, incident targeting, responder timing, fire spread direction, the random sequence, meal accounting and some panel layouts are approximations. Sentiment now includes employment, food, debt and tax policy. The sandbox also models cultural coverage and victories at home. Wages, military absence, theft and vandalism against elite homes remain unfinished. The 26 older comparison screens do not measure the new exercises.
 
 ## Building inventory
 
@@ -40,48 +231,39 @@ Open the [building inventory](buildings.html) or select **File → Building inve
 
 | Scope | Choices | Playable | Partial | Icon only | Missing |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Zeus | 81 | 12 | 15 | 0 | 54 |
+| Zeus | 81 | 21 | 59 | 0 | 1 |
 | Poseidon | 46 | 0 | 0 | 0 | 46 |
 
 These are construction choices, including roads, animals, trees, vendor stalls, decorative variants and named sanctuary layouts. The remaining 94 records cover housing stages, compound parts, menus, editor entries, controls, unused slots and an alternate wharf label. A playable rating means the central action works. A partial rating means the tool is usable with known omissions. Neither rating establishes exact behavior. The **Review** field assigns the next planned area of work.
 
 ### What the opening permits
 
-- [Infirmary](buildings.html#76) and [Watchpost](buildings.html#124) are allowed in both original Athens parent-city episodes. Both controls now place working buildings in the opening and the sandbox. The Gazebo is absent and the Park is currently confined to the sandbox and hero exercise.
-- [Wheat Farm](buildings.html#31), [Sheep](buildings.html#40), [Carding Shed](buildings.html#41), [Olive Tree](buildings.html#36) and [Growers’ Lodge](buildings.html#37) have no construction tools yet. The local production table in both episodes offers cheese only. A merchant can bring in [fleece](buildings.html#69) without unlocking sheep. The existence of a commodity in a storehouse does not establish a working domestic industry.
-- The [Trading Post](buildings.html#62) and [Pier](buildings.html#60) share a permission. Each still needs a suitable trading partner. Only two land partners are implemented. The [Palace](buildings.html#117) and [Hero’s Hall](buildings.html#125) are locked in the original opening. The second parent-city scenario permits them, subject to city and event conditions. That scenario is currently reference data.
-- The rebuild offers 18 construction tools in the starting Athens menus. Trade and fleece unlock later. Seven more tools can be exercised separately. The roadblock currently costs zero in the rebuild and 3 drachmas in the Mortal table. The current gate occupies one tile while the original base has four.
+- [Infirmary](buildings.html#76) and [Watchpost](buildings.html#124) are allowed in both original Athens parent-city episodes. Both controls now place working buildings in the opening and the sandbox. Athens and the sandbox support Gazebos and dragging Parks.
+- [Wheat Farm](buildings.html#31), [Sheep](buildings.html#40), [Carding Shed](buildings.html#41), [Olive Tree](buildings.html#36) and [Growers’ Lodge](buildings.html#37) are available in the sandbox and practice districts. The local production table in both episodes offers cheese only. A merchant can bring in [fleece](buildings.html#69) without unlocking sheep. The existence of a commodity in a storehouse does not establish a working domestic industry.
+- The [Trading Post](buildings.html#62) and [Pier](buildings.html#60) share a permission. Each still needs a suitable trading partner. Athens has two land partners. The sandbox also has two sea partners. The [Palace](buildings.html#117) and [Hero’s Hall](buildings.html#125) are locked in the original opening. The second parent-city scenario permits them, subject to city and event conditions. That scenario is currently reference data.
+- The rebuild offers 20 construction tools in the starting Athens menus. Trade, fleece and earned monuments unlock later. Another 57 tools can be exercised separately. The roadblock currently costs zero in the rebuild and 3 drachmas in the Mortal table. Water Crossing is the remaining missing Zeus construction choice.
 
 ### Try a building
 
-Open the [sandbox](city.html#sandbox) or select **File → Building sandbox**. This fresh Athens map starts with its original roads, 100,000 drachmas, Mortal prices and the two implemented trade routes. Press **P** to run or pause, **G** for sandbox help and **Z** to undo a placement. Switching scenes resets the current city. Inventory links open a new tab so the current game can stay open.
+Open the [sandbox](city.html#sandbox) or select **File → Building sandbox**. This fresh Athens map starts with its original roads, 100,000 drachmas, Mortal prices and four trading partners. Press **P** to run or pause, **G** for sandbox help and **Z** to undo a placement. Switching scenes resets the current city. Inventory links open a new tab so the current game can stay open.
 
 1. [Start with housing](city.html#sandbox/house). Drag a row along the road and resume. Add a Fountain with road access and wait for immigrants to arrive and take jobs.
 2. [Test a Dairy](city.html#sandbox/dairy). Place it near the road and meadow, then select goats under Husbandry. The herd needs a Dairy within reach.
 3. [Build a Common Agora](city.html#sandbox/agora) beside six straight road tiles. Put vendors on vacant stalls. They still need workers, stock and routes to deliver goods.
 
-All 27 implemented tools use the city's existing placement and simulation rules. There are no scheduled invasions, campaign objectives or free cargo. Use the [Theseus exercise](city.html#theseus) for a prepared Hall, supplies and the monster encounter. Reopening the sandbox resets it.
+All 80 implemented tools use the city's existing placement and simulation rules. The empty sandbox has no scheduled invasions, campaign objectives or free cargo. The Elite Housing and Tax Office inventory shortcuts open a prepared city with supplies and a Palace. The [Monument shortcut](city.html#sandbox/monument) starts with one Population Monument to place. Use the [Theseus exercise](city.html#theseus) for a prepared Hall, supplies and the monster encounter. Reopening the sandbox resets it.
 
-### Evidence and next builds
+### Inventory sources
 
 The inventory matches five model tables by physical position against text group 28. Each table prints 10 on the Foundry row. Slot 10 is Abandoned Residence and the Foundry is slot 50. Both the printed ID and physical slot are preserved. Base dimensions and image groups come from the supplied executable's static tables. The preview may show one section of a compound or a shared field sprite. The fallback is labeled as a category icon. Layout bounds for large monuments come from their supplied layout files.
 
 The Athens permission checks use the first two scenario records, local production, myth records and live conditions. The importer cross-checks the first record against three supplied Kleon saves. A campaign permission is separate from the current browser menu and from live city conditions. The detailed notes identify manual sections and references. Timing, path choice, material quantities and exact placement conditions still need gameplay comparisons.
 
-| Planned build | Work |
-| --- | --- |
-| 016 | Husbandry, farms, orchards, shearing, fishing, hunting and road access |
-| 017 | Raw materials and workshops, including the Olive Press |
-| 018 | Storage orders, trade, cargo routes, markets and vendors |
-| 019 | Housing progression, appeal, elite housing, Palace and taxation |
-| 020 | Culture, civic amenities, awards and decoration |
-| 021 | Military facilities, sanctuaries and remaining hero behavior |
-
 ## Start Athens through the Ages
 
 1. Click **Play Zeus**. Type or paste a leader name or click **Choose name** for one of the 84 names in the supplied roster. Select **Continue**.
 2. Select **Adventures**. Choose **Athens through the Ages** on the third row and click **Begin Adventure**. The ten entries have descriptions. Only Athens opens a playable city.
-3. Listen to the **Unlikely Beginnings** briefing. Use the arrows to select a difficulty and click **To the city**. The default is Beginner. The five price tables charge 10, 15, 20, 25 and 30 drachmas per housing plot from Beginner to Olympian. Difficulty also affects how far the Minotaur can see walkers. The remaining systems still use the Mortal model.
+3. Listen to the **Unlikely Beginnings** briefing. Use the arrows to select a difficulty and click **To the city**. The default is Beginner. The five price tables charge 10, 15, 20, 25 and 30 drachmas per housing plot from Beginner to Olympian. Difficulty also affects how far the Minotaur can see walkers. Housing and tax rules also use the selected difficulty. Some other systems still use the Mortal model.
 4. You start in February 800 BC with 15,000 drachmas. Press **P** to pause or resume, **Tab** to switch between Population and the radar, and **M** to toggle sound. Drag the terrain to find the road. Press **H**, then drag parallel to the road to lay multiple plots. Right-click to leave the tool. Press **Z** to undo.
 5. The green checkmark or **G** opens Episode Goals. Choose **Briefing** there to read your orders again without restarting. Thermopylai and Marathon send letters in April and July of 800 BC. The message scroll lets you read them again. **File → Main menu** leaves the city. Names, construction and messages last only for this session. Reloading starts a fresh scene.
 
@@ -95,7 +277,7 @@ You can also use **Enter** for the main action, **3** to select Athens on the ad
 
 The dated letters, payment amounts, creature location and animation frames come from the supplied game, saves and captures. The clock follows the visible calendar in that run. It can be a month ahead of the letter date. In the second year the March warning appears in April. The April demand for 75 drachmas and the May receipt appear in May 799 BC.
 
-The recorded player paid both times. **Fight** uses an estimated defense of one per eight residents living in hovels or better. Confirming surrender or losing the first defense ends the episode. Losing the second changes the city’s status. Tactical combat, recurring tribute and the commemorative monument mentioned in the original text are unfinished.
+The recorded player paid both times. **Fight** uses an estimated defense of one per eight residents living in hovels or better. Confirming surrender or losing the first defense ends the episode. Losing the second changes the city’s status. Victory Monuments now become available when the city repels or pays off invaders. Tactical combat and recurring tribute remain unfinished.
 
 ### The Minotaur in the meadow
 
@@ -120,22 +302,22 @@ The Hall and Palace are disabled in the original opening episode. Both become av
 3. **Send For Theseus** consumes the required goods once and starts the clock. His arrival takes one to three changes of month. Close his arrival letter or choose **Go to site of event**. He travels from the entrance through the Agora and Gatehouse, enters the Hall, then hunts the Minotaur. Use **Options → Four times speed** to shorten the journey. Dragging stops camera tracking. Press **8** and choose **Theseus** to find him again. **See immortals** hides ordinary buildings and travelers.
 4. The Minotaur turns away from other targets at close range. The matched pair fight automatically on adjacent tiles. A countdown starting at 300 determines the outcome. The Minotaur falls, remains visible for 128 simulation ticks, then disappears. The original victory letter and music follow. Theseus patrols the roads and returns to his Hall.
 
-The Hall, statue, brazier, poses, sounds, message text, requirement table and campaign permissions come from the supplied game. The district layout and camera tracking are specific to this exercise. Placement of the Hall panel, sprite alignment, exact route choices, attack synchronization, wall graphics and patrol behavior still need a native recording for comparison. Gatehouses occupy one road tile in this implementation. Other heroes, god battles, quests, resource production for marble and the complete second chapter remain unfinished. The 26 archived comparisons cover earlier scenes. No original duel video was available for a visual score.
+The Hall, statue, brazier, poses, sounds, message text, requirement table and campaign permissions come from the supplied game. The district layout and camera tracking are specific to this exercise. Placement of the Hall panel, sprite alignment, exact route choices, attack synchronization, wall graphics and patrol behavior still need a native recording for comparison. This earlier exercise retains the one-tile gate. Build 021 adds a rotating gate, hero selection and quests in separate exercises. The 26 archived comparisons cover earlier scenes. No original duel video was available for a visual score.
 
 ## Complete Unlikely Beginnings
 
-**[Try Homesteads](city.html#homesteads)** or reload the current build and choose **File → Homesteads**. This exercise starts in February 799 BC with 480 people in 20 hovels, 15 loads of fleece and 12 loads of fish. Select **Set aside** on each of the first two lines and confirm each shipment. Choose **To the city**. The Agora distributes the remaining fleece and families move into the new space. Expect the ending in about 19 seconds at normal speed. Press **G** to see how many people qualify. The clock stops while the panel is open.
+**[Try Homesteads](city.html#homesteads)** or reload the current build and choose **File → Homesteads**. This exercise starts in February 799 BC with 480 people in 20 hovels, 15 loads of fleece and 12 loads of fish. Select **Set aside** on each of the first two lines and confirm each shipment. Choose **To the city**. The Agora distributes the remaining fleece and families move into the new space. With both shipments set aside at the start, the exercise now ends in April 799 BC, about 38 seconds at normal speed. Individual unloading delays the new arrivals past the March check. Press **G** to see how many people qualify. The clock stops while the panel is open.
 
 For a new city, start from the main menu. One route through the first episode is as follows.
 
-1. Build at least 16 homes with road access. Each Homestead holds 32 residents. The tested route uses 20 lots on two sides of a road. Connect fountains, a College and a Podium. Supply food through Dairies with goats, a Granary and a Common Agora with a Food Vendor. Provide Maintenance Offices for the neighborhood, the northern road and the distant meadow. The tested route uses four offices.
+1. Build at least 16 homes with road access. Each Homestead holds 32 residents. The tested route uses 20 lots on two sides of a road with a three-tile-wide strip of Parks behind each row. This layout won in July 799 BC with 544 qualifying residents on Mortal. Connect fountains, a College and a Podium. Supply food through Dairies with goats, a Granary and a Common Agora with a Food Vendor. Provide Maintenance Offices for the neighborhood, the northern road and the distant meadow. The tested route uses four offices.
 2. Place a Storehouse beside a road and connect a Trading Post for Thermopylai after its April letter. Right-click the post to start buying fish. Press **D** and stockpile fish so the Agora leaves the shipment available. In **G**, select **Set aside** once 12 baskets are available. Stop stockpiling fish if you want to feed the district with later imports.
 3. Reserve 600 drachmas for the two Knossos demands to follow the recorded route. When Thermopylai offers fleece in November, enable buying it. Open **4 → Agoras** and put a Fleece Vendor on an empty stall in your existing Agora. A buyer collects fleece and the peddler takes it to nearby hovels. Right-click a home to see its supplies and what it needs. Keep buying until you can set aside 12 skeins for the colony.
 4. The episode checks for both shipments and 500 residents of qualifying homes at the turn of the month. Empty beds do not count. The victory panel uses the first episode’s text and narration. **To the city** returns to the same city for continued play. There is no transition to episode two yet.
 
-**Storage controls** are available by right-clicking a Granary or Storehouse. Accept and Don't Accept control incoming deliveries. A Storehouse has eight bays with up to four loads of one commodity per bay. Right-click a vendor to stop or resume purchases. **D** toggles citywide stockpiling, which blocks new purchases by vendors and exports. Goods already at an Agora may still reach homes. **Set aside** permanently removes a full shipment from city stocks.
+**Storage controls** are available by right-clicking a Granary or Storehouse. Click each order to cycle through Accept, Get, Empty and Don't Accept. A Storehouse has eight bays with up to four loads of one commodity per bay. Right-click a vendor to stop or resume purchases. Press **D** and choose which goods to stockpile. This blocks new purchases by vendors and exports. Goods already at an Agora may still reach homes. **Set aside** permanently removes a full shipment from city stocks.
 
-The supplied tutorial save has 13 Homesteads carrying six to eight fleece units. The eight-unit cap, refill at four units, consumption of one unit per month and downgrade timing are modeling choices. Delivery priorities, staffing, worker positions, the layout of the new dialogs and eligibility of uncommitted goods at a Trading Post for colony shipments still need comparison with a running original. Storage orders are limited to accepting and refusing goods. Wine can reach a vendor but has no household consumers in this episode model.
+The supplied tutorial save has 13 Homesteads carrying six to eight fleece units. The historical Homesteads exercise keeps its earlier eight-unit cap, refill at four units and monthly fleece consumption. The playable Athens episode uses the Build 019 rules. Delivery priorities, staffing, worker positions, the layout of the new dialogs and eligibility of uncommitted goods at a Trading Post for colony shipments still need comparison with a running original. Wine can reach a vendor but has no household consumers in this episode model.
 
 The title movie, Poseidon, editor, custom adventures, tutorials and save slots are unavailable. The three Open Play entries use a shared painting because their illustration identifiers are zero. Logo timing and some later Population panel messages are estimates.
 
@@ -149,7 +331,7 @@ At normal speed the first pair of merchants should arrive within 25 seconds if y
 * Click the buying or selling button beside a commodity to change the order. The arrows adjust the stock limit by one load. Imported goods cost money on arrival. The fifteen storage bays each hold up to four loads of one commodity. Annual trade totals restart in January. A post needs both workers and a road connected to the entry point.
 * Imported fish and wheat can feed the district. Workers move food to a Granary or a Food Vendor. Turn on selling for wheat at Thermopylai or fleece at Marathon to transfer goods between the posts. A conflicting order prompts you to stop the previous purchase or sale. A Storehouse can accept wine and fleece.
 
-The supplied manual covers trade on pages 74 and 76–80. The January and May saves establish a 135-tile route, a pair of merchants 17 tiles apart, and two pack animals trailing each merchant by 23 steps each. The model uses a 2,210-tick interval inferred from those saves. The initial departure, carrying capacity of two loads per merchant, mixed orders, interaction with staff shortages, and re-export dates are estimates. Marathon’s rows come from the campaign and saves. Connected deliveries have been tested in the browser independently of the unconnected original recordings.
+The supplied manual covers trade on pages 74 and 76–80. The January and May saves establish a 135-tile route, a pair of merchants 17 tiles apart, and two pack animals trailing each merchant by 23 steps each. The historical Trade orders demonstration retains a 2,210-tick interval and two loads per merchant for comparison. The campaign and sandbox use the new cargo rules. Departure times, handling of mixed orders and re-export dates remain estimates. Marathon’s rows come from the campaign and saves. Connected deliveries have been tested in the browser independently of the unconnected original recordings.
 
 [Compare the trade screen](index.html#compare/008/orders). The 512 × 400 orders panel in the February comparison matches every recorded pixel. The complete window includes additional differences in the terrain, housing overlay, radar and notices. The collapsed College is reconstructed from the saved terrain flags and the original rubble sprites. The cause of the collapse remains unverified.
 
@@ -233,7 +415,7 @@ The construction and time controls belong to the test interface. A street or dis
 | [reference](reference/) | Twenty-three original Windows screenshots and two unedited frames from the three-plot recording. The opening, arrivals, district, supply, events, threats and culture files list their checksums and those of the native save and sprite sources. The origin file lists checksums of the screenshots, executable, campaign, model and sprite sheets. The camera file stores numeric camera and calendar fields from six original saves. |
 | [data](data/) | The decoded 228 × 228 Athens map, terrain, building, interface, lettering and walker atlases, arrival and district data, five sets of construction prices, the ten adventure descriptions, menu artwork, Athens briefing and victory narration, button sound, trade routes, inventory and housing data. |
 | [src](src/) | New front end, map projection, placement, simulation, interaction and comparison code. The interactive page never reads the screenshots. |
-| [milestones](milestones/) | A dated description, renderer source, measured browser images, counts and file hashes for each build. Build 001 is the first render from this project. Build 002 adds the interactive test page. Build 003 adds roads and separates map navigation from construction. Build 004 adds families, huts and two comparisons. Build 005 adds food and water services, shacks and three building comparisons. Build 006 adds the city interface, two culture service chains, hovels and two full-window comparisons. Build 007 connects the five opening screens to a new city and adds two dated letters. Build 008 adds merchants, regional trade and the orders comparison. Build 009 adds the Storehouse, vendor stalls, Homesteads, colony shipments, the first victory and two full-window comparisons. Build 010 corrects road alignment and roof occlusion. Build 011 adds the Knossos decisions, the Minotaur patrol and two letter panel comparisons. Build 012 adds local attacks, destruction, an exposed farm exercise and two comparisons. Build 013 adds the Theseus exercise, Hall checks, summons, pursuit, combat and return patrol. Build 014 adds the building inventory, campaign permissions and a separate sandbox. Build 015 adds safety services, patrols, risks, inspections and four practice scenes. |
+| [milestones](milestones/) | A dated description, renderer source, measured browser images, counts and file hashes for each build. Build 001 is the first render from this project. Build 002 adds the interactive test page. Build 003 adds roads and separates map navigation from construction. Build 004 adds families, huts and two comparisons. Build 005 adds food and water services, shacks and three building comparisons. Build 006 adds the city interface, two culture service chains, hovels and two full-window comparisons. Build 007 connects the five opening screens to a new city and adds two dated letters. Build 008 adds merchants, regional trade and the orders comparison. Build 009 adds the Storehouse, vendor stalls, Homesteads, colony shipments, the first victory and two full-window comparisons. Build 010 corrects road alignment and roof occlusion. Build 011 adds the Knossos decisions, the Minotaur patrol and two letter panel comparisons. Build 012 adds local attacks, destruction, an exposed farm exercise and two comparisons. Build 013 adds the Theseus exercise, Hall checks, summons, pursuit, combat and return patrol. Build 014 adds the building inventory, campaign permissions and a separate sandbox. Build 015 adds safety services, patrols, risks, inspections and four practice scenes. Build 016 adds farms, orchards, fleece, coastal gathering, hunting and five practice districts. |
 | [tools](tools/) and [tests](tests/) | Import, render, compare, check and record. |
 
 The city page presents a 1024 × 768 canvas. The five opening screens render at 800 × 600 before scaling to this size. The two Culture comparisons, paused Athens entrance and orders comparison cover the full city window. The same entrance recording also supplies the earlier terrain comparison. The map renderer is 838 × 738. Nine comparisons align the origin with (0, 30) on the 1024 × 768 original. For the two population captures the comparison removes the 28-pixel title bar and scales the game window to its native 800 × 600 resolution. It then accounts for the camera offset of 285 pixels horizontally and 45 vertically. Each score is the proportion of pixels within a combined absolute RGB difference of 30 in the indicated region. The exact matches, crop rectangles and counts are in each build’s scores.json. Shared scenes use identical regions across builds. The camera for the opening comes from the adventure file. Other views use coordinates determined from the captured roads and buildings.
@@ -275,6 +457,26 @@ python3 -B tools/civic.py "$GAME"
 python3 -B tools/buildings.py "$GAME"
 python3 -B tools/safety.py "$GAME"
 python3 -B tools/safetyart.py "$GAME"
+python3 -B tools/husbandry.py "$GAME"
+python3 -B tools/cropart.py "$GAME"
+python3 -B tools/farmwalk.py "$GAME"
+python3 -B tools/industry.py "$GAME"
+python3 -B tools/industryart.py "$GAME"
+python3 -B tools/industrywalk.py "$GAME"
+python3 -B tools/guildart.py "$GAME"
+python3 -B tools/distribution.py "$GAME"
+python3 -B tools/marketart.py "$GAME"
+python3 -B tools/marketwalk.py "$GAME"
+python3 -B tools/seaart.py "$GAME"
+python3 -B tools/residential.py "$GAME"
+python3 -B tools/homeart.py "$GAME"
+python3 -B tools/festart.py "$GAME"
+python3 -B tools/gamewords.py "$GAME"
+python3 -B tools/forces.py "$GAME"
+python3 -B tools/warart.py "$GAME"
+python3 -B tools/godart.py "$GAME"
+python3 -B tools/shrineart.py "$GAME"
+python3 -B tools/champions.py "$GAME"
 node tools/meadow.cjs "$CAPTURES/reference12/original"
 python3 -B tools/supply.py "$GAME" "$CAPTURES/reference12/original"
 python3 -B tools/opening.py "$GAME" "$CAPTURES/reference12/original"

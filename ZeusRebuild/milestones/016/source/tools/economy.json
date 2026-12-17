@@ -1,0 +1,497 @@
+{
+  "31": {
+    "needs": "Meadow, farm workers and a road to a buyer or storage.",
+    "effect": "Harvests in July. A hungry Horse Ranch gets priority, then exports before Granaries. Storehouse wheat feeds horses.",
+    "links": [
+      133,
+      60,
+      62,
+      57,
+      58,
+      68
+    ],
+    "source": "Zeus manual pp. 39–40"
+  },
+  "32": {
+    "needs": "Meadow, farm workers and a road to a buyer or storage.",
+    "effect": "Harvests onions in April. Deliverymen try an accepting export facility before a Granary.",
+    "links": [
+      60,
+      62,
+      57,
+      68
+    ],
+    "source": "Zeus manual pp. 39–40"
+  },
+  "33": {
+    "needs": "Meadow, farm workers and a road to a buyer or storage.",
+    "effect": "Harvests carrots in April. Deliverymen try an accepting export facility before a Granary.",
+    "links": [
+      60,
+      62,
+      57,
+      68
+    ],
+    "source": "Zeus manual pp. 39–40"
+  },
+  "35": {
+    "needs": "Meadow in reach of pruners from a Growers’ Lodge. The vine needs no road.",
+    "effect": "Produces grapes from October. Pruners collect the crop for wine, storage or export. Unpicked grapes are lost.",
+    "links": [
+      37,
+      53,
+      58,
+      60,
+      62
+    ],
+    "source": "Zeus manual pp. 41–42"
+  },
+  "36": {
+    "needs": "Meadow in reach of pruners from a Growers’ Lodge. The tree needs no road.",
+    "effect": "Produces olives from January. Pruners collect the crop for pressing, storage or export. Unpicked olives are lost.",
+    "links": [
+      37,
+      54,
+      58,
+      60,
+      62
+    ],
+    "source": "Zeus manual pp. 41–42"
+  },
+  "37": {
+    "needs": "Buildable land, road access, workers and reachable vines or olive trees.",
+    "effect": "Sends a pruner each month and a team at harvest. Delivers fruit to workshops, storage or exporters.",
+    "links": [
+      35,
+      36,
+      53,
+      54,
+      58,
+      60,
+      62
+    ],
+    "source": "Zeus manual pp. 41–42"
+  },
+  "39": {
+    "needs": "A Dairy with herding capacity and meadow for grazing.",
+    "effect": "Grazes and moves to fresh grass. Goatherds take the milk to the Dairy for cheese.",
+    "links": [
+      42
+    ],
+    "source": "Zeus manual pp. 44–45"
+  },
+  "40": {
+    "needs": "A Carding Shed with shepherd capacity and meadow for grazing.",
+    "effect": "Grazes and moves to fresh grass. Shepherds shear the sheep and return the wool to the shed.",
+    "links": [
+      41
+    ],
+    "source": "Zeus manual pp. 44–45"
+  },
+  "41": {
+    "needs": "A road, staff and sheep on nearby meadow. The shed itself can stand on ordinary land.",
+    "effect": "Shepherds bring in wool. The shed turns it into fleece for a Storehouse or exporter.",
+    "links": [
+      40,
+      58,
+      60,
+      62,
+      69
+    ],
+    "source": "Zeus manual p. 45"
+  },
+  "42": {
+    "needs": "A road, staff and goats on nearby meadow. The Dairy itself can stand on ordinary land.",
+    "effect": "Goatherds bring in milk. The Dairy makes cheese for a Granary or exporter.",
+    "links": [
+      39,
+      57,
+      60,
+      62,
+      68
+    ],
+    "source": "Zeus manual pp. 44–45"
+  },
+  "44": {
+    "needs": "Straight shoreline, reachable fishing grounds and a road to storage or trade.",
+    "effect": "Fishermen build a boat, catch fish and return to shore. Deliverymen take fish to a Granary or exporter.",
+    "links": [
+      57,
+      60,
+      62,
+      68
+    ],
+    "source": "Zeus manual p. 47"
+  },
+  "45": {
+    "needs": "A road and shoreline on the same shallow-water coast as an urchin bed.",
+    "effect": "Gatherers wade to the bed. The quay dispatches loads of urchins to a Granary or exporter.",
+    "links": [
+      57,
+      60,
+      62,
+      68
+    ],
+    "source": "Zeus manual pp. 47–48"
+  },
+  "46": {
+    "needs": "A road, hunters and accessible wild boar. Shorter trips increase output.",
+    "effect": "Hunters bring back the catch. Deliverymen move pork to a Granary or exporter.",
+    "links": [
+      57,
+      60,
+      62,
+      68
+    ],
+    "source": "Zeus manual p. 46"
+  },
+  "48": {
+    "needs": "Road access, workers and accessible silver deposits.",
+    "effect": "Miners bring ore back for smelting. The Mint adds drachmas directly to the treasury.",
+    "links": [
+      28
+    ],
+    "source": "Zeus manual p. 53"
+  },
+  "49": {
+    "needs": "Road access, workers and a reachable marble quarry.",
+    "effect": "Stonecutters quarry marble. Ox carts carry slabs to a Storehouse or trade facility.",
+    "links": [
+      144,
+      58,
+      60,
+      62,
+      56
+    ],
+    "source": "Zeus manual pp. 52–53"
+  },
+  "50": {
+    "needs": "Road access, workers and accessible copper deposits.",
+    "effect": "Miners bring in copper. The Foundry produces bronze for armor, sculpture or export.",
+    "links": [
+      55,
+      135,
+      58,
+      60,
+      62
+    ],
+    "source": "Zeus manual pp. 53–54"
+  },
+  "51": {
+    "needs": "Road access, lumberjacks and accessible forest.",
+    "effect": "Cuts logs into planks. Ox carts supply a Trireme Wharf first, then exporters and Storehouses.",
+    "links": [
+      136,
+      60,
+      62,
+      58,
+      56
+    ],
+    "source": "Zeus manual p. 54"
+  },
+  "53": {
+    "needs": "Staff and a road to grapes from a Growers’ Lodge, Storehouse or importer.",
+    "effect": "Produces wine. Deliverymen try exporters first, then a Storehouse where a Wine Vendor can collect it.",
+    "links": [
+      37,
+      35,
+      58,
+      60,
+      62,
+      71
+    ],
+    "source": "Zeus manual pp. 57–58"
+  },
+  "54": {
+    "needs": "Staff and a road to olives from a Growers’ Lodge, Storehouse or importer.",
+    "effect": "Presses olives into oil. Deliverymen try exporters first, then a Storehouse where an Oil Vendor can collect it.",
+    "links": [
+      37,
+      36,
+      58,
+      60,
+      62,
+      70
+    ],
+    "source": "Zeus manual pp. 55–57"
+  },
+  "55": {
+    "needs": "Artists and a road to bronze from a Foundry, Storehouse or importer.",
+    "effect": "Casts bronze sculpture for sanctuaries or trade. Ox carts try exporters before a Storehouse.",
+    "links": [
+      50,
+      58,
+      60,
+      62,
+      56
+    ],
+    "source": "Zeus manual pp. 58–59"
+  },
+  "56": {
+    "needs": "Road access, workers and a Sanctuary site supplied with building materials.",
+    "effect": "Sends artisans to assemble Sanctuary pieces as ox carts deliver marble, wood and sculpture. More guilds supply more artisans.",
+    "links": [
+      49,
+      51,
+      55,
+      58
+    ],
+    "source": "Zeus manual pp. 117–118"
+  },
+  "57": {
+    "needs": "Staff, road links to food suppliers and regular visits from a superintendent.",
+    "effect": "Stores food for Agora buyers. Per-food orders control acceptance, retrieval, emptying and stock limits.",
+    "links": [
+      31,
+      32,
+      33,
+      42,
+      44,
+      45,
+      46,
+      60,
+      62,
+      68,
+      121
+    ],
+    "source": "Zeus manual pp. 65–68"
+  },
+  "58": {
+    "needs": "Road links to producers and traders, employees and storage orders.",
+    "effect": "Stores raw materials and finished goods. Explicitly accepted wheat goes to horse feed. Food vendors collect wheat from Granaries.",
+    "links": [
+      59,
+      31,
+      57,
+      60,
+      62,
+      69,
+      70,
+      71,
+      72,
+      133
+    ],
+    "source": "Zeus manual pp. 68–69"
+  },
+  "59": {
+    "needs": "Part of a Storehouse footprint.",
+    "effect": "Holds goods under the parent Storehouse’s orders. The player places the Storehouse as one building.",
+    "links": [
+      58
+    ],
+    "source": "Model slot 59 and Zeus manual pp. 68–69"
+  },
+  "60": {
+    "needs": "A sea trade partner, straight shoreline, road access, longshoremen and maintenance.",
+    "effect": "Receives ships for one city. Buy and sell orders govern imports and exports. Goods reserved for sale leave local supply.",
+    "links": [
+      61,
+      121,
+      57,
+      58,
+      68,
+      69,
+      70,
+      71,
+      72
+    ],
+    "source": "Zeus manual pp. 76–79"
+  },
+  "61": {
+    "needs": "Part of a Pier serving a sea trade partner.",
+    "effect": "Shares the parent Pier’s operation. The model assigns cost and staffing to the Pier.",
+    "links": [
+      60
+    ],
+    "source": "Model slots 60–61 and model note 9"
+  },
+  "62": {
+    "needs": "A land trade partner, clear ground, road access, workers and maintenance.",
+    "effect": "Receives caravans for one city. Trades according to orders and stock limits. Goods reserved for export leave local supply.",
+    "links": [
+      121,
+      57,
+      58,
+      68,
+      69,
+      70,
+      71,
+      72
+    ],
+    "source": "Zeus manual pp. 76–79"
+  },
+  "63": {
+    "needs": "An existing road with room beside one long edge for stalls.",
+    "effect": "Hosts up to three vendor stalls. Peddlers take stocked goods to homes along their routes.",
+    "links": [
+      28,
+      65,
+      66,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73
+    ],
+    "source": "Zeus manual pp. 69–71"
+  },
+  "64": {
+    "needs": "An existing road down the center and clear ground on both sides.",
+    "effect": "Hosts up to six vendor stalls. Peddlers take stocked goods to homes along their routes.",
+    "links": [
+      28,
+      65,
+      66,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73
+    ],
+    "source": "Zeus manual pp. 69–71"
+  },
+  "65": {
+    "needs": "A road under a Common or Grand Agora.",
+    "effect": "Forms the market street along one side of the Common Agora or through the center of the Grand Agora.",
+    "links": [
+      28,
+      63,
+      64
+    ],
+    "source": "Zeus manual pp. 69–70"
+  },
+  "66": {
+    "needs": "An open stall site inside a Common or Grand Agora.",
+    "effect": "Reserves space for a vendor. Place and staff a stall to start collecting goods.",
+    "links": [
+      63,
+      64,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73
+    ],
+    "source": "Zeus manual pp. 70–71"
+  },
+  "68": {
+    "needs": "A staffed Agora stall and a reachable Granary or food importer.",
+    "effect": "Collects food for household distribution. Skips goods reserved for export and wheat held in a Storehouse for horses.",
+    "links": [
+      63,
+      64,
+      57,
+      60,
+      62
+    ],
+    "source": "Zeus manual p. 71"
+  },
+  "69": {
+    "needs": "A staffed Agora stall and fleece at a nearby Storehouse or importer.",
+    "effect": "Collects fleece for peddlers to take to households. Skips goods reserved for export.",
+    "links": [
+      63,
+      64,
+      41,
+      58,
+      60,
+      62
+    ],
+    "source": "Zeus manual pp. 45, 70–71"
+  },
+  "70": {
+    "needs": "A staffed Agora stall and olive oil at a nearby Storehouse or importer.",
+    "effect": "Collects olive oil for peddlers to take to households. Skips goods reserved for export.",
+    "links": [
+      63,
+      64,
+      54,
+      58,
+      60,
+      62
+    ],
+    "source": "Zeus manual pp. 57, 70–71"
+  },
+  "71": {
+    "needs": "A staffed Agora stall and wine at a nearby Storehouse or importer.",
+    "effect": "Collects wine for peddlers to take to elite homes. Skips goods reserved for export.",
+    "links": [
+      63,
+      64,
+      53,
+      58,
+      60,
+      62
+    ],
+    "source": "Zeus manual pp. 57–58, 70–71"
+  },
+  "72": {
+    "needs": "A staffed Agora stall and armor at a nearby Storehouse or importer.",
+    "effect": "Collects armor for peddlers to take to elite homes. Skips goods reserved for export.",
+    "links": [
+      63,
+      64,
+      135,
+      58,
+      60,
+      62
+    ],
+    "source": "Zeus manual pp. 70–71, 147"
+  },
+  "73": {
+    "needs": "A staffed Agora stall and a Horse Ranch with horses.",
+    "effect": "Collects horses directly from the ranch. Peddlers take them to eligible households.",
+    "links": [
+      63,
+      64,
+      133
+    ],
+    "source": "Zeus manual pp. 71, 148"
+  },
+  "133": {
+    "needs": "Workers and a road to wheat from a farm, Storehouse or importer. Granary wheat is reserved for people.",
+    "effect": "Raises horses in its corral. An Agora Horse Trainer collects them directly.",
+    "links": [
+      31,
+      58,
+      60,
+      62,
+      134,
+      73
+    ],
+    "source": "Zeus manual pp. 147–148"
+  },
+  "134": {
+    "needs": "Part of a Horse Ranch.",
+    "effect": "Shares the ranch’s wheat supply and horse production. The player places the Horse Ranch as one building.",
+    "links": [
+      133
+    ],
+    "source": "Model slots 133–134 and Zeus manual p. 148"
+  },
+  "135": {
+    "needs": "Smiths and a road to bronze from a Foundry, Storehouse or importer.",
+    "effect": "Produces armor and sends it to a Storehouse for collection by an Arms Vendor.",
+    "links": [
+      50,
+      58,
+      60,
+      62,
+      72
+    ],
+    "source": "Zeus manual p. 147"
+  },
+  "136": {
+    "needs": "A straight coastline, road access, wood, armor and a large workforce.",
+    "effect": "Builds and crews a trireme. Sending its crew home releases workers for civilian jobs.",
+    "links": [
+      51,
+      135,
+      58
+    ],
+    "source": "Zeus manual p. 141"
+  }
+}

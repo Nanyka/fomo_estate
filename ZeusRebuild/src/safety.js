@@ -104,7 +104,7 @@ const Safety=(()=>{
        v.maintenanceUntil=tick+1600;
      }else if(!v.residents)continue;
      else if(job.kind==='healer')v.healer=96;
-     else if(job.kind==='watchman')v.crime=clamp(v.crime-reduction,100,model(c).houses[v.level].crimeBase);
+     else if(job.kind==='watchman')v.crime=clamp(v.crime-reduction,100,(v.elite?v.rules[v.level]:model(c).houses[v.level]).crimeBase);
      v[job.kind+'Visit']=tick;
    }
  }
@@ -162,7 +162,7 @@ const Safety=(()=>{
  function hazards(c){
    const s=c.safety,levels=model(c),cohort=roll(s,8);
    for(const o of s.sites){
-     const home=o.kind==='house',v=home?levels.houses[o.level]:levels.buildings[o.kind];
+     const home=o.kind==='house',v=o.elite?o.rules[o.level]:home?levels.houses[o.level]:levels.buildings[o.kind];
      if(o.burning){
        if(o.burning.since===c.settlement.tick)continue;
        if(++o.burning.phase>16)ruin(c,o,true);
@@ -180,6 +180,7 @@ const Safety=(()=>{
      if(o.damage>=1000){ruin(c,o,false);continue}
      if(home&&!o.residents){o.fire=0;continue}
      if(((ATHENS.variation[o.origin]+o.serial)&7)===cohort&&v.fire)o.fire+=v.fire*(1+roll(s,5));
+     if(c.war&&Favor.active(c,'hephaestus'))o.fire=0;
      if(o.fire>=1000)ignite(c,o);
      else if(!wasHigh&&Math.max(o.fire,o.damage)>800&&!s.fires.size)
        note(c,name(o)+(o.fire>o.damage?' at risk of fire.':' is close to collapse.'),o.origin);
@@ -244,14 +245,17 @@ const Safety=(()=>{
    const {people,fed}=count(c);
    if(people>=350)s.unlocked=true;
    // Approximate sentiment using the systems currently simulated in Athens.
-   // Wages, tax rates, levies and absence on campaign are not modeled.
+   // Wages, levies and absence on campaign are not modeled.
    const work=state.services?.sites.reduce((n,o)=>n+o.staff,0)||0;
    const jobs=Math.min(1,work/Math.max(1,Math.floor(people*.4)));
-   const target=people?clamp(Math.round(15+35*fed/people+25*jobs-(c.money<0?20:0))):60;
+   // The sandbox approximates the morale benefit of varied entertainment
+   // while wages and military service are still outside its simulation.
+   const arts=c.games?.enabled&&people?state.houses.reduce((n,h)=>n+h.residents*Services.culture(h,state.tick),0)/people/9:0;
+   const target=people?clamp(Math.round(15+35*fed/people+25*jobs+arts+(c.residential&&c.myth?.palace?Residential.report(c).feeling:0)-(c.money<0?20:0))):60;
    s.feeling+=clamp(target-s.feeling,5,-5);
    for(const h of state.houses){
-     if(!h.residents||!s.unlocked){h.crime=0;continue}
-     const v=model(c).houses[h.level];
+     if(!h.residents||!s.unlocked||c.war&&Favor.active(c,'dionysus')){h.crime=0;continue}
+     const v=h.elite?h.rules[h.level]:model(c).houses[h.level];
      h.crime=clamp(h.crime+v.crime+Math.trunc((40-s.feeling)/2),100,v.crimeBase);
    }
  }

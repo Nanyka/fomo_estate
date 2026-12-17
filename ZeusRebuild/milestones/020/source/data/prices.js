@@ -1,0 +1,1 @@
+const PRICES={"house": 15, "road": 2, "post": 160, "agora": 40, "food": 16, "store": 40, "fleece": 16, "wine": 16, "granary": 80, "fountain": 30, "maintenance": 16, "infirmary": 56, "watch": 32, "dairy": 30, "goat": 7, "college": 50, "podium": 24, "drama": 30, "theater": 100};

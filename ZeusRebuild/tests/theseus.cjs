@@ -54,7 +54,7 @@ async function run(){
  const losses=JSON.stringify(b.lost);
  step(s,24);assert(m.audio.includes(T.sounds.hit)&&m.audio.includes(T.sounds.monsterHit));
  draw(s);step(s,274);assert.equal(m.remaining,2);assert.equal(JSON.stringify(b.lost),losses);
- step(s,1);assert(!s.beast&&m.won&&m.body);assert(!C.next(s));draw(s);
+ step(s,1);assert(!s.beast&&m.won&&m.body);assert.equal(s.games.awards.hero,1);assert(!C.next(s));draw(s);
  step(s,127);assert(m.body);step(s,1);
  assert(!m.body);assert.equal(C.next(s).title,T.slain.title);assert(!C.next(s));
  assert(m.audio.includes(T.sounds.monsterDie)&&m.audio.includes(T.sounds.slain));

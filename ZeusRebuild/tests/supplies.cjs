@@ -31,7 +31,11 @@ async function run(){
  assert(demo.settlement.houses.every(h=>h.fleece>0&&h.level===4));
  assert.equal(goal(demo,'homestead').count,480);assert(!demo.episode.won);
  draw(demo);S.advance(demo,1);
- assert(demo.episode.won&&demo.episode.pending);assert.equal(demo.episode.date,'Mar 799 BC');
+ // Assistants now unload separately. At the March check the newcomers
+ // are still traveling. Empty beds must not satisfy the goal.
+ assert(!demo.episode.won);assert(V.report(demo).qualifying>=500);
+ S.advance(demo,19.175);assert(!demo.episode.won);S.advance(demo,.025);
+ assert(demo.episode.won&&demo.episode.pending);assert.equal(demo.episode.date,'Apr 799 BC');
  demo.episode.pending=false;S.advance(demo,25);assert(!demo.episode.pending);
  const small=scene('homesteads'),bin=find(small,'store'),food=find(small,'food');
  P.add(bin,'fleece',-400);
@@ -51,11 +55,11 @@ async function run(){
  const interrupted=scene('homesteads'),source=find(interrupted,'store'),buyer=find(interrupted,'fleece');
  const before=source.stock;
  for(let i=0;i<80&&source.stock===before;i++)S.advance(interrupted,.1);
- assert.equal(source.stock,before-100);
+ assert.equal(source.stock,before-400);
  P.add(source,'fleece',P.capacity(source)-source.stock);
  assert(A.clear(interrupted,buyer.origin));assert.equal(source.stock,3200);
  A.undo(interrupted);
- assert.equal(find(interrupted,'fleece').stock,100);
+ assert.equal(find(interrupted,'fleece').stock,400);
  assert.equal(P.bays(source).length,8);
 
  // Full campaign route. Start with no residents, imports, inventory or elapsed time.
@@ -69,6 +73,8 @@ async function run(){
  // The meadow and the northern road are beyond the first superintendent.
  for(const xy of [[49,118],[158,136],[158,153]])place(c,'maintenance',xy);
  place(c,'college',[154,134]);place(c,'podium',[158,150]);place(c,'store',[154,142]);
+ // The opening now checks neighborhood appeal before allowing Homesteads.
+ place(c,'park',[151,154],[153,174]);place(c,'park',[160,155],[162,175]);
  S.advance(c,40);
  const p=A.preview(c,'post',A.cell(159,139));
  p.objects[0].partner=T.options(c)[0].id;assert(A.commit(c,p));place(c,'road',[158,139]);
@@ -92,6 +98,7 @@ async function run(){
    S.advance(c,5);answer();
  }
  assert.equal(c.chronicle.answers.map(a=>a.cost).join(','),'525,75');
+ assert.equal(c.games.awards.victory,2);assert.equal(c.games.enabled,false);
  assert(sawStore&&sawMarket&&c.episode.won);
  assert.equal(c.episode.reserved.fish,12);assert.equal(c.episode.reserved.fleece,12);
  assert(V.report(c).qualifying>=500);assert(G.progress(c).every(g=>g.done));
@@ -113,10 +120,13 @@ async function run(){
  tap(680,355);tap(324,412);assert.match(label(),/Fish for colony, Done/i);
  tap(595,488);assert.match(label(),/480 people/);
  can.oncontextmenu(pos(719,285));assert.match(label(),/Storehouse.*Fleece 3 Accept/);
- tap(557,320);assert.match(label(),/Fleece 3 Don't Accept/);tap(557,320);key('Escape');
+ for(const order of ['Get','Empty',"Don't Accept",'Accept']){
+   tap(557,320);assert(label().includes('Fleece 3 '+order),label());
+ }
+ key('Escape');
  can.oncontextmenu(pos(659,345));assert.match(label(),/Fleece Vendor.*Buying/i);
  tap(557,334);assert.match(label(),/not buying/i);tap(557,334);key('Escape');
- w.advance(0);w.advance(20000);
+ w.advance(0);w.advance(20000);assert.doesNotMatch(label(),/Episode Complete/i);w.advance(20000);
  assert.match(label(),/Episode Complete/i);
  const voice=sounds.find(s=>s.src.endsWith('victory.mp3'));assert(voice.playing);
  key('Enter');assert(!voice.playing);assert(Number(label().match(/([0-9]+) in Homesteads/)[1])>=500);

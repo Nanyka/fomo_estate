@@ -31,7 +31,7 @@ const Chronicle=(()=>{
  }
  function next(city){
    const log=city.chronicle;
-   if(!log||city.episode.won)return null;
+   if(!log||city.episode?.won)return null;
    if(log.active)return log.active;
    const now=Trade.month(city);
    let event=city.myth?city.myth.events.shift():log.queue.shift();
@@ -66,6 +66,7 @@ const Chronicle=(()=>{
    city.money-=cost;
    log.answers.push({month:attack.month,key,cost,won});
    log.active=null;delete attack.options;
+   if(won&&city.games)Games.grant(city,'victory');
    attack.result=key==='bribe'?'Paid '+cost+' drachmas.':key==='surrender'?'Surrendered.':won?'City defended.':'Defense failed.';
    const month=Trade.month(city);
    if(!won&&attack.lastChance){

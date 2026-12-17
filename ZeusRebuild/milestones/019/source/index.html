@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zeus Rebuild · Comparison lab</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="mast"><div class="wrap line">
+    <a class="brand" href="index.html"><img src="mark.svg" alt="" width="34" height="34"><b>Zeus</b> Rebuild</a>
+    <nav><a href="#compare" id="compareTab">Compare</a><a href="#progress" id="progressTab">Progress</a><a href="buildings.html">Buildings</a><a href="city.html">Play Zeus ↗</a></nav>
+    <a id="open" class="button gold" href="play.html">Open map <span>↗</span></a>
+  </div></header>
+  <main class="wrap">
+    <div class="heading line">
+      <div><div class="overline">Athens through the Ages &nbsp; / &nbsp; Episode 1</div>
+      <h1 id="title">Unlikely Beginnings</h1></div>
+      <label id="buildControl" class="label">Browser build <select id="build" aria-label="Browser build"></select></label>
+    </div>
+    <div id="compare" class="work">
+      <aside><div class="line"><strong>Checkpoints</strong><small id="count"></small></div>
+        <div id="steps"></div>
+      </aside>
+      <section id="workspace">
+        <div class="line sub"><h2 id="sceneName"></h2>
+          <div class="switch" id="modes" role="group" aria-label="Comparison view">
+            <button data-mode="pair">Side by side</button>
+            <button data-mode="split">Wipe</button>
+            <button data-mode="diff">Difference</button>
+          </div>
+        </div>
+        <p id="context"></p>
+        <div id="frames">
+          <figure id="a"><figcaption class="line"><strong>Original Zeus</strong><a id="ref" target="_blank" rel="noopener">Full frame ↗</a></figcaption><canvas id="original" aria-label="Original Windows recording"></canvas></figure>
+          <figure id="b"><figcaption class="line"><strong id="version"></strong><a id="snapshot" target="_blank" rel="noopener">Full map ↗</a></figcaption><canvas id="candidate" aria-label="Browser build"></canvas></figure>
+          <figure id="single" hidden><figcaption class="line"><strong id="singleTitle"></strong><a id="ref2" target="_blank" rel="noopener">Full original ↗</a></figcaption>
+            <div class="slider"><canvas id="mix" aria-label="Comparison image"></canvas><input id="wipe" aria-label="Wipe position" type="range" min="0" max="100" step="0.1" value="50"><span id="grip" aria-hidden="true">‹ ›</span></div>
+          </figure>
+        </div>
+        <div id="stats">
+          <div class="line summary"><div><strong id="percent"></strong> <span>within tolerance</span></div><b id="gain"></b></div>
+          <div class="meter"><div id="fill"></div></div>
+          <div class="line sizes"><span id="pixels"></span><span id="region"></span></div>
+          <details><summary>How the comparison works</summary><p>The two images show the same region at the same scale. The full-frame links show the rest of the scene. The difference view is black where colors agree. Each brighter pixel shows a color difference.</p><p>We add the absolute red, green and blue differences for each pixel. A total of 30 or less falls within tolerance. This measures the indicated region. The opening sequence and Culture include the complete window. The score does not measure simulation accuracy or overall completion.</p><p id="detail"></p></details>
+        </div>
+        <div id="pending" hidden><strong>Original reference only</strong><p>This screen has no browser counterpart yet. It stays in the list so missing work is visible.</p></div>
+        <div class="line arrows"><button id="prev">← Previous</button><small id="position"></small><button id="next">Next →</button></div>
+        <p id="error" role="alert"></p>
+      </section>
+    </div>
+    <section id="progress" hidden>
+      <p class="lead" id="coverage"></p>
+      <p class="note"><strong>Build 019 · Housing, appeal and taxes</strong> &nbsp; <a href="city.html#housing">Common housing ↗</a> &nbsp; · &nbsp; <a href="city.html#appeal">Appeal ↗</a> &nbsp; · &nbsp; <a href="city.html#elite">Elite housing ↗</a> &nbsp; · &nbsp; <a href="city.html#palace">Palace ↗</a> &nbsp; · &nbsp; <a href="city.html#taxes">Tax collection ↗</a> &nbsp; · &nbsp; <a href="housing-019.mp4">Preview ↗</a> &nbsp; Press P to run and G for the district report.</p>
+      <p class="note"><strong>Build 018 · Distribution</strong> &nbsp; <a href="city.html#storage">Storage orders ↗</a> &nbsp; · &nbsp; <a href="city.html#market">Grand Agora ↗</a> &nbsp; · &nbsp; <a href="city.html#caravans">Land trade ↗</a> &nbsp; · &nbsp; <a href="city.html#harbor">Harbor trade ↗</a> &nbsp; · &nbsp; <a href="city.html#ranch">Horse Trainer ↗</a> &nbsp; · &nbsp; <a href="distribution-018.mp4">Preview ↗</a> &nbsp; Press P to run, G for prices and D for inventory.</p>
+      <p class="note"><strong>Build 017 · Industry</strong> &nbsp; <a href="city.html#industry">Wine and oil ↗</a> &nbsp; · &nbsp; <a href="city.html#mining">Mining ↗</a> &nbsp; · &nbsp; <a href="city.html#materials">Timber and marble ↗</a> &nbsp; · &nbsp; <a href="city.html#workshops">Workshops ↗</a> &nbsp; · &nbsp; <a href="city.html#artisans">Artisans ↗</a> &nbsp; · &nbsp; <a href="industry-017.mp4">Preview ↗</a> &nbsp; Press P to run, G for workers and D for supplies.</p>
+      <p class="note"><strong>Build 016 · Husbandry</strong> &nbsp; <a href="city.html#farms">Fields ↗</a> &nbsp; · &nbsp; <a href="city.html#orchards">Orchards ↗</a> &nbsp; · &nbsp; <a href="city.html#flocks">Sheep ↗</a> &nbsp; · &nbsp; <a href="city.html#fishing">Fishing ↗</a> &nbsp; · &nbsp; <a href="city.html#hunting">Hunting ↗</a> &nbsp; · &nbsp; <a href="husbandry-016.mp4">Preview ↗</a> &nbsp; Press P to run and D for supplies.</p>
+      <p class="note"><strong>Walker checks</strong> &nbsp; <a href="city.html#roofs">Behind Dairy roofs ↗</a> &nbsp; · &nbsp; <a href="city.html#street">Along the street ↗</a> &nbsp; Both start paused. Press P to resume. <a href="walkers-010.png">See before and after ↗</a></p>
+      <p class="note"><strong>Hygiene and safety</strong> &nbsp; <a href="city.html#safety">Patrols ↗</a> &nbsp; · &nbsp; <a href="city.html#fire">Fire ↗</a> &nbsp; · &nbsp; <a href="city.html#plague">Quarantine ↗</a> &nbsp; · &nbsp; <a href="city.html#unrest">Unrest ↗</a> &nbsp; · &nbsp; <a href="safety-015.mp4">Preview ↗</a> &nbsp; Press P to run and G for the report.</p>
+      <p class="note"><strong>Building audit</strong> &nbsp; <a href="buildings.html">Browse the inventory ↗</a> &nbsp; · &nbsp; <a href="city.html#sandbox" target="_blank" rel="noopener">Open building sandbox ↗</a> &nbsp; The sandbox starts paused. Press P to run.</p>
+      <div id="buildList"></div>
+      <div class="scroll"><table><thead id="tableHead"></thead><tbody id="tableRows"></tbody></table></div>
+      <p class="note">Select a percentage to inspect that build. The percentages describe visual similarity in the measured regions. A dash means the screen has no browser version in that build.</p>
+      <h2>Opening episode</h2>
+      <p class="lead"><a href="city.html#duel" target="_blank" rel="noopener">Hunt the Minotaur ↗</a> and press P to follow Theseus. To start earlier, <a href="city.html#hall" target="_blank" rel="noopener">build his Hall ↗</a> or <a href="city.html#theseus" target="_blank" rel="noopener">send for him ↗</a>. <a href="theseus-013.mp4" target="_blank" rel="noopener">Watch the duel ↗</a></p>
+      <p class="lead"><a href="city.html#knossos">Answer Knossos ↗</a> or <a href="city.html#minotaur">find the Minotaur ↗</a>. These begin at the two letters. <a href="city.html#athens">Start Athens ↗</a> to play the sequence in one city. To see the attacks, open the <a href="city.html#encounter" target="_blank" rel="noopener">Minotaur encounter ↗</a> and press P. This separate exercise places a farm inside its patrol area.</p>
+      <p class="lead"><a href="city.html#homesteads">Try Homesteads ↗</a> starts with 480 residents. Set aside both colony shipments and return to the city to watch homes grow. Press G to review the goals. The first victory is playable. Tactical battles, save slots and later episodes remain in development.</p>
+    </section>
+    <footer class="line"><span>Stage 0 &nbsp; · &nbsp; Athens city and map comparisons</span><a href="reference/origin.json" target="_blank" rel="noopener">Reference files &amp; hashes ↗</a></footer>
+  </main>
+  <script src="milestones/history.js"></script><script src="src/compare.js"></script>
+</body></html>

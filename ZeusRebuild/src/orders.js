@@ -15,6 +15,7 @@ const OrdersPanel=(()=>{
  function hit(x,y,model){
    const within=(a,b,w,h)=>x>=a&&x<a+w&&y>=b&&y<b+h;
    if(!within(0,32,512,400))return null;
+   if(model?.multiple&&within(449,44,40,18))return x<469?'prevPost':'nextPost';
    if(within(14,392,24,24))return 'help';
    if(within(476,395,24,24))return 'close';
    for(const [{kind},top] of layout(model).rows){
@@ -36,7 +37,11 @@ const OrdersPanel=(()=>{
    const focus=key=>hover===key;
    ctx.save();
    FrontPanels.panel(ctx,sheet,0,32,512,400);
-   const label='Trading Post:';
+   if(model.multiple){
+     sprite(578+Number(focus('prevPost')),450,44);
+     sprite(576+Number(focus('nextPost')),470,44);
+   }
+   const label=model.kind==='pier'?'Pier:':'Trading Post:';
    const width=Lettering.width(label)+6+Lettering.width(model.name);
    const left=Math.floor((512-width)/2);
    text(model.name,left+6+text(label,left,44),44);

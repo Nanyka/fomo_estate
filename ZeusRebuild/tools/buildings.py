@@ -20,15 +20,22 @@ EXPANSION = {*range(19,26),*range(96,115),*range(148,153),164,*range(199,221)}
 ICONS = dict(zip(['Housing','Husbandry','Industry','Distribution','Hygiene & safety',
                   'Administration','Culture','Mythology','Military','Aesthetics'],range(1323,1360,4)))
 COMPOUND = {58:'3 × 3 with bays',60:'Shoreline assembly',62:'4 × 4 with bays',
-            63:'3 stalls + road',64:'6 stalls + road',80:'Paired sections',117:'6 × 9 assembly',
+            63:'3 stalls + road',64:'6 stalls + road',80:'5 × 10 paired sections',117:'6 × 9 assembly',
             118:'Road + verge',120:'Variable span',126:'Road + verges',133:'Ranch + corral',
             199:'Circuit',201:'Track crossing'}
-ALIASES = {2:'hut common homes houses',9:'elite homes houses',29:'clear land',31:'wheat fame grain cereal',
+ALIASES = {2:'hut common homes houses',9:'elite homes houses residence mansion manor estate',29:'clear land',31:'wheat fame grain cereal',
+           32:'onions vegetables',33:'carrots vegetables',35:'grapes vineyard orchards',
            36:'olive grove orchards',37:'olive growers lodge grapes orchard',39:'cheese milk goats',
            40:'wool fleece fleeces fleeve',41:'wool sheep fleece fleeve shepherd',
-           42:'cheese milk goats',49:'marble quarry',50:'bronze copper',54:'oil',60:'dock',
+           42:'cheese milk goats',44:'fishing boat',45:'urchins gathering',46:'boar hunter meat pork',
+           48:'silver drachmas treasury ore',49:'marble quarry stonecutters',50:'bronze copper ore',
+           51:'wood lumberjack forest',53:'wine grapes',54:'olive oil olives',55:'bronze casting statue',
+           56:'sanctuary artisan',135:'armour armor bronze',60:'dock harbour harbor sea ship maritime',
+           57:'storage orders food',58:'storage orders warehouse',62:'caravan land trade',
+           63:'market common',64:'market great',73:'horse vendor',133:'horse stables corral',
            69:'wool fleeve sheep',70:'olive oil',72:'armour armor',76:'health plague disease healer',
-           82:'theatre',121:'fire collapse superintendent',124:'watch post unrest outlaws',125:'hero theseus minotaur'}
+           79:'athlete athletics',80:'competitor athletics',82:'theatre',
+           117:'administration',122:'clerk taxation tax collector',121:'fire collapse superintendent',124:'watch post unrest outlaws',125:'hero theseus minotaur'}
 COLUMNS = ['cost','appeal','step tiles','step change','range','staff','fire','damage','resource','risk reducer']
 
 def model(path):
@@ -155,9 +162,10 @@ def catalog(game):
                 opening = 'Absent'
                 if tool:
                     opening = 'On menu'
-                    if i in (62,69):
+                    if i in (62,69,119):
                         opening = 'Later by event'
-                    elif i in (15,117,125,128,129,130,131):
+                    elif (84<=i<=95 or i in (132,136,9,15,17,18,60,64,70,72,73,79,80,117,118,122,125,126,127,129,130,131,133,135,145,146) or groups[i]=='Industry'
+                          or (groups[i]=='Husbandry' and not permissions[i]['first'])):
                         opening = 'Sandbox only'
                 elif status=='Icon only':
                     opening = status
@@ -165,7 +173,9 @@ def catalog(game):
         else:
             note = notes.PART_STATUS.get(i,'This record is not a separate construction choice.')
             if kind=='Housing stage':
-                note = 'Reached through common housing.' if i<=5 else 'This housing stage is missing.'
+                note = ('Reached through common housing.' if i<9 else
+                        'An elite plot may lose its residents as conditions decline.' if i==10 else
+                        'Reached through elite housing in the sandbox.')
             record.update(status='Reference',note=note)
         rows.append(record)
     png, atlas_info = plates(game,rows)

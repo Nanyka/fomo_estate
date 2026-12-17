@@ -3,19 +3,28 @@ const assert=require('node:assert/strict');
 const {load}=require('./canvas.cjs');
 const {page,wait}=require('./page.cjs');
 
-// One valid site for each tool, all visible in the starting viewport.
+// The Build 016 tools need meadow or shoreline fixtures in tests/husbandry.cjs.
+const husbandry=['wheat','onion','carrot','vine','olive','grower','sheep','carder','fishery','urchin','hunter'];
+const industry=['mint','masonry','foundry','timber','winery','press','studio','guild','armory'];
+// Industry links focus on different resources. Check their placements in tests/industry.cjs.
+// Shore, partner and market prerequisites are exercised in tests/distribution.cjs.
+const distribution=['pier','great','oil','arms','horse','ranch'];
+// Housing, athletics and the Palace requirement for taxation are exercised in tests/residential.cjs.
+const decorative=['gazebo','maze','pond','avenue','boulevard','bench','ionic','corinthian','monument'];
+const residential=['elite','gym','stadium','tax'];
+// One valid site for each of the earlier tools, all visible in the starting viewport.
 // The existing road runs across y=117. The Agora faces it from the north.
 const sizes={house:4,road:1,block:1,dairy:4,goat:1,granary:16,store:9,
  agora:12,food:4,fleece:4,wine:4,post:16,maintenance:4,infirmary:16,watch:4,fountain:4,palace:54,
- college:9,podium:4,drama:9,theater:25,hall:16,wall:1,gate:1,park:1,column:1,flowers:4};
+ college:9,podium:4,drama:9,theater:25,hall:16,wall:1,gate:10,park:1,column:1,flowers:4};
 
 async function run(){
- const {scene,Athens:A,Trade,Settlement:S,CityView:V,place,STORY}=await load();
+ const {scene,Athens:A,Trade,Settlement:S,CityView:V,place,STORY,SHRINEART}=await load();
  const city=scene('sandbox'),ui=V.state('sandbox',city);
  assert(ui.paused&&ui.fleece&&!city.episode&&!city.chronicle&&!city.beast);
  assert.equal(city.orders.length,0);
  assert.equal(city.money,100000);
- assert.deepEqual([...Object.keys(city.prices),'block'].sort(),Object.keys(sizes).sort());
+ assert.deepEqual([...Object.keys(city.prices),'block'].sort(),[...Object.keys(sizes),...husbandry,...industry,...distribution,...residential,...decorative,...Object.keys(SHRINEART.names),'tower','wharf'].sort());
  const partners=Trade.options(city);
  assert.equal(partners.length,2);
  const meadow=A.cell(53,107),dairy=A.cell(52,105),market=A.cell(61,115),road=A.cell(63,117);
@@ -85,7 +94,7 @@ async function run(){
    assert(!A.canUndo(s,count));assert(A.preview(s,tool,tile).objects[0].ok,tool+' undo');
    assert(label().includes(before+' drachmas'),tool+' page undo');
  }
- console.log('PASS 27 sandbox tools, inventory links, placement, footprints, costs and undo');
+ console.log('PASS 80 sandbox tools registered, 27 general tools checked for inventory links, placement, footprints, costs and undo');
 
  // A connected street can operate for a year with no campaign timeline.
  const street=scene('sandbox');
@@ -104,11 +113,16 @@ async function run(){
  assert(a.episode&&a.chronicle&&!a.myth&&!opening.fleece);
  assert.equal(a.money,STORY.episode.treasury);
  assert.equal(Trade.options(a).length,0);
+ assert(keys(opening,9).includes('park'));
  assert(!keys(opening,3).includes('trading'));
  for(const k of ['infirmary','watch'])assert(keys(opening,4).includes(k));
- for(const k of ['palace','hall','gate','wall','column','flowers','park']){
+ for(const k of ['palace','hall','gate','wall','column','flowers',...husbandry,...industry]){
    assert(!(k in a.prices),k);
    assert.equal(A.preview(a,k,meadow).objects.length,0,k);
+ }
+ for(const k of [...distribution,...residential]){
+   assert(!(k in a.prices),k);
+   assert(!A.preview(a,k,meadow)?.total,k);
  }
  start('athens');assert.match(label(),/^Kleon, /);
  assert(label().includes(a.money+' drachmas'));

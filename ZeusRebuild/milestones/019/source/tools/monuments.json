@@ -1,0 +1,526 @@
+{
+  "84": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Zeus provides an oracle, resists hostile gods and can answer a prayer for protection against invasion.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      115
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_ZEUS.txt",
+    "size": "16 × 24"
+  },
+  "85": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "The Kraken guards the water. Poseidon speeds seafood gathering and can bless fisheries, urchin quays and horse ranches.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      44,
+      45,
+      133
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_POSEIDON.txt",
+    "size": "14 × 21"
+  },
+  "86": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Adds meadow for farms, livestock and orchards. Demeter can bless farms or replenish granaries.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      31,
+      32,
+      33,
+      35,
+      36
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_DEMETER.txt",
+    "size": "12 × 18"
+  },
+  "87": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "An oracle predicts events. Apollo protects against monsters, aids competitors and can cure plague.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      115,
+      76,
+      79,
+      80,
+      81,
+      82
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_APOLLO.txt",
+    "size": "10 × 16"
+  },
+  "88": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Provides two companies of Amazons. Artemis hunts predators, can bless hunting lodges and can supply meat.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      46
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_ARTEMIS.txt",
+    "size": "10 × 16"
+  },
+  "89": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Provides two companies of Sparti. Ares can join an expedition and his dragon attacks threats.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_ARES.txt",
+    "size": "8 × 13"
+  },
+  "90": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Prevents emigration, raises appeal and can attract residents to vacant housing.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      2,
+      9
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_APHRODITE.txt",
+    "size": "6 × 14"
+  },
+  "91": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Speeds deliveries and trade. More caravans and ships arrive, and Hermes can fulfill a request.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      60,
+      62
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_HERMES.txt",
+    "size": "6 × 12"
+  },
+  "92": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Provides sacred olive trees for growers and strengthens soldiers. Athena can bless carding sheds and olive presses.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      36,
+      37,
+      41,
+      54
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_ATHENA.txt",
+    "size": "12 × 16"
+  },
+  "93": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Provides copper ore and protects buildings from fire. Hephaestus can bless armories and sculpture studios.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      50,
+      135
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_HEPHAISTOS.txt",
+    "size": "8 × 13"
+  },
+  "94": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Provides grapevines for growers and prevents unrest. Dionysus can bless wineries or send wine.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      35,
+      37,
+      53
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_DIONYSUS.txt",
+    "size": "6 × 10"
+  },
+  "95": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Provides silver for the Mint and Cerberus for defense. Hades can bless tax offices, mints and foundries.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      48,
+      50,
+      122
+    ],
+    "source": "Zeus manual pp. 116–124 · Sanctuary_HADES.txt",
+    "size": "14 × 21"
+  },
+  "96": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Provides two orange groves, increases births and protects against Zeus. Hera can replenish staffed vendor stalls.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      214,
+      63,
+      64
+    ],
+    "source": "Zeus manual pp. 116–124 and Poseidon pp. 21–22 · Sanctuary_HERA.txt",
+    "size": "20 × 12"
+  },
+  "97": {
+    "needs": "Friendly god and open sanctuary slot. Stored marble for the base, road access, artisans, wood and sculpture. Priests need regular offerings.",
+    "effect": "Speeds stonecutters and sends more artisans from guilds. Atlas can hasten a sanctuary or pyramid project.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      213
+    ],
+    "source": "Zeus manual pp. 116–124 and Poseidon pp. 21–22 · Sanctuary_ATLAS.txt",
+    "size": "14 × 14"
+  },
+  "98": {
+    "needs": "Atlantean city, friendly Poseidon and open sanctuary slot. Road, artisans, white marble, wood, sculpture and orichalc. Regular offerings.",
+    "effect": "Atlantean counterpart of the Promontory. The Kraken guards the water and Poseidon aids fishing and horse breeding.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      51,
+      55,
+      57,
+      39,
+      40,
+      211,
+      85,
+      44,
+      45,
+      133
+    ],
+    "source": "Zeus manual pp. 116–124 and Poseidon p. 26 · Sanctuary_POSEIDON_GRAND.txt",
+    "size": "20 × 20"
+  },
+  "100": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises local appeal with a compact stepped pyramid.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.114 · Poseidon_Pyramid_01.txt",
+    "size": "3 × 3 + plank"
+  },
+  "101": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises local appeal with a stepped pyramid and capstone.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.115 · Poseidon_Pyramid_02.txt",
+    "size": "5 × 5 + plank"
+  },
+  "102": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises local appeal with a larger stepped pyramid.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.116 · Poseidon_Pyramid_03.txt",
+    "size": "7 × 7 + plank"
+  },
+  "103": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises local appeal with the tallest of the four standard pyramids.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.117 · Poseidon_Pyramid_04.txt",
+    "size": "9 × 9 + plank"
+  },
+  "104": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises local appeal with a flat tiled summit.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.118 · Poseidon_Pyramid_05.txt",
+    "size": "5 × 5 + plank"
+  },
+  "105": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises local appeal with a flat tiled summit.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.119 · Poseidon_Pyramid_06.txt",
+    "size": "6 × 6 + plank"
+  },
+  "106": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises local appeal over the largest area of the three sky monuments.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.120 · Poseidon_Pyramid_07.txt",
+    "size": "8 × 8 + plank"
+  },
+  "107": {
+    "needs": "Atlantean project dedicated to a nearby friendly god. Connect the plank to a road. Artisans need wood, orichalc, sculpture and the marble color set for each course.",
+    "effect": "Raises appeal and honors the selected god with a sculpture at the summit.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211,
+      55
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.121 · Poseidon_Pyramid_08.txt",
+    "size": "3 × 3 + plank"
+  },
+  "108": {
+    "needs": "Atlantean project dedicated to a nearby friendly god. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises appeal and honors the selected god with a statue at the summit.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.122 · Poseidon_Pyramid_09.txt",
+    "size": "6 × 6 + plank"
+  },
+  "109": {
+    "needs": "Atlantean project dedicated to a nearby friendly god. Connect the plank to a road. Artisans need wood, orichalc, sculpture and the marble color set for each course.",
+    "effect": "Raises appeal and honors the selected god with a central statue and four sculptures.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211,
+      55
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.123 · Poseidon_Pyramid_10.txt",
+    "size": "8 × 8 + plank"
+  },
+  "110": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc, sculpture and the marble color set for each course.",
+    "effect": "Honors all the gods. The game describes a pledge to stop acting against the city in anger.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211,
+      55
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.124 · Poseidon_Pyramid_11.txt",
+    "size": "9 × 11 + plank"
+  },
+  "111": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Offers sacrifices to all gods worshiped in the city.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.125 · Poseidon_Pyramid_12.txt",
+    "size": "8 × 8 + plank"
+  },
+  "112": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises local appeal with a temple atop the stepped platform.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.126 · Poseidon_Pyramid_13.txt",
+    "size": "8 × 8 + plank"
+  },
+  "113": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises local appeal and shares astronomical observations across the city.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.127 · Poseidon_Pyramid_14.txt",
+    "size": "9 × 9 + plank"
+  },
+  "114": {
+    "needs": "Atlantean project. Connect the plank to a road. Artisans need wood, orichalc and the marble color set for each course.",
+    "effect": "Raises local appeal and brings exhibits to residents citywide.",
+    "links": [
+      28,
+      56,
+      58,
+      49,
+      213,
+      51,
+      211
+    ],
+    "source": "Poseidon manual pp. 26–28 · Zeus_Text 132.128 · Poseidon_Pyramid_15.txt",
+    "size": "8 × 8 + plank"
+  }
+}

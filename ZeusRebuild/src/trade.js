@@ -5,13 +5,15 @@ const Trade=(()=>{
  const exit=Athens.cell(157,46);
  const month=city=>1+Math.floor((city.settlement.calendar+city.settlement.tick)/800);
  const sites=city=>city.settlement.services?.sites.filter(o=>o.partner)||[];
- const partner=id=>TRADE.partners.find(p=>p.id===id);
+ const catalog=city=>city.distribution?DISTRIBUTION.partners:TRADE.partners;
+ const partner=(city,id)=>catalog(city).find(p=>p.id===id);
+ const yearOf=city=>Math.floor((month(city)-(city.distribution||city.episode?1:0))/12);
  function enable(city){
-   city.trade={year:Math.floor(month(city)/12),counts:{},convoys:[]};
+   city.trade={year:yearOf(city),counts:{},convoys:[]};
    sync(city);
  }
- function options(city){
-   return TRADE.partners.filter(p=>p.month<=month(city)&&!sites(city).some(o=>o.partner===p.id));
+ function options(city,kind='post'){
+   return catalog(city).filter(p=>(kind==='all'||!!p.sea===(kind==='pier'))&&p.month<=month(city)&&!sites(city).some(o=>o.partner===p.id));
  }
  function sync(city){
    const posts=sites(city);
@@ -39,13 +41,17 @@ const Trade=(()=>{
    });
    for(const post of posts){
      post.nextCaravan??=city.settlement.tick+40;
-     post.rows??=partner(post.partner).rows.map(r=>({...r,stock:0,limit:TRADE.capacity,enabled:false}));
+     post.rows??=partner(city,post.partner).rows.map(r=>({...r,stock:0,limit:TRADE.capacity,enabled:false}));
    }
+   if(city.distribution)Sea.sync(city,posts);
  }
  const tally=(city,post)=>city.trade.counts[post.partner]??={};
  function model(city,post){
    const counts=tally(city,post);
-   return {name:partner(post.partner).name,capacity:TRADE.capacity,needed:TRADE.needed,road:post.access!=null,
+   const jobs=city.settlement.services.jobs.filter(j=>j.owner===post&&j.kind==='freight');
+   const exporting=city.settlement.services.jobs.some(j=>j.target===post&&j.dest);
+   const activity=jobs.length||exporting?DISTRIBUTION.orders[exporting?jobs.length?36:34:35]:null;
+   return {name:partner(city,post.partner).name,kind:post.kind,multiple:sites(city).length>1,activity,capacity:TRADE.capacity,needed:TRADE.needed,road:post.access!=null,
      staff:post.staff,rows:post.rows.filter(r=>r.from<=month(city)).map(r=>({...r,traded:counts[r.kind]||0}))};
  }
  function conflict(city,post,key){
@@ -54,13 +60,15 @@ const Trade=(()=>{
    if(action!=='toggle'||!row||row.enabled)return null;
    const other=sites(city).find(o=>o!==post&&o.rows.some(r=>r.kind===kind&&r.export!==row.export&&r.enabled));
    if(!other)return null;
-   return {other,kind,name:partner(other.partner).name,buying:row.export};
+   return {other,kind,name:partner(city,other.partner).name,buying:row.export};
  }
  function change(city,post,key,confirm=false){
    const existing=conflict(city,post,key);
    if(existing){
      if(!confirm)return false;
-     existing.other.rows.find(r=>r.kind===existing.kind).enabled=false;
+     const row=post.rows.find(r=>r.kind===existing.kind);
+     for(const other of sites(city))for(const r of other.rows)
+       if(r.kind===row.kind&&r.export!==row.export)r.enabled=false;
    }
    const [action,kind]=key.split(':');
    const row=post.rows.find(r=>r.kind===kind&&r.from<=month(city));
@@ -74,20 +82,25 @@ const Trade=(()=>{
    const others=post.rows.reduce((n,r)=>n+(r===row?0:4*Math.ceil(r.stock/4)),0);
    return Math.max(0,Math.min(row.limit,TRADE.capacity-others)-row.stock);
  }
- function exchange(city,post){
-   if(post.access==null||!post.staff)return;
+ function exchange(city,post,capacity=city.distribution||city.episode?8:2){
+   if(post.access==null||post.staff*2<TRADE.needed||post.burning)return;
    const counts=tally(city,post);
-   // The saves establish the two pack animals. Their carrying capacity and
-   // how they divide a mixed order are estimates, one load per animal.
+   // Each direction has its own carrying allowance. Rotate through the
+   // commodities so one large order cannot starve the next indefinitely.
+   post.tradingUntil=city.settlement.tick+60;
    for(const selling of [false,true]){
-     let left=2;
-     for(let round=0;round<2&&left;round++)for(const r of post.rows){
-       if(!left||!r.enabled||selling&&Supplies.held(city,r.kind)||r.export!==selling||r.from>month(city)||(counts[r.kind]||0)>=r.yearly)continue;
-       if(selling?r.stock<1:!room(post,r)||r.price>city.money)continue;
+     let left=capacity;
+     const rows=post.rows.filter(r=>r.enabled&&r.export===selling&&r.from<=month(city));
+     const start=rows.findIndex(r=>r.kind===post[selling?'lastSale':'lastBuy'])+1;
+     for(let round=0;round<capacity&&left;round++)for(let i=0;i<rows.length&&left;i++){
+       const r=rows[(start+i)%rows.length],n=Supplies.size(r.kind)/Supplies.load;
+       if(n>left||selling&&Supplies.held(city,r.kind)||(counts[r.kind]||0)>=r.yearly)continue;
+       if(selling?r.stock<n:room(post,r)<n||r.price>city.money)continue;
        city.money+=selling?r.price:-r.price;
-       r.stock+=selling?-1:1;
+       r.stock+=selling?-n:n;
        counts[r.kind]=(counts[r.kind]||0)+1;
-       left--;
+       post[selling?'lastSale':'lastBuy']=r.kind;
+       left-=n;
      }
    }
  }
@@ -102,16 +115,25 @@ const Trade=(()=>{
    // Original saves show two caravans 17 road tiles apart. Unconnected
    // caravans pass straight through to the far end of the Athens highway.
    const tick=city.settlement.tick;
-   if(tick<post.nextCaravan)return;
+   if(tick<post.nextCaravan||post.kind==='pier')return;
+   const live=city.distribution||city.episode;
+   if(live){
+     // Each merchant and its two pack animals need room at the same entrance.
+     if(city.trade.convoys.some(v=>tick-v.launch<120))return;
+     const rows=post.rows.filter(r=>r.from<=month(city)&&r.yearly);
+     const max=Math.ceil(rows.reduce((n,r)=>n+Math.min(3,Math.ceil(r.yearly/12)),0)/Math.max(1,rows.length));
+     if(city.trade.convoys.filter(v=>v.post===post).length>=max)return;
+   }
    const {path,stop}=journey(city,post,Settlement.entry);
-   post.nextCaravan=tick+2210;
+   post.nextCaravan=tick+(live?city.war&&Favor.active(city,'hermes')?180:250:2210);
    if(!path)return;
-   for(const gap of [0,255])city.trade.convoys.push({post,launch:tick+gap,path,stop});
+   for(const gap of live?[0]:[0,255])city.trade.convoys.push({post,launch:tick+gap,path,stop});
  }
  function tick(city){
-   const trade=city.trade,now=city.settlement.tick,year=Math.floor(month(city)/12);
+   const trade=city.trade,now=city.settlement.tick,year=yearOf(city);
    if(year!==trade.year){trade.year=year;trade.counts={}}
    if(now%10===0)for(const o of sites(city))dispatch(city,o);
+   if(city.distribution)Sea.tick(city,exchange);
    if(!trade.convoys.length)return;
    const steps=Settlement.steps;
    trade.convoys=trade.convoys.filter(c=>{
@@ -131,9 +153,9 @@ const Trade=(()=>{
    return all;
  }
  function bays(post){
-   const sprite={wheat:813,fish:817,wine:857,fleece:861},out=[];
-   for(const r of post.rows||[])for(let n=r.stock;n>0;n-=4)out.push('G'+(sprite[r.kind]+Math.min(4,n)-1));
+   const out=[];
+   for(const r of post.rows||[])for(let n=r.stock;n>0;n-=4)out.push(Supplies.bayFrame(r.kind,n));
    return out;
  }
- return {month,sites,enable,conflict,options,sync,model,change,room,tick,travelers,bays};
+ return {month,sites,catalog,enable,conflict,options,sync,model,change,room,tick,travelers,bays};
 })();

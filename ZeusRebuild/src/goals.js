@@ -9,7 +9,7 @@ const Goals=(()=>{
    return STORY.episode.goals.map(g=>{
      const housing=g.kind==='homestead';
      const reserved=city.episode?.reserved[g.kind]||0;
-     const count=housing?city.settlement.houses.reduce((n,h)=>n+(h.level>=4?h.residents:0),0):Supplies.available(city,g.kind);
+     const count=housing?city.settlement.houses.reduce((n,h)=>n+(!h.elite&&h.level>=4?h.residents:0),0):Supplies.available(city,g.kind);
      return {...g,count,housing,reserved,done:(housing?count:reserved)>=g.target};
    });
  }

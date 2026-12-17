@@ -22,4 +22,15 @@ node tests/buildings.cjs
 node tests/sandbox.cjs
 node tests/safety.cjs
 node tests/pillars.cjs
+node tests/husbandry.cjs
+node tests/industry.cjs
+node tests/sea.cjs
+node tests/distribution.cjs
+node tests/residential.cjs
+node tests/coverage.cjs
+node tests/festival.cjs
+node tests/military.cjs
+node tests/shrines.cjs
+node tests/champions.cjs
+node tests/defense.cjs
 node tests/interaction.cjs

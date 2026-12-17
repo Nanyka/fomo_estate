@@ -53,8 +53,10 @@ async function test(){
  build(free,'house',61,118,71,118);
  build(free,'dairy',47,115);
  assert.equal(preview(free,'goat',cell(155,155)).total,0);
- for(const xy of D.goats.slice(0,4))build(free,'goat',...xy);
- assert.equal(preview(free,'goat',cell(...D.goats[4])).total,0);
+ for(const xy of D.goats)build(free,'goat',...xy);
+ assert.equal(preview(free,'goat',cell(53,107)).message,'Build another Dairy');
+ for(let i=0;i<4;i++)undo(free);
+ assert.equal(preview(free,'goat',cell(...D.goats[4])).total,PRICES.goat);
  build(free,'granary',52,118);build(free,'agora',55,115);build(free,'food',57,115);
  build(free,'fountain',63,115);build(free,'maintenance',59,118);
  assert.equal(free.money,15000-6*PRICES.house-30-4*7-80-40-16-30-PRICES.maintenance);

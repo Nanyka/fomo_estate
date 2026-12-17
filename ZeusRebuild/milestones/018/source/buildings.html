@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building inventory · Zeus Rebuild</title>
+  <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="buildings.css">
+</head>
+<body>
+  <header class="mast"><div class="wrap line">
+    <a class="brand" href="index.html"><img src="mark.svg" alt="" width="34" height="34"><b>Zeus</b> Rebuild</a>
+    <nav><a href="index.html#compare">Compare</a><a href="index.html#progress">Progress</a><a aria-current="page" href="buildings.html">Buildings</a><a href="city.html">Play Zeus ↗</a></nav>
+    <a class="button gold" href="city.html#sandbox" target="_blank" rel="noopener">Open sandbox <span>↗</span></a>
+  </div></header>
+  <main class="wrap">
+    <div class="heading line">
+      <div><div class="overline">Build 018 &nbsp; / &nbsp; Distribution</div><h1>Building inventory</h1></div>
+      <div><a href="city.html#sandbox/press" class="export" target="_blank" rel="noopener">Try an Olive Press ↗</a> &nbsp; · &nbsp; <a href="city.html#artisans" class="export" target="_blank" rel="noopener">Watch artisans ↗</a> &nbsp; · &nbsp; <a href="buildings.csv" download class="export">Download all records ↓</a></div>
+    </div>
+    <div class="filters">
+      <label class="query">Find a building<input type="search" autocomplete="off" id="search" placeholder="Search by name, goods or slot"></label>
+      <label>Scope<select id="scope">
+        <option value="Zeus">Zeus choices</option><option value="Poseidon">Poseidon choices</option>
+        <option value="choices">All construction</option><option value="all">All model slots</option>
+      </select></label>
+      <label>Category<select id="category"></select></label>
+      <label>Athens campaign<select id="episode">
+        <option value="any">All permissions</option>
+        <optgroup label="1 · Unlikely Beginnings">
+          <option value="first-yes">1 · Enabled</option><option value="first-no">1 · Locked</option><option value="first-live">1 · Conditional</option>
+        </optgroup>
+        <optgroup label="2 · Breaking the Bonds">
+          <option value="second-yes">2 · Enabled</option><option value="second-no">2 · Locked</option><option value="second-live">2 · Conditional</option>
+        </optgroup>
+      </select></label>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <div id="statuses" aria-label="Filter by browser implementation" role="group"></div>
+    <div class="catalog">
+      <section class="directory" aria-label="Building results">
+        <div class="line"><strong id="count" role="status"></strong><small>Rebuild status</small></div>
+        <div id="results"></div>
+      </section>
+      <section id="entry" aria-labelledby="name">
+        <div class="hero">
+          <div class="intro">
+            <div class="overline" id="eyebrow"></div>
+            <h2 id="name"></h2>
+            <div class="meta"><span id="state"></span><span id="phase"></span></div>
+            <p id="coverage"></p><p id="availability"></p>
+            <a id="try" class="button gold" target="_blank" rel="noopener" hidden>Try in sandbox ↗</a>
+          </div>
+          <figure><div id="illustration"></div><figcaption id="caption"></figcaption></figure>
+        </div>
+        <div class="inside">
+          <div class="line section-title">
+            <h3>Original model</h3>
+            <label>Difficulty <select id="difficulty"></select></label>
+          </div>
+          <dl id="numbers"></dl>
+          <p id="extra"></p>
+          <div id="permissions">
+            <h3>Original campaign permissions</h3>
+            <div class="chapters">
+              <div>1 · Unlikely Beginnings <b id="opening"></b></div>
+              <div>2 · Breaking the Bonds <b id="next"></b></div>
+            </div>
+            <p id="condition"></p>
+          </div>
+          <section id="function">
+            <div class="dependencies">
+              <div><h3>Requires</h3><p id="needs"></p></div>
+              <div><h3>Provides</h3><p id="effect"></p></div>
+            </div>
+            <h3>Related buildings and parts</h3>
+            <div id="links"></div>
+          </section>
+          <details>
+            <summary>Sources and checks</summary>
+            <p id="origin"></p><p id="evidence"></p><p id="checks"></p>
+          </details>
+        </div>
+      </section>
+      <div id="empty" hidden><h2>No matches</h2><p>Try a different search or reset the filters to browse all Zeus choices.</p></div>
+    </div>
+    <footer>
+      <p><strong>Playable</strong> means the main function works. <strong>Partial</strong> means the tool is available with missing behavior. <strong>Icon only</strong> marks an inactive button. <strong>Missing</strong> means there is no construction tool. None of these ratings certifies an exact match.</p>
+      <p>Athens permissions come from the supplied campaign. Enabled choices can still depend on trade partners, supplies or events. The sandbox starts paused with both land routes open. Press <kbd>P</kbd> to run.</p>
+      <p>All model slots include housing stages, menu groups, components, editor entries and unused records. The construction totals exclude these records and the alternate wharf label. Preview art shows a base sprite or category icon. Layouts can require additional parts.</p>
+    </footer>
+  </main>
+  <script src="data/buildings.js"></script>
+  <script src="src/buildings.js"></script>
+</body>
+</html>

@@ -64,10 +64,18 @@ def extract(folder):
         if len(record) != 64:
             raise ValueError(f'Missing interface frame {number}')
         sprites.append(unpack(record, pixels, number))
-    # The cash price marker and two status indicators are stored in the shared graphics sheet.
+    # General stores the goods icons in graphic order, not resource ID order.
+    # G947 is the jar of olives. The wine amphora is G953.
     index = (folder / 'Zeus_General.sg3').read_bytes()
     pixels = memoryview((folder / 'Zeus_General.555').read_bytes())
-    for name, number in [('marble', 945), ('fish', 937), ('cheese', 939), ('wheat', 942), ('fleece', 948), ('wine', 947), ('home', 962), ('price', 1003), ('cash', 1004), ('population', 1005)]:
+    icons = (
+        ('urchin', 936), ('fish', 937), ('meat', 938), ('cheese', 939),
+        ('carrots', 940), ('onions', 941), ('wheat', 942), ('wood', 943), ('bronze', 944), ('marble', 945),
+        ('grapes', 946), ('olives', 947), ('fleece', 948), ('horse', 949),
+        ('armor', 950), ('sculpture', 951), ('oil', 952), ('wine', 953),
+        ('home', 962), ('price', 1003), ('cash', 1004), ('population', 1005),
+    )
+    for name, number in icons:
         pos = 40680 + number * 64
         sprites.append(unpack(index[pos:pos+64], pixels, name))
     w,h,rows,rects = atlas.pack(sprites)

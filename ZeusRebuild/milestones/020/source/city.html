@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Athens · Unlikely Beginnings · Zeus Rebuild</title>
+  <link rel="icon" href="mark.svg">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100svh;background:#06151a;color:#fff;overflow:hidden}
+    canvas{display:block;width:min(100vw,133.33333vh);width:min(100vw,133.33333svh);height:auto;touch-action:none;user-select:none;outline:none}
+    #error{position:absolute;background:#122d39;padding:18px;border:1px solid #c28638;max-width:90%;font:16px/1.6 system-ui}
+    a{color:#ffdc91}
+  </style>
+</head>
+<body>
+  <canvas id="city" width="1024" height="768" tabindex="0" aria-label="Athens. Drag the map to pan. P pauses the game. H selects housing. Open Help for controls."></canvas>
+  <div id="error" hidden><span id="reason"></span> <a href="index.html">Return to comparisons</a></div>
+  <noscript>Enable JavaScript to run the Athens city simulation.</noscript>
+  <script src="data/terrain.js"></script><script src="data/meadow.js"></script><script src="data/prices.js"></script><script src="data/atlas.js"></script>
+  <script src="data/arrival.js"></script><script src="data/walkers.js"></script><script src="data/district.js"></script>
+  <script src="data/interface.js"></script><script src="data/fonts.js"></script>
+  <script src="data/distribution.js"></script><script src="data/industry.js"></script><script src="data/husbandry.js"></script><script src="data/goods.js"></script><script src="data/housing.js"></script><script src="data/residential.js"></script>
+  <script src="src/housing.js"></script><script src="src/supplies.js"></script>
+  <script src="src/athens.js"></script><script src="src/settlement.js"></script><script src="src/services.js"></script>
+  <script src="data/theseus.js"></script><script src="data/heroart.js"></script><script src="data/civic.js"></script>
+  <script src="src/civic.js"></script>
+  <script src="data/safety.js"></script><script src="data/safetyart.js"></script><script src="src/safety.js"></script>
+  <script src="data/cropart.js"></script><script src="data/farmwalk.js"></script>
+  <script src="src/husbandry.js"></script>
+  <script src="data/industryart.js"></script><script src="data/industrywalk.js"></script><script src="data/guildart.js"></script>
+  <script src="src/industry.js"></script>
+  <script src="data/marketart.js"></script><script src="data/marketwalk.js"></script><script src="data/seaart.js"></script><script src="data/homeart.js"></script>
+  <script src="src/distribution.js"></script><script src="src/sea.js"></script>
+  <script src="data/festart.js"></script><script src="data/gamewords.js"></script>
+  <script src="src/residential.js"></script><script src="src/games.js"></script><script src="src/festivals.js"></script><script src="src/checkpoints.js"></script><script src="src/lettering.js"></script><script src="src/hud.js"></script>
+  
+  <script src="data/levels.js"></script><script src="data/story.js"></script><script src="data/frontart.js"></script>
+  <script src="src/frontpanels.js"></script><script src="src/opening.js"></script><script src="src/start.js"></script>
+  <script src="data/trade.js"></script><script src="src/trade.js"></script><script src="src/orders.js"></script>
+  <script src="data/events.js"></script><script src="data/minotaur.js"></script>
+  <script src="src/minotaur.js"></script><script src="src/events.js"></script>
+  <script src="src/hero.js"></script>
+  <script src="src/goals.js"></script><script src="src/advisors.js"></script>
+  <script src="src/city.js"></script>
+</body></html>
